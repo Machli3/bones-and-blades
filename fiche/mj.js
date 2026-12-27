@@ -1,8 +1,6 @@
 // L'écran du MJ : pas de fiche de personnage ici. À gauche la table, à droite le combat, sa banque, le butin et ses notes.
 (function () {
-    const { esc, V, signe } = M, G = () => M.P.groupe;
-    const bouton = (attr, t, cls = 'bb-lien') => `<button type="button" class="${cls}" ${attr}>${t}</button>`;
-    const bloc = (titre, contenu, action = '', cls = '') => `<section class="bloc ${cls}"><h2>${titre}</h2>${action ? `<span class="action">${action}</span>` : ''}${contenu}</section>`;
+    const { esc, V, signe, bouton, bloc } = M, G = () => M.P.groupe;
     const PAGES = [['table', 'La table', 'groupe'], ['combat', 'Combat', 'combat'], ['banque', 'Ma banque', 'perso'], ['butin', 'Butin', 'sac'], ['notes', 'Notes', 'carnet']];
 
     /** La fiche rapide : ce qu'un MJ cherche en pleine partie. Le reste est dans la fiche entière. */

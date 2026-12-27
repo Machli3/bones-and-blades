@@ -23,8 +23,7 @@
     const JOUR = 86400000;
     const RAPPELS = [[0, 'Pas de rappel'], [15, '15 minutes avant'], [60, '1 heure avant'], [1440, 'La veille']];
 
-    const esc = (s) => String(s == null ? '' : s)
-        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    const esc = window.Outils.esc;
     const deux = (n) => String(n).padStart(2, '0');
 
     function normaliser(o) {

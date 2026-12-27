@@ -10,7 +10,7 @@
     const set = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
     const del = (k) => { try { localStorage.removeItem(k); } catch (e) {} };
     const poser = (k, v) => v ? set(k, v) : del(k);
-    const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    const esc = window.Outils.esc;
     const $ = (id) => document.getElementById(id);
 
     // L'ordre est celui des échantillons dans IMG/fonds/apercus.webp (style-decor.css).

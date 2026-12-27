@@ -26,8 +26,7 @@
     const AUTO_KEY = 'dnd-pj-wizard-auto';      // préférence du remplissage automatique
 
     const $ = (id) => document.getElementById(id);
-    const esc = (s) => String(s == null ? '' : s)
-        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    const esc = window.Outils.esc;
     const fold = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
     const num = (v, d = 0) => { const n = parseInt(v, 10); return isNaN(n) ? d : n; };
     const signed = (n) => (n < 0 ? '−' : '+') + Math.abs(n);

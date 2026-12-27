@@ -1,7 +1,7 @@
 // L'écran de la fiche : ce qui s'affiche. Les gestes sont dans gestes.js.
 (function () {
     const { dessin, signe, val, metres } = M;
-    const esc = M.esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+    const esc = M.esc = window.Outils.esc;
     const L = innerWidth > 960;
     const V = M.V = { ecran: 'fiche', toutes: new Set(), onglet: L ? 'combat' : 'perso', tableau: false, effets: true, fond: 0, modifier: false, choixEtats: false, etat: '', arranger: false, plateau: false, mode: 'normal', jets: [], dernier: null, avant: null, cherche: '', ouverts: new Set() };
     M.FONDS = ['cuir', 'carte', 'velin', 'bois', 'pierre', 'foret', 'nuit', 'braise', 'encre', ''];
@@ -9,12 +9,12 @@
     M.poserFond = () => {
         const clair = !document.body.classList.contains('theme-dark'), f = clair && !V.fond ? 'velin' : M.FONDS[V.fond], pale = f === 'velin' || f === 'carte';
         const voile = !clair ? 'radial-gradient(ellipse at center, transparent 50%, rgba(0,0,0,.3) 100%)' : pale ? 'radial-gradient(ellipse at center, rgba(146,104,52,.24) 40%, rgba(94,58,22,.42) 100%)' : 'radial-gradient(ellipse at center, rgba(214,188,142,.8) 40%, rgba(178,144,96,.84) 100%)';
-        document.body.style.backgroundImage = f ? `${voile}, url("fonds/${f}.webp")` : '';
+        document.body.style.backgroundImage = f ? `${voile}, url("../IMG/fonds/${f}.webp")` : '';
     };
 
     // ---------- Petits morceaux ----------
-    const bouton = (attr, texte, cls = 'bb-lien') => `<button type="button" class="${cls}" ${attr}>${texte}</button>`;
-    const bloc = (titre, contenu, action = '', cls = '') => `<section class="bloc ${cls}"><h2>${titre}</h2>${action ? `<span class="action">${action}</span>` : ''}${contenu}</section>`;
+    const bouton = M.bouton = (attr, texte, cls = 'bb-lien') => `<button type="button" class="${cls}" ${attr}>${texte}</button>`;
+    const bloc = M.bloc = (titre, contenu, action = '', cls = '') => `<section class="bloc ${cls}"><h2>${titre}</h2>${action ? `<span class="action">${action}</span>` : ''}${contenu}</section>`;
     /** Un chiffre : il lance les dés, ou s'ouvre pour être corrigé quand on modifie la fiche. */
     const chiffre = (cle, nom, dedans, cls = '', type = 'test') => V.modifier
         ? `<button type="button" class="${cls} a-changer" data-val="${esc(cle)}" data-nom="${esc(nom)}" aria-label="Modifier : ${esc(nom)}">${dedans}</button>`

@@ -1,7 +1,6 @@
 // Le combat côté MJ : l'ordre de jeu, les monstres avec leurs points de vie, leurs attaques et leurs états. Les joueurs ne voient que l'ordre.
 (function () {
-    const { esc, V, signe } = M, G = () => M.P.groupe;
-    const bouton = (attr, t, cls = 'bb-lien') => `<button type="button" class="${cls}" ${attr}>${t}</button>`;
+    const { esc, V, signe, bouton } = M, G = () => M.P.groupe;
 
     function ligne(o, i) {
         const g = G(), joue = i === g.tour, a = g.allies.find(x => x.nom === o.nom), nom = o.nom, mort = o.max && o.pv <= 0;

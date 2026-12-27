@@ -1,7 +1,7 @@
 // Le MJ, relié à sa table en ligne. La table vit toujours sur son appareil ; la base en garde une copie que les joueurs partagent.
 // Le MJ écrit la table. Il reçoit les fiches et ne les change jamais.
 (function () {
-    const { V, ligne: X, esc } = M, F = window.FICHE, G = () => M.P?.groupe, clone = (x) => JSON.parse(JSON.stringify(x)), bouton = (attr, t, cls = 'bb-lien') => `<button type="button" class="${cls}" ${attr}>${t}</button>`;
+    const { V, ligne: X, esc, bouton } = M, F = window.FICHE, G = () => M.P?.groupe, clone = (x) => JSON.parse(JSON.stringify(x));
     // L : { id, version, base (la dernière version commune), vues, entete }
     let L = null, arret = null, enCours = false, encore = false, attente = 0, etat = '', dernierPrive = '', ailleurs = [];
     const cle = (t = M.tableId()) => 'dnd-ligne-mj_' + t, garderLien = () => { try { localStorage.setItem(cle(), JSON.stringify(L)); } catch { /* table.js le dit déjà */ } }, lireLien = (t) => { try { return JSON.parse(localStorage.getItem(cle(t))); } catch { return null; } };

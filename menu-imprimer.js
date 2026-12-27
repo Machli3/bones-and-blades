@@ -5,7 +5,7 @@
 // =====================================================
 (function () {
     'use strict';
-    const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    const esc = window.Outils.esc;
     const liste = () => { try { const l = JSON.parse(localStorage.getItem('dnd-character-list') || '[]'); return Array.isArray(l) ? l.filter(c => c && c.id) : []; } catch (e) { return []; } };
     const classe = (c) => /\d/.test(c.class || '') ? c.class : c.class ? `${c.class} niveau ${c.level || 1}` : `Niveau ${c.level || 1}`;
 

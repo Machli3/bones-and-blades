@@ -2,8 +2,7 @@
 // Ils sont gardés avec la fiche : P.sceaux = { gagnes: { id: date }, neufs: [ids], poses: { niveau: id }, compte: { … } }.
 // Les images se repeignent avec tools/trophees/peindre.mjs.
 (function () {
-    const { esc, V } = M, F = window.FICHE, G = () => M.P.groupe;
-    const bouton = (attr, t, cls = 'bb-lien') => `<button type="button" class="${cls}" ${attr}>${t}</button>`;
+    const { esc, V, bouton } = M, F = window.FICHE, G = () => M.P.groupe;
     const LISTE = [
         ['Les dés', [['beni', 'Béni', 'Ton premier 20 naturel'], ['maudit', 'Maudit', 'Ton premier 1 naturel'], ['destin', 'Le destin hésite', 'Un 20 et un 1 sur le même jet, avec avantage ou désavantage'], ['trois', 'Trois fois béni', 'Trois 20 naturels dans la même journée', 3], ['lourde', 'Main lourde', '50 dégâts en un seul jet']]],
         ['La survie', [['fil', 'Sur le fil', 'Te relever après être tombé à 0 point de vie'], ['souffle', 'Un souffle', 'Finir un combat, ou te reposer, avec 1 seul point de vie'], ['increvable', 'Increvable', 'Réussir trois jets contre la mort'], ['sec', 'À sec', 'Dépenser ton dernier emplacement de sort']]],

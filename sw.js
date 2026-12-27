@@ -19,7 +19,7 @@
 // `srd-data-v3` appartient à srd-data.js (les règles hors connexion) : on n'y
 // touche jamais, ni pour écrire ni pour purger.
 // =====================================================
-const VERSION = 'v47';
+const VERSION = 'v48';
 const CACHE = 'dnd-companion-' + VERSION;
 const DELAI_RESEAU = 2500;
 // Le seul fichier d'ailleurs qu'on garde : sans lui, un joueur connecté ne retrouve pas ses personnages hors ligne.
@@ -33,10 +33,10 @@ const CONNEXION = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
 const ESSENTIEL = [
     './', './index.html',
     './style.css', './style-modele.css', './style-menu.css', './style-decor.css', './style-vitrine.css', './style-connexion.css', './fiche/traits.css', './style-accueil.css', './accueil-persos.js', './fiche/index.html',
-    './toasts.js', './charger.js', './dialogues.js', './arrivees.js', './auth.js',
-    './srd-data.js', './contenu-compte.js', './edition.js', './srd-autocomplete.js', './calcul.js', './script.js',
+    './outils.js', './toasts.js', './charger.js', './dialogues.js', './arrivees.js', './auth.js',
+    './srd-data.js', './contenu-compte.js', './edition.js', './srd-autocomplete.js', './calcul.js', './glisser-liste.js', './accueil-liste.js', './script.js',
     './armor.js', './menu-imprimer.js', './menu.js', './installer.js', './cosmetics.js', 
-    './multiclasse.js',
+    './multiclasse.js', './niveau/plan.js', './niveau/sorts.js', './niveau/pages.js', './niveau/appliquer.js', './niveau/ecran.js',
     './confort.js', './seance.js', './vitrine.js',
     // À la demande (LOT 10)
     './fiche-dessin.js', './print-sheet.js', './foundry-export.js', './sheet-io.js', './homebrew.js', './contenu-adresses.js', './coller-texte.js', './coller-contenu.js', './packs.js', './createur-objet.js', './regles-icones.js', './regles-livre.js', './regles-rayons.js', './rules-page.js',
@@ -52,9 +52,9 @@ const ESSENTIEL = [
     './fiche/seance.js', './fiche/butin.js', './fiche/mj.js', './fiche/mj-tables.js', './fiche/mj-combat.js', './fiche/mj-banque.js', './fiche/monstres.js', './fiche/rencontres.js',
     './fiche/sac.js', './fiche/armes.js', './fiche/sorts.js', './sorts-niveaux.js', './fiche/arranger.js', './fiche/complements.js', './fiche/menu.js', './fiche/atelier.js', './fiche/personnage.js', './fiche/carte-image.js', './fiche/arcanes.js',
     './fiche/lecture.js', './fiche/notifs.js', './fiche/mouvement.js', './fiche/trajet.js', './fiche/des-3d.js', './fiche/historique.js', './fiche/deplacer.js', './fiche/resultat.js',
-    './fiche/trophees.js', './fiche/gestes.js', './fiche/style-modele.css', './fiche/ecran.css', './fiche/livre.css', './fiche/groupe.css', './fiche/mj.css', './fiche/persos.css',
+    './fiche/trophees.js', './fiche/gestes.js', './fiche/ecran.css', './fiche/livre.css', './fiche/groupe.css', './fiche/mj.css', './fiche/persos.css',
     './fiche/clair.css', './fiche/mouvement.css', './fiche/des-3d.css', './fiche/resultat.css', './fiche/fiche.css', './fiche/personnage.css', './fiche/trophees.css', './fiche/menu.css',
-    './fiche/gravures/aquarelle-d20-or.webp', './fiche/gravures/sceau.webp', './fiche/gravures/sceau-or.webp', './fiche/gravures/soleil.webp', './fiche/fonds/cuir.webp',
+    './fiche/gravures/aquarelle-d20-or.webp', './fiche/gravures/sceau.webp', './fiche/gravures/sceau-or.webp', './fiche/gravures/soleil.webp',
     './manifest.webmanifest', './IMG/logo-192.png', './IMG/fonds/cuir.webp', './IMG/fonds/velin.webp', './fiche/partage/favicon.ico', './fiche/partage/appli-192.png',
     './fonts/OpenDyslexic-Regular.woff2', './fonts/OpenDyslexic-Bold.woff2'
 ];

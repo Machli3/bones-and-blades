@@ -24,8 +24,7 @@
     const FORMAT = 'bones-and-blades/character';
     const VERSION = 1;
 
-    const esc = (s) => String(s == null ? '' : s)
-        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    const esc = window.Outils.esc;
     const num = (v, d) => { const n = parseInt(v, 10); return Number.isFinite(n) ? n : (d == null ? 0 : d); };
     const str = (v) => (v == null ? '' : String(v));
     const jsonOr = (raw, fallback) => {

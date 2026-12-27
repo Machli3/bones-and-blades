@@ -27,8 +27,7 @@
         ['carnet', 'Mon carnet', 'notes, quêtes, personnages et lieux']
     ];
 
-    const esc = (s) => String(s == null ? '' : s)
-        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    const esc = window.Outils.esc;
     const net = (v) => String(v == null ? '' : v).trim();
     const liste = (v) => (Array.isArray(v) ? v.filter(Boolean) : []);
 

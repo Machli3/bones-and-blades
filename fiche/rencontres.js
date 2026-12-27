@@ -1,8 +1,7 @@
 // Les rencontres prêtes : le MJ compose un combat à l'avance (monstres, butin, notes), voit s'il est dur pour son groupe, puis le lance en un clic.
 // Elles sont gardées avec la table (« rencontres ») et ne partent jamais chez les joueurs.
 (function () {
-    const { esc, V } = M, G = () => M.P.groupe, PIECES = ['Platine', 'Or', 'Électrum', 'Argent', 'Cuivre'], MAX = 20;
-    const bouton = (attr, t, cls = 'bb-lien') => `<button type="button" class="${cls}" ${attr}>${t}</button>`;
+    const { esc, V, bouton } = M, G = () => M.P.groupe, PIECES = ['Platine', 'Or', 'Électrum', 'Argent', 'Cuivre'], MAX = 20;
     const toutes = () => (G().rencontres = G().rencontres || []), trouver = (id) => toutes().find(r => r.id === id), pluriel = (n, mot) => `${n} ${mot}${n > 1 ? 's' : ''}`;
 
     // ---------- La difficulté ----------

@@ -1,7 +1,6 @@
 // La banque du MJ : des objets, de l'argent et des documents préparés à l'avance, créés, copiés ou pris dans le jeu. Il les donne ; le joueur accepte ou refuse.
 (function () {
-    const { esc } = M, G = () => M.P.groupe, PIECES = ['Platine', 'Or', 'Argent', 'Cuivre'], plat = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-    const bouton = (attr, t, cls = 'bb-lien') => `<button type="button" class="${cls}" ${attr}>${t}</button>`;
+    const { esc, bouton } = M, G = () => M.P.groupe, PIECES = ['Platine', 'Or', 'Argent', 'Cuivre'], plat = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
     const DIT = { attente: 'en attente', accepte: 'accepté', refuse: 'refusé', depose: 'sur la table', accorde: 'se range sur sa fiche' };
 
     const carte = (x, i) => `<article class="chose" data-glisse="banque/${i}" data-chose="${esc(x.nom)}">${M.imageDe(x)}<span class="marque">${M.GENRES[x.genre]}</span><h3>${esc(x.nom)}${x.qte > 1 ? ` <span class="fois">× ${x.qte}</span>` : ''}</h3>${x.genre === 'argent' ? M.pieces(x.pieces, 'petite-somme') : ''}${x.desc ? `<p class="pale">${esc(x.desc)}</p>` : ''}${x.secret ? `<p class="secret"><b>Pour toi seul :</b> ${esc(x.secret)}</p>` : ''}<div class="choix">${bouton(`data-m="donner" data-i="${i}" aria-label="Donner ${esc(x.nom)}"`, 'Donner', 'bb-btn')}${bouton(`data-m="changer" data-i="${i}" aria-label="Modifier ${esc(x.nom)}"`, 'Modifier')}</div></article>`;

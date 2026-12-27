@@ -14,8 +14,8 @@ def icones():
     ouvre = lambda n: Image.open(ICI / f'_{n}.png').convert('RGBA').crop((0, 0, 1024, 1024))
     petit, moyen, appli = ouvre('grand'), ouvre('esperluette'), ouvre('appli')
     petites = [(petit if t < 48 else moyen).resize((t, t), Image.LANCZOS) for t in (16, 32, 48)]
-    petites[1].save(ICI / 'favicon-32.png', optimize=True); petites[2].save(ICI / 'favicon.ico', sizes=[(16, 16), (32, 32), (48, 48)], append_images=petites[:2])
-    for t in (180, 192, 512): appli.convert('RGB').resize((t, t), Image.LANCZOS).save(ICI / f'icone-{t}.png', optimize=True)
+    petites[2].save(ICI / 'favicon.ico', sizes=[(16, 16), (32, 32), (48, 48)], append_images=petites[:2])
+    appli.convert('RGB').resize((192, 192), Image.LANCZOS).save(ICI / 'icone-192.png', optimize=True)
     for f in ICI.glob('_*.png'): f.unlink()
 
 def partage():

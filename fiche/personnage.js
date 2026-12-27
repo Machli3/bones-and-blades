@@ -1,8 +1,6 @@
 // L'onglet « Personnage » : la photo, qui il est, les langues qu'il parle. Son apparence et son histoire viennent aussi ici.
 (function () {
-    const { esc, dessin } = M, F = window.FICHE, ouvrir = (...a) => M.outils.ouvrir(...a), champ = (...a) => M.outils.champ(...a);
-    const bouton = (attr, t, cls = 'bb-lien') => `<button type="button" class="${cls}" ${attr}>${t}</button>`;
-    const bloc = (titre, contenu, action = '', cls = '') => `<section class="bloc ${cls}"><h2>${titre}</h2>${action ? `<span class="action">${action}</span>` : ''}${contenu}</section>`;
+    const { esc, dessin, bouton, bloc } = M, F = window.FICHE, ouvrir = (...a) => M.outils.ouvrir(...a), champ = (...a) => M.outils.champ(...a);
 
     // ---------- Qui il est ----------
     M.BLOCS.identite = ['Mon personnage', () => {

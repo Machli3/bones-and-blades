@@ -1,6 +1,6 @@
 // Les notifications : toutes au même endroit, en pile à côté du dé. La plus récente devant, les autres au survol (ou au toucher).
 (function () {
-    const { esc, V } = M, bouton = (attr, t, cls = 'bb-lien') => `<button type="button" class="${cls}" ${attr}>${t}</button>`;
+    const { esc, V, bouton } = M;
     const arrivees = new Map(); const connues = new Set(); let rang = 0;
     const carte = (n, devant, autres) => `<div class="notif${n.cls ? ' ' + n.cls : ''}${devant ? '' : ' derriere'}" data-notif="${esc(n.cle)}" role="status">${n.image || ''}<div class="dit">${n.marque ? `<span class="marque">${n.marque}</span>` : ''}${n.corps}<div class="choix">${n.choix || ''}</div></div>${devant && autres ? `<button type="button" class="combien-notifs" data-pile="1" aria-expanded="${!!V.pile}" aria-label="Voir les ${autres + 1} notifications">+${autres}</button>` : ''}</div>`;
     /** Le résultat d'un dé, ou ce qui vient d'être fait. */

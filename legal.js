@@ -20,8 +20,7 @@
     const MAJ = '27 décembre 2026';         // dernière relecture du texte
     const FORMULAIRE = 'https://docs.google.com/forms/d/e/1FAIpQLScKsEG3seN5LVcDjY6sXLmCRRcl1D8KNGYyePf0hPca8AwrmQ/viewform';      // le formulaire Google
     const CONTACT = 'le formulaire de contact';
-    const esc = (s) => String(s == null ? '' : s)
-        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    const esc = window.Outils.esc;
     const txt = (s) => esc(s).replaceAll(CONTACT, /^https:\/\//.test(FORMULAIRE)
         ? `<a href="${esc(FORMULAIRE)}" target="_blank" rel="noopener">${CONTACT}</a>`
         : '<mark class="legal-todo">[À COMPLÉTER : lien du formulaire de contact]</mark>');

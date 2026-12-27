@@ -1,7 +1,6 @@
 // Le butin : ce qui est posé sur la table, et le sac de chacun. Prendre réserve ; les fiches ne bougent qu'à la validation du MJ.
 (function () {
-    const { esc, V } = M, G = () => M.P.groupe, PIECES = ['Platine', 'Or', 'Électrum', 'Argent', 'Cuivre'];
-    const bouton = (attr, t, cls = 'bb-lien') => `<button type="button" class="${cls}" ${attr}>${t}</button>`;
+    const { esc, V, bouton } = M, G = () => M.P.groupe, PIECES = ['Platine', 'Or', 'Électrum', 'Argent', 'Cuivre'];
     const gens = M.gens = () => [...(M.coteMJ ? [] : ['moi']), ...G().allies.map(a => a.nom)];
     M.nomDe = (q) => q === 'moi' ? M.P.nom : q;
     const dit = (q) => q === 'moi' && !V.mj ? 'toi' : M.nomDe(q);

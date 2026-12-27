@@ -162,8 +162,7 @@
     });
 
     // ---------- Habillage ----------
-    const esc = (s) => String(s == null ? '' : s)
-        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    const esc = window.Outils.esc;
 
     /** La pastille d'édition, posée sur une fiche de règle ou sur la fiche. */
     function badge(ed, titre) {

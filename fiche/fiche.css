@@ -18,8 +18,8 @@
 
 /* Le papier ou le cuir, dès l'attente (ecran.js pose ensuite le fond choisi). */
 #fiche:has(> .attente) { background: none; }
-body:has(> #fiche > .attente) { background: radial-gradient(ellipse at center, rgba(146,104,52,.24) 40%, rgba(94,58,22,.42) 100%), url("fonds/velin.webp"), #cfb381; }
-body.theme-dark:has(> #fiche > .attente) { background: radial-gradient(ellipse at center, transparent 50%, rgba(0,0,0,.3) 100%), url("fonds/cuir.webp"), #1c140f; }
+body:has(> #fiche > .attente) { background: radial-gradient(ellipse at center, rgba(146,104,52,.24) 40%, rgba(94,58,22,.42) 100%), url("../IMG/fonds/velin.webp"), #cfb381; }
+body.theme-dark:has(> #fiche > .attente) { background: radial-gradient(ellipse at center, transparent 50%, rgba(0,0,0,.3) 100%), url("../IMG/fonds/cuir.webp"), #1c140f; }
 
 /* --- Ajouter une attaque : les armes du sac (armes.js) --- */
 .armes-sac { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: .6rem; }

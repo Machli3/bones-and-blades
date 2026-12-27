@@ -1,6 +1,6 @@
 // Ce que la vraie fiche a en plus de la maquette : attaques et sorts complets, repos selon les réglages, armure, notes, maîtrises, menu et options.
 (function () {
-    const { esc, V, signe, val } = M, F = window.FICHE, bouton = (attr, t, cls = 'bb-lien') => `<button type="button" class="${cls}" ${attr}>${t}</button>`;
+    const { esc, V, signe, val, bouton } = M, F = window.FICHE;
     const bloc = (titre, contenu, action = '') => `<section class="bloc"><h2>${titre}</h2>${action ? `<span class="action">${action}</span>` : ''}${contenu}</section>`;
     const ent = (v, d = 0) => { const n = parseInt(v, 10); return isNaN(n) ? d : n; };
 

@@ -1,8 +1,6 @@
 // Le groupe : ce que le MJ m'envoie, l'initiative, mes alliés (le butin est dans butin.js). Ma fiche ne change que si j'accepte.
 (function () {
-    const { esc, V } = M, B = M.BLOCS, G = () => M.P.groupe;
-    const bouton = (attr, t, cls = 'bb-lien') => `<button type="button" class="${cls}" ${attr}>${t}</button>`;
-    const bloc = (titre, contenu, action = '', cls = '') => `<section class="bloc ${cls}"><h2>${titre}</h2>${action ? `<span class="action">${action}</span>` : ''}${contenu}</section>`;
+    const { esc, V, bouton, bloc } = M, B = M.BLOCS, G = () => M.P.groupe;
     const GENRES = M.GENRES = { objet: 'Objet', argent: 'Argent', document: 'Document' };
     const gravure = M.gravure = (x) => /^data:image\/[a-z+]+;base64,[\w+/=]+$/.test(x.photo || '') ? `<img class="d photo" src="${x.photo}" alt="">` : M.dessin('etat-' + (x.image || 'Coffre'));
     const recus = () => G() ? G().envois.filter(e => e.a === 'moi' && e.statut === 'attente') : [];

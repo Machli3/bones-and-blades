@@ -1,7 +1,6 @@
 // Le sac : ses onglets (à personnaliser), créer un objet, en prendre un dans le jeu. Et le choix d'une image, partagé avec la banque du MJ.
 (function () {
-    const { esc, V } = M, D_ABORD = ['Coffre', 'Potion', 'Anneau', 'Parchemin', 'Bourse', 'Clé', 'Épée', 'Bouclier', 'Livre'];      // les plus utiles pour un objet
-    const bouton = (attr, t, cls = 'bb-lien') => `<button type="button" class="${cls}" ${attr}>${t}</button>`;
+    const { esc, V, bouton } = M, D_ABORD = ['Coffre', 'Potion', 'Anneau', 'Parchemin', 'Bourse', 'Clé', 'Épée', 'Bouclier', 'Livre'];      // les plus utiles pour un objet
     V.rayon = '';                                  // l'onglet ouvert ; vide : tout le sac
 
     /** Couleur, dessin ou photo d'un objet. « html » va dans la fenêtre, puis « brancher » la rend vivante. */

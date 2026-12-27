@@ -1,6 +1,6 @@
 // « Ma page » et « Sous la main » : on choisit ce qu'on y met, et on le déplace en le glissant.
 (function () {
-    const { esc, V, dessin } = M, bouton = (attr, t, cls = 'bb-lien') => `<button type="button" class="${cls}" ${attr}>${t}</button>`;
+    const { esc, V, dessin, bouton } = M;
     const nom = (k) => M.BLOCS[k][0], poignee = `<span class="poignee" aria-hidden="true">${dessin('poignee')}</span>`;
 
     M.maPage = (mesures) => {

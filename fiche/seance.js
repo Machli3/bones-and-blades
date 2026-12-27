@@ -1,6 +1,6 @@
 // La prochaine séance : le MJ la fixe, chacun la voit et peut la mettre dans son agenda, avec des rappels.
 (function () {
-    const { esc, V } = M, S = () => M.P.groupe?.seance, bouton = (attr, t, cls = 'bb-lien') => `<button type="button" class="${cls}" ${attr}>${t}</button>`;
+    const { esc, V, bouton } = M, S = () => M.P.groupe?.seance;
     M.jourSeance = (d) => new Date(d).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }) + ', ' + d.slice(11, 16).replace(':', ' h ').replace(/ 00$/, '');
     const deux = (n) => String(n).padStart(2, '0'), brut = (d) => `${d.getFullYear()}${deux(d.getMonth() + 1)}${deux(d.getDate())}T${deux(d.getHours())}${deux(d.getMinutes())}00`;
     const bornes = () => { const a = new Date(S().quand), z = new Date(a.getTime() + (S().duree || 4) * 36e5); return [brut(a), brut(z)]; };

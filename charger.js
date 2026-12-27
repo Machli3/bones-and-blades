@@ -16,7 +16,7 @@
 // à son premier appel, qui prend alors la place de la façade. Un bouton qui
 // ouvre un module non chargé passe par les « portes d'entrée », plus bas.
 //
-// La carte de héros, l'aide, les règles… arrivent à la demande.
+// La montée de niveau, les règles… arrivent à la demande.
 // =====================================================
 (function () {
     'use strict';
@@ -25,6 +25,7 @@
     const MODULES = {
         dialogues: { js: ['dialogues.js'] },
         multiclasse: { js: ['multiclasse.js'], css: ['style-multiclasse.css'] },
+        niveau: { js: ['niveau/plan.js', 'niveau/sorts.js', 'niveau/pages.js', 'niveau/appliquer.js', 'niveau/ecran.js'] },
         confort: { js: ['confort.js'] },
         seance: { js: ['seance.js'] },
         // LOT 10 — sortis du premier chargement

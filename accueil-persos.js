@@ -1,8 +1,8 @@
 // L'accueil : la carte « Reprendre » et les petites aides des cartes de personnages.
-// La liste, le tri, la copie et la corbeille restent dans script.js.
+// La liste, le tri, la copie et la corbeille sont dans accueil-liste.js.
 (function () {
     const TEINTES = [['#2f5d46', '#14261d'], ['#5b2f78', '#1c1029'], ['#7c3427', '#2a110d'], ['#2f5478', '#101c29'], ['#7a5a24', '#2b1e0b'], ['#3c4650', '#15191d']];
-    const esc = (s) => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const esc = window.Outils.esc;
     const lire = (id, k) => { const v = localStorage.getItem(id + '_' + k); return v && v !== 'undefined' ? v : ''; };
     const liste = (id, k) => { try { const l = JSON.parse(lire(id, k)); return Array.isArray(l) ? l : []; } catch { return []; } };
     /** « Guerrier 3 / Magicien 2 » se suffit ; « Guerrier » tout seul reçoit son niveau. */

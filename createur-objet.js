@@ -14,7 +14,7 @@
 (function () {
     'use strict';
 
-    const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    const esc = window.Outils.esc;
     const entier = (v) => { const n = parseInt(v, 10); return isNaN(n) ? null : n; };
     const DMG = () => (window.SRDAuto || {}).DMG_FR || {};
     const PROP = () => (window.SRDAuto || {}).PROP_FR || {};

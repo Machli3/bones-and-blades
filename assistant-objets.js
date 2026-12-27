@@ -5,7 +5,7 @@
 // =====================================================
 (function () {
     'use strict';
-    const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    const esc = window.Outils.esc;
     /** Pour comparer deux noms : sans accents, sans parenthèses, sans pluriel. */
     const cle = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/’/g, "'")
         .replace(/\s*\(.*?\)/g, '').trim().replace(/([a-z]{2})(?:s|x)(?=[\s,-]|$)/g, '$1');

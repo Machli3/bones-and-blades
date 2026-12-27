@@ -545,8 +545,7 @@
     // ---------- Rendu d'une entrée, formaté par catégorie ----------
     // Vit ici (et non dans script.js) pour être disponible sur les trois écrans :
     // accueil, page Règles et fiche de personnage.
-    const esc = (s) => String(s == null ? '' : s)
-        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    const esc = window.Outils.esc;
 
     // ---------- Liens croisés ----------
     // Un sort cité dans une aptitude, un état cité dans l'action d'un monstre :

@@ -1,7 +1,6 @@
 // Les monstres du jeu, et ceux que tu as créés : les chercher, les mettre au combat, lire leur fiche.
 (function () {
-    const { esc } = M, plat = (s) => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(), listes = {};
-    const bouton = (attr, t, cls = 'bb-lien') => `<button type="button" class="${cls}" ${attr}>${t}</button>`;
+    const { esc, bouton } = M, plat = (s) => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(), listes = {};
     const texte = (a) => (Array.isArray(a?.text) ? a.text.join(' ') : String(a?.text || '')).replace(/\s+/g, ' ').trim(), nb = (v) => parseInt(v, 10) || 0;
 
     /** Une action écrite en toutes lettres → de quoi la lancer. Rien si ce n'est pas une attaque. */

@@ -35,8 +35,7 @@
     // une carte ; au-delà, on repart à SUITE et le texte continue sur la suivante.
     const TAILLE_MAX = 8.8, TAILLE_UNIQUE = 6.8, TAILLE_SUITE = 7.4, PAS = 0.2;
 
-    const esc = (s) => String(s == null ? '' : s)
-        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    const esc = window.Outils.esc;
     const niveauDe = (sp) => parseInt(sp && sp.level, 10) || 0;
     // Les deux mêmes lectures que le grimoire (script.js : spIsConc, spEstRituel).
     const estConcentration = (sp) => /concentration/i.test((sp && sp.duration) || '');
