@@ -100,7 +100,14 @@
         try { await entrer(f.elements.code.value.trim().toUpperCase()); M.outils.annoncer(`Tu es à la table « ${L.nom} »`, null, 'Ton MJ peut lire ta fiche. Toi seul peux la changer.'); M.dessiner(); } catch (x) { if (!x.code) console.error(x); const la = document.getElementById('souci-code'); if (la) la.textContent = X.dire(x); } finally { b.disabled = false; }
     });
     addEventListener('storage', (e) => { if (e.key !== cle() || !M.P || M.coteMJ) return; const l = lire(); if (!l && L) { arreter(); L = null; pose = null; M.P.groupe = null; if (!X.occupe()) M.dessiner(); } else if (l) { L = l; aPoser = true; essayerDePoser(); } });
-    addEventListener('load', () => setTimeout(retrouver, 1200));
+    /** Venu par le lien du MJ, avec ce personnage choisi sur l'accueil : on entre tout de suite. */
+    async function repondre() {
+        const i = window.Partage.invitation(); if (!i || M.coteMJ || !F.id || !M.P || i.perso !== F.id) return;
+        if (L || M.P.groupe) { window.Partage.oublier(); M.outils.annoncer('Déjà à une table', null, `${M.P.nom} joue à la table « ${M.P.groupe?.nom || L.nom} ». Quitte-la d’abord, puis rouvre l’invitation.`); return M.dessiner(); }
+        try { await entrer(i.code); window.Partage.oublier(); M.outils.annoncer(`Tu es à la table « ${L.nom} »`, null, 'Ton MJ peut lire ta fiche. Toi seul peux la changer.'); }
+        catch (x) { if (!x.code) console.error(x); if (x.code !== 'RESEAU') window.Partage.oublier(); M.outils.annoncer('Tu n’es pas entré à la table', null, X.dire(x)); } M.dessiner();
+    }
+    addEventListener('load', () => setTimeout(async () => { await retrouver(); await repondre(); }, 1200));
 
     M.geste = (g) => { if (!M.P.groupe?.enLigne || V.mj) return false; geste(g); return true; };
     M.ligneJoueur = { nom: () => L?.moi, rejoindre, garder, actif: () => !!L };

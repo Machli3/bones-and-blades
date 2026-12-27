@@ -106,13 +106,15 @@
         const b = ev.target.closest('button'), d = b?.dataset; if (!d?.ligne) return; ev.stopPropagation(); const s = document.getElementById('souci-ligne') || document.getElementById('souci');
         if (d.ligne === 'voir') { const o = b.parentElement.querySelector('output'), cache = o.textContent === '······'; o.textContent = cache ? G().code : '······'; b.textContent = cache ? 'Cacher' : 'Voir'; return; }
         if (d.ligne === 'copier') { try { await navigator.clipboard.writeText(G().code); b.textContent = 'Copié'; } catch { b.textContent = 'Touche « Voir », puis recopie-le'; } return; }
+        if (d.ligne === 'inviter') { b.parentElement.innerHTML = window.Partage.bloc(new URL('../#table=' + G().code, location.href).href, { nom: 'QR code pour rejoindre la table' }) + '<p class="pale">Ce lien contient le code : ne le donne qu’à tes joueurs.</p>'; return; }
         if (d.ligne === 'fermer') return M.outils.ouvrir('Retirer la table d’Internet ?', '<p>Tes joueurs ne la verront plus sur leur fiche. Elle reste entière sur cet appareil, et tu gardes la dernière fiche de chacun.</p>', { garder: 'La retirer', fermer: 'La laisser', valider: () => setTimeout(fermer) });
         b.disabled = true; const dit = b.textContent; b.textContent = 'Un instant…';
         try { if (d.ligne === 'ouvrir') { await ouvrir(); document.querySelectorAll('.en-ligne').forEach(x => { x.innerHTML = carte(); }); } if (d.ligne === 'reprendre') { const la = await reprendre(d.q); if (la) { location.href = './?mj=1&table=' + la; return; } } }
         catch (x) { if (!x.code) console.error(x); if (s) s.textContent = X.dire(x); else { M.outils.annoncer('Ça n’a pas marché', null, X.dire(x)); M.dessiner(); } } if (b.isConnected) { b.disabled = false; b.textContent = dit; }
     }, true);
+    document.addEventListener('click', (e) => { if (e.target.closest('[data-inviter]')) M.outils.ouvrir('Inviter mes joueurs', M.blocLigne(), { garder: 'Fermer', fermer: '' }); });
     /** Le bloc « en ligne » des fenêtres : le code à donner, ou le bouton pour ouvrir la table. */
-    const carte = () => L ? `<p>Donne ce code à tes joueurs. Ils l’entrent sur leur fiche, onglet « Groupe », et leur fiche arrive ici.</p><div class="le-code"><output>······</output>${bouton('data-ligne="voir"', 'Voir')}${bouton('data-ligne="copier"', 'Copier')}</div>`
+    const carte = () => L ? `<p>Donne ce code à tes joueurs. Ils l’entrent sur leur fiche, onglet « Groupe », et leur fiche arrive ici.</p><div class="le-code"><output>······</output>${bouton('data-ligne="voir"', 'Voir')}${bouton('data-ligne="copier"', 'Copier')}</div><p>Plus simple encore : ils ouvrent un lien, ou lisent un QR code avec leur téléphone.</p><div class="invite-table">${bouton('data-ligne="inviter"', 'Inviter par lien ou QR code', 'bb-btn')}</div>`
         : X.connecte() ? `<p>Mets la table en ligne : tes joueurs la rejoignent avec un code, et leurs fiches se mettent à jour toutes seules.</p>${bouton('data-ligne="ouvrir"', 'Mettre la table en ligne', 'bb-btn')}<p class="pale">Tes notes, ta banque et la vie des monstres restent invisibles pour eux.</p><p id="souci-ligne" role="alert"></p>`
         : '<p>Pour jouer chacun sur son écran, connecte-toi à ton compte depuis l’accueil, puis reviens ici.</p>';
     M.blocLigne = () => `<h3>Chacun sur son écran</h3><div class="en-ligne">${carte()}</div>`;

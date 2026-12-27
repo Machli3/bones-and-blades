@@ -162,9 +162,10 @@
                    + 'pouvoir la modifier. Les autres joueurs voient votre nom et votre classe, ainsi que vos points de '
                    + 'vie et vos états si vous le voulez bien. Vous pouvez quitter la table à tout moment : votre fiche '
                    + 'est alors retirée de la table en ligne ; le MJ peut en garder la dernière copie sur son appareil.' },
-                { p: 'Si vous partagez une fiche — un export, une carte de héros —, les informations que vous '
+                { p: 'Si vous partagez une fiche — un export, une carte de héros, un lien ou un QR code —, les informations que vous '
                    + 'choisissez de montrer deviennent visibles par les personnes à qui vous l’envoyez. '
-                   + 'C’est vous qui décidez ce que vous partagez.' },
+                   + 'C’est vous qui décidez ce que vous partagez. Une fiche partagée par un lien est contenue dans '
+                   + 'le lien lui-même : nous n’en gardons aucune copie, et un lien déjà envoyé ne peut pas être repris.' },
 
                 { h: 'Où sont les données' },
                 { p: 'Votre compte et vos fiches sont hébergés à Francfort, en Allemagne, donc dans l’Union européenne.' },

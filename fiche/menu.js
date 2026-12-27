@@ -35,8 +35,8 @@
     const edition = (qui) => choix('edition', qui, 'La fiche, la recherche et l’impression les suivent.', [['5e', '5e'], ['5.5e', '5.5e']], M.edition);
 
     const RUBRIQUES = {
-        perso: () => M.coteMJ ? action('data-m="regler"', 'Régler la table', 'Son nom, son code, ce que les joueurs se montrent') + action('data-table="liste"', 'Changer de table', 'En ouvrir une autre, en créer, en supprimer') + edition('Ses règles')
-            : action('data-c="armure"', 'Mon armure', 'Ce qui compte dans ta classe d’armure') + edition('Ses règles')
+        perso: () => M.coteMJ ? action('data-inviter="1"', 'Inviter mes joueurs', 'Un lien ou un QR code pour rejoindre ta table') + action('data-m="regler"', 'Régler la table', 'Son nom, son code, ce que les joueurs se montrent') + action('data-table="liste"', 'Changer de table', 'En ouvrir une autre, en créer, en supprimer') + edition('Ses règles')
+            : action('data-partager="fiche"', 'Partager la fiche', 'Un lien ou un QR code : un ami la lit, sans compte') + action('data-c="armure"', 'Mon armure', 'Ce qui compte dans ta classe d’armure') + edition('Ses règles')
             + `<h3>Avant la nouvelle fiche</h3>${F.copie() ? action('data-c="secours"', 'Revenir à la copie de secours', 'Le personnage tel qu’il était au début de la journée') : ''}`,
         affichage: () => choix('theme', 'Thème', theme() === 'auto' ? `Suit ton appareil : en ce moment, ${sombre() ? 'cuir' : 'papier'}.` : `Toujours en ${sombre() ? 'cuir' : 'papier'}.`, [['clair', 'Papier'], ['sombre', 'Cuir'], ['auto', 'Auto']], theme())
             + choix('texte', 'Taille du texte', '', [['90', 'Petit'], ['100', 'Normal'], ['115', 'Grand'], ['130', 'Énorme']], String(taille()))

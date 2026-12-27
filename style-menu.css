@@ -162,3 +162,11 @@ dialog.partout[open] { display: flex; flex-direction: column; } .partout::backdr
 .bb .partout-liste li > :is(:hover, :focus-visible) { background: var(--creux); outline: none; box-shadow: inset 3px 0 0 var(--or); }
 .partout-liste .ico, .partout-liste .mn-peint { flex: none; width: 2.1rem; height: 2.1rem; } .partout-liste strong { display: block; font: 1.2rem/1.2 var(--bb-texte); } .partout-liste small { display: block; opacity: .8; font-size: .95rem; }
 @media (max-width: 640px) { dialog.partout { margin-top: .7rem; } }
+
+/* Partager : le QR code et son lien, l'invitation à une table */
+.partage-qr.serre { width: min(24rem, 100%); padding: .4rem; box-sizing: border-box; }
+.partage-adresse { flex: 1 1 100%; box-sizing: border-box; padding: .5rem .7rem; font: inherit; }
+.invite-heros { display: grid; gap: .5rem; max-height: 45vh; margin: 0 0 1rem; overflow: auto; } .invite-heros .bb-btn { display: flex; justify-content: space-between; gap: 1rem; text-align: left; } .invite-heros span { opacity: .75; }
+.recue-ratee { max-width: 32rem; margin: 18vh auto 0; padding: 0 1.2rem; }
+.recue :is([data-page="carnet"], [data-page="groupe"], .partie-lancer) { display: none; }
+.partage-qr + .appli-boutons { margin-bottom: 1rem; }
