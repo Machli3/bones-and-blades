@@ -50,6 +50,29 @@
     }
     const degats = (e) => e.damage && e.damage.dice ? e.damage.dice : e.armor_class && e.armor_class.base ? 'CA ' + e.armor_class.base : '';
 
+    // ---------- Les dons ---------- (dons.js lit leur sorte et leurs choix)
+    const CARACS = ['Force', 'Dextérité', 'Constitution', 'Intelligence', 'Sagesse', 'Charisme'];
+    const SORTES = window.Dons.CATEGORIES.map(c => c[1]).concat('Non précisée');
+    const sorte = (e) => window.Dons.nommer(window.Dons.categorie(e)) || 'Non précisée';
+    const lus = new WeakMap();
+    const choixDe = (e) => { if (!lus.has(e)) lus.set(e, window.Dons.choix(e)); return lus.get(e); };
+    /** Les caractéristiques qu'un don peut augmenter : les six s'il laisse choisir. */
+    const augmente = (e) => choixDe(e).filter(c => c.type.startsWith('carac')).flatMap(c => (c.parmi || []).length ? CARACS.filter(x => c.parmi.includes(x)) : CARACS);
+    const DONNE = [['Compétence', /^comp/], ['Expertise', /^(expertise|compmieux)$/], ['Sauvegarde', /^caracsauve$/], ['Sort', /^sort$/], ['Langue', /^langue$/], ['Outil', /outil$/], ['Autre choix', /^autre$/]];
+    const donne = (e) => DONNE.filter(([, r]) => choixDe(e).some(c => r.test(c.type))).map(x => x[0]);
+    const PREREQUIS = ['Sans prérequis', 'Niveau 4', 'Niveau 19', 'Savoir lancer des sorts', 'Caractéristique', 'Maîtrise', 'Autre'];
+    function prerequis(e) {
+        const p = String(e.prerequisite || '').toLowerCase(), l = [], n = p.match(/niv(?:eau|\.)?\s*(\d+)/);
+        if (!p.trim() || /^(aucun|sans|[-–—])/.test(p.trim())) return 'Sans prérequis';
+        if (n) l.push('Niveau ' + n[1]);
+        if (/sorts?\b|incantation|magie/.test(p)) l.push('Savoir lancer des sorts');
+        if (CARACS.some(c => p.includes(c.toLowerCase()))) l.push('Caractéristique');
+        if (/maîtrise|formation/.test(p)) l.push('Maîtrise');
+        return l.length ? l : 'Autre';
+    }
+    const competences = (e) => (e.proficiencies || {}).skills || e.skills || [];
+    const magie = (e) => ({ full: 'Lanceur complet', half: 'Demi-lanceur', third: 'Tiers-lanceur', pact: 'Magie de pacte' })[(e.spellcasting || {}).type] || 'Sans magie';
+
     const parNom = { nom: 'nom', val: e => e.name };
     const RAYONS = {
         monsters: {
@@ -98,10 +121,30 @@
             resume: e => [e.casting_time, e.range, e.concentration && 'concentration', e.ritual && 'rituel'],
             perso: sortsDuPersonnage
         },
-        classes: { un: 'une classe', plusieurs: 'classes', aussi: ['subclasses', 'une sous-classe'], resume: e => [e.hit_die && 'dé de vie d' + e.hit_die] },
-        races: { un: 'une race', plusieurs: 'races', aussi: ['subraces', 'une sous-race'], resume: e => [TAILLES[e.size] || ''] },
-        backgrounds: { un: 'un historique', plusieurs: 'historiques', resume: () => [] },
-        feats: { un: 'un don', plusieurs: 'dons', resume: e => [e.prerequisite] }
+        classes: { un: 'une classe', plusieurs: 'classes', aussi: ['subclasses', 'une sous-classe'],
+            facettes: [
+                { k: 'magie', nom: 'Magie', forme: 'mots', get: magie },
+                { k: 'de', nom: 'Dé de vie', forme: 'mots', get: e => e.hit_die ? 'd' + e.hit_die : [], ordre: ['d6', 'd8', 'd10', 'd12'] }],
+            resume: e => [e.hit_die && 'dé de vie d' + e.hit_die] },
+        races: { un: 'une race', plusieurs: 'races', aussi: ['subraces', 'une sous-race'],
+            facettes: [{ k: 'taille', nom: 'Taille', forme: 'mots', ordre: Object.values(TAILLES), get: e => TAILLES[e.size] || maj(e.size) }],
+            resume: e => [TAILLES[e.size] || ''] },
+        backgrounds: { un: 'un historique', plusieurs: 'historiques',
+            facettes: [
+                { k: 'comp', nom: 'Compétence', forme: 'mots', get: competences },
+                { k: 'carac', nom: 'Augmente', forme: 'mots', ordre: CARACS, plus: true, get: e => e.ability_scores || [] },
+                { k: 'don', nom: 'Donne le don', forme: 'mots', plus: true, get: e => String(e.feat || '').replace(/\s*\(.*$/, '') }],
+            resume: e => [competences(e).join(', ')] },
+        feats: {
+            un: 'un don', plusieurs: 'dons',
+            facettes: [
+                { k: 'sorte', nom: 'Sorte', forme: 'mots', ordre: SORTES, get: sorte },
+                { k: 'carac', nom: 'Augmente', forme: 'mots', ordre: CARACS, get: augmente },
+                { k: 'donne', nom: 'À choisir', forme: 'mots', plus: true, ordre: DONNE.map(x => x[0]), get: donne },
+                { k: 'prerequis', nom: 'Prérequis', forme: 'mots', plus: true, ordre: PREREQUIS, get: prerequis }],
+            ranger: [{ nom: 'sorte', val: e => SORTES.indexOf(sorte(e)), titre: sorte }, parNom],
+            resume: e => [e.prerequisite]
+        }
     };
     Object.values(RAYONS).forEach(R => { R.facettes = R.facettes || []; R.ranger = R.ranger || [parNom]; });
 
