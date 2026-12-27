@@ -15,7 +15,7 @@
 // `srd-data-v3` appartient à srd-data.js (les règles hors connexion) : on n'y
 // touche jamais, ni pour écrire ni pour purger.
 // =====================================================
-const VERSION = 'v33';
+const VERSION = 'v34';
 const CACHE = 'dnd-companion-' + VERSION;
 const DELAI_RESEAU = 2500;
 // Le seul fichier d'ailleurs qu'on garde : sans lui, un joueur connecté ne retrouve pas ses personnages hors ligne.
@@ -53,7 +53,7 @@ const ESSENTIEL = [
     './fiche/trophees.js', './fiche/gestes.js', './fiche/style-modele.css', './fiche/ecran.css', './fiche/livre.css', './fiche/groupe.css', './fiche/mj.css', './fiche/persos.css',
     './fiche/clair.css', './fiche/mouvement.css', './fiche/des-3d.css', './fiche/resultat.css', './fiche/fiche.css', './fiche/personnage.css', './fiche/trophees.css', './fiche/menu.css',
     './fiche/gravures/sceau.webp', './fiche/gravures/sceau-or.webp', './fiche/gravures/soleil.webp', './fiche/fonds/cuir.webp',
-    './manifest.webmanifest', './IMG/logo-192.png', './IMG/fonds/cuir.webp', './fiche/partage/favicon.ico', './fiche/partage/icone-192.png',
+    './manifest.webmanifest', './IMG/logo-192.png', './IMG/fonds/cuir.webp', './IMG/fonds/velin.webp', './fiche/partage/favicon.ico', './fiche/partage/icone-192.png',
     './fonts/OpenDyslexic-Regular.woff2', './fonts/OpenDyslexic-Bold.woff2'
 ];
 

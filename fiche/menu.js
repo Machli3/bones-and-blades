@@ -18,7 +18,7 @@
         mj: 'M5 24C4 18 4 13 4 9C7 12 9 14 11 16C13 12 15 8 16 5C17 8 19 12 21 16C23 14 25 12 28 9C28 13 28 18 27 24C20 23 12 23 5 24M6 28C12 27 20 27 26 28'
     };
     // Mêmes fonds et mêmes noms qu'à l'accueil (cosmetics.js) : le choix vaut pour tout le site.
-    const FONDS = [['cuir', 'Cuir'], ['velin', 'Vélin'], ['carte', 'Vieille carte'], ['bois', 'Table de taverne'], ['pierre', 'Donjon'], ['foret', 'Sous-bois'], ['nuit', 'Ciel étoilé'], ['braise', 'Braises'], ['encre', 'Papier marbré']];
+    const FONDS = [['cuir', 'Comme le thème'], ['velin', 'Vélin'], ['carte', 'Vieille carte'], ['bois', 'Table de taverne'], ['pierre', 'Donjon'], ['foret', 'Sous-bois'], ['nuit', 'Ciel étoilé'], ['braise', 'Braises'], ['encre', 'Papier marbré']];
     const svg = (n) => `<svg viewBox="0 0 32 32" aria-hidden="true"><path d="${DESSINS[n]}"/></svg>`;
     const lire = () => { try { return JSON.parse(localStorage.getItem('bb-fiche-options')) || {}; } catch { return {}; } };
     const noter = (plus) => localStorage.setItem('bb-fiche-options', JSON.stringify(Object.assign(lire(), plus)));
@@ -54,7 +54,7 @@
             + coche('dyslexie', 'Police pour la dyslexie', 'Des lettres plus faciles à distinguer', dyslexie())
             + (M.coteMJ ? '' : `<h3>Sur la fiche</h3>${coche('effets', 'Effets des états', 'Givre du Paralysé, chaînes de l’Entravé…', V.effets)}${coche('tableau', 'Tout voir d’un coup', 'La fiche entière sur une page, sans onglets', V.tableau)}`)
             + '<p class="mn-aide">Ces réglages ne valent que pour cet appareil.</p>',
-        fond: () => `<div class="mn-cartes" role="radiogroup" aria-label="Fond de page">${FONDS.map(([f, nom]) => { const on = M.FONDS[V.fond] === f; return `<button type="button" role="radio" class="bb-carte${on ? ' is-on' : ''}" data-regle="fond" data-v="${f}" aria-checked="${on}"><span class="mn-apercu" style="background-image:url('fonds/${f}.webp')"></span>${nom}</button>`; }).join('')}</div>`,
+        fond: () => `<div class="mn-cartes" role="radiogroup" aria-label="Fond de page">${FONDS.map(([f, nom]) => { const on = M.FONDS[V.fond] === f; return `<button type="button" role="radio" class="bb-carte${on ? ' is-on' : ''}" data-regle="fond" data-v="${f}" aria-checked="${on}"><span class="mn-apercu" style="background-image:url('fonds/${f === 'cuir' && !sombre() ? 'velin' : f}.webp')"></span>${nom}</button>`; }).join('')}</div>`,
         des: () => action('data-mes-des="1"', 'Choisir mes dés', 'Leur matière, leur couleur, leur qualité') + action('data-jets="jets"', 'Mes derniers jets') + action('data-jets="stats"', 'Mes statistiques', 'Tes 20, tes 1, ta moyenne'),
         imprimer: () => window.MenuImprimer.html(M.coteMJ ? '' : F.id),
         sauvegardes: () => action('data-c="exporter"', 'Exporter ce personnage', 'Pour le donner à quelqu’un ou le garder de côté') + action('data-c="importer"', 'Importer un personnage'),
@@ -80,7 +80,7 @@
     };
 
     const REGLER = {
-        theme: (v) => { localStorage.setItem('dnd-theme-mode', v); localStorage.setItem('dnd-theme-darkmode', String(sombre())); },
+        theme: (v) => { localStorage.setItem('dnd-theme-mode', v); localStorage.setItem('dnd-theme-darkmode', String(sombre())); if (localStorage.getItem('dnd-bg-style') === 'velin') localStorage.removeItem('dnd-bg-style'); },      // le papier et le cuir vont avec le thème
         texte: (v) => { if (v === '100') localStorage.removeItem('dnd-theme-texte'); else localStorage.setItem('dnd-theme-texte', v); },
         dyslexie: (v) => { if (v) localStorage.setItem('dnd-theme-dyslexie', '1'); else localStorage.removeItem('dnd-theme-dyslexie'); },
         fond: (v) => { if (v === 'cuir') localStorage.removeItem('dnd-bg-style'); else localStorage.setItem('dnd-bg-style', v); }, effets: (v) => noter({ effets: v }), tableau: (v) => noter({ tableau: v }), edition: (v) => { M.edition = v; }

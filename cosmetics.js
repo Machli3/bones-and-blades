@@ -16,7 +16,7 @@
     const $ = (id) => document.getElementById(id);
 
     // L'ordre est celui des échantillons dans IMG/fonds/apercus.webp (style-decor.css).
-    const FONDS = [['', 'Cuir'], ['velin', 'Vélin'], ['carte', 'Vieille carte'], ['bois', 'Table de taverne'], ['pierre', 'Donjon'], ['foret', 'Sous-bois'], ['nuit', 'Ciel étoilé'], ['braise', 'Braises'], ['encre', 'Papier marbré']];
+    const FONDS = [['', 'Comme le thème'], ['velin', 'Vélin'], ['carte', 'Vieille carte'], ['bois', 'Table de taverne'], ['pierre', 'Donjon'], ['foret', 'Sous-bois'], ['nuit', 'Ciel étoilé'], ['braise', 'Braises'], ['encre', 'Papier marbré']];
     const PALETTES = [
         ['academia', 'Academia', '#7A2828', '#C49B35'],
         ['foret', 'Forêt', '#2c5f3f', '#b89b4a'],
@@ -29,11 +29,12 @@
     const D20 = '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3L28 10V22L16 29L4 22V10L16 3"/><path fill="none" d="M16 9L9 20H23L16 9M16 3V9M4 10L16 9L28 10M4 22L9 20L16 29L23 20L28 22"/></svg>';
 
     // ---------- Appliquer ----------
+    const clair = () => !document.body.classList.contains('theme-dark');
     function appliquer() {
         const connu = (liste, cle) => liste.some(x => x[0] === cle) ? cle : '';
         // Une image à soi passe devant le fond choisi.
         const image = get('dnd-custom-background-image');
-        document.body.setAttribute('data-bg', image ? '' : connu(FONDS, get('dnd-bg-style') || ''));
+        document.body.setAttribute('data-bg', image ? '' : connu(FONDS, get('dnd-bg-style') || '') || (clair() ? 'velin' : ''));     // sans choix, le fond suit le thème
         document.body.setAttribute('data-frame-portrait', connu(CADRES, get('dnd-frame-portrait') || ''));
         document.body.setAttribute('data-frame-sheet', connu(CADRES, get('dnd-frame-sheet') || ''));
         window.applyTheme?.();
@@ -66,7 +67,7 @@
         if (!$('deco-fonds')) return;
         const image = !!get('dnd-custom-background-image');
         const fond = get('dnd-bg-style') || '';
-        $('deco-fonds').innerHTML = FONDS.map(([c, n], i) => carte('fond', c, n, !image && c === fond, `<span class="mn-apercu" data-fond="${c}" style="--rang:${i}"></span>`)).join('');
+        $('deco-fonds').innerHTML = FONDS.map(([c, n], i) => carte('fond', c, n, !image && c === fond, `<span class="mn-apercu" data-fond="${c}" style="--rang:${!c && clair() ? 1 : i}"></span>`)).join('');
         $('btn-change-bg').textContent = image ? 'Changer mon image' : 'Mettre une image à moi';
         $('btn-reset-bg').hidden = !image;
 
@@ -147,6 +148,7 @@
         });
         $('btn-reset-theme').addEventListener('click', () => { del('dnd-theme-palette'); maj(); });
         document.addEventListener('menu:rubrique', maj);
+        document.addEventListener('theme:change', () => { appliquer(); maj(); });
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
     else init();

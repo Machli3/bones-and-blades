@@ -121,11 +121,14 @@
         return m;
     }
     const estSombre = () => { const m = modeTheme(); return m === 'sombre' || (m === 'auto' && !!(systeme && systeme.matches)); };
-    function appliquerTheme() { const on = estSombre(); body.classList.toggle('theme-dark', on); return on; }
+    /** Le fond suit le thème : cuir en sombre, papier en clair, sauf si l'on en a choisi un autre (cosmetics.js). */
+    const fondDuTheme = () => ls.get('dnd-custom-background-image') ? '' : (ls.get('dnd-bg-style') || (estSombre() ? '' : 'velin'));
+    function appliquerTheme() { const on = estSombre(); body.classList.toggle('theme-dark', on); body.setAttribute('data-bg', fondDuTheme()); return on; }
     function definirTheme(m) {
         if (!MODES.includes(m)) return;
         ls.set('dnd-theme-mode', m);
         ls.set('dnd-theme-darkmode', String(estSombre()));
+        if (ls.get('dnd-bg-style') === 'velin') ls.del('dnd-bg-style');      // le papier et le cuir vont avec le thème
         emettre('theme:change', { mode: m, sombre: appliquerTheme() });
     }
     if (systeme) {
