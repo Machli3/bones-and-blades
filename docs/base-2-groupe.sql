@@ -1,7 +1,7 @@
 -- =====================================================
 -- base-2-groupe.sql : le groupe en direct
 --
--- Appliqué le 26 décembre 2026. À passer après base-1-corrections.sql.
+-- Appliqué le 26 décembre 2026. À passer après base-1-personnages.sql.
 --
 -- L'idée : personne ne touche aux tables directement. Tout passe par les
 -- fonctions ci-dessous, et chacune vérifie qui appelle.

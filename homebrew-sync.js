@@ -5,7 +5,7 @@
 // dépose une copie sur le compte, et la rapatrie ailleurs.
 //
 // Trois principes :
-//   · LE LOCAL RESTE ENTIER. Sans abonnement, sans réseau, sans compte, la
+//   · LE LOCAL RESTE ENTIER. Sans réseau et sans compte, la
 //     bibliothèque fonctionne exactement comme avant. La synchro est un
 //     confort, jamais une condition.
 //   · Une ligne PAR ENTRÉE, avec sa date. Deux appareils qui écrivent chacun
@@ -14,7 +14,7 @@
 //   · Une suppression voyage. Sans pierre tombale, une classe effacée sur le
 //     téléphone reviendrait au prochain rapatriement depuis le bureau.
 //
-// Le droit d'accès est vérifié PAR LA BASE (docs/abonnement.sql). Ce fichier
+// Le droit d'accès est vérifié PAR LA BASE (docs/base-1-personnages.sql). Ce fichier
 // ne fait que s'épargner des requêtes vouées au refus.
 // =====================================================
 (function () {

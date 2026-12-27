@@ -34,7 +34,7 @@ Seules les règles libres (SRD 5.1 et 5.2.1 de Wizards of the Coast, licence CC 
 
 ## Supabase
 
-L'adresse et la clé sont en tête d'`auth.js`. Cette clé est faite pour être publique : ce sont les règles d'accès de la base qui protègent les données. Les derniers changements de la base sont dans `docs/base-1-corrections.sql`, puis `docs/base-2-groupe.sql`.
+L'adresse et la clé sont en tête d'`auth.js`. Cette clé est faite pour être publique : ce sont les règles d'accès de la base qui protègent les données. Pour refaire la base de zéro : `docs/base-1-personnages.sql`, puis `docs/base-2-groupe.sql`.
 
 ## Publier
 

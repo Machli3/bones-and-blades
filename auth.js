@@ -2,8 +2,8 @@
 // auth.js — Supabase Auth & Sync (email/password)
 // =====================================================
 
-const SUPABASE_URL  = 'https://vttzjbmzduqtgnrjtijn.supabase.co';
-const SUPABASE_ANON_KEY = 'sb_publishable_B1wwPg-kHhoknMbla9-FEA_MlnJNUHJ';
+const SUPABASE_URL  = 'https://qzxexxoyzwpgzmkfgsdv.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_cLTsW9jh0GM-j3xMw-lYvw_SlbLxJQ7';
 
 const _supabase = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
@@ -170,21 +170,10 @@ window.SupaAuth = {
         });
     },
 
-    /** Efface le compte et tout ce qu'il contient en ligne. Rend 'SUPPRIME', ou lève une erreur.
-     *  La base refuse d'effacer les fichiers elle-même : la page les retire d'abord. */
+    /** Efface le compte et tout ce qu'il contient en ligne. Rend 'SUPPRIME', ou lève une erreur. */
     async supprimerCompte() {
         const moi = this.currentUser && this.currentUser.id;
         if (!moi) throw new Error('NON_CONNECTE');
-        for (const rayon of ['gm-assets', 'tombes']) {
-            const boite = _supabase.storage.from(rayon), chemins = [];
-            const ouvrir = async (dossier) => {
-                const { data, error } = await boite.list(dossier, { limit: 1000 });
-                if (error) throw error;
-                for (const f of data || []) { if (f.id) chemins.push(dossier + '/' + f.name); else await ouvrir(dossier + '/' + f.name); }
-            };
-            await ouvrir(moi);
-            if (chemins.length) { const { error } = await boite.remove(chemins); if (error) throw error; }
-        }
         const { data, error } = await _supabase.rpc('compte_supprimer', { p_confirmation: 'SUPPRIMER' });
         if (error) throw error;
         if (data !== 'SUPPRIME') throw new Error(data);
