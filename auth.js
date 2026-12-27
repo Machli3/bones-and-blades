@@ -43,6 +43,8 @@ const AUTH_LINK_ERROR = /error_code=otp_expired|error=access_denied/.test(locati
 // =====================================================
 const APP_SCREENS = ['loading-screen', 'vitrine-screen', 'login-screen', 'home-screen', 'app-screen', 'rules-screen', 'homebrew-screen', 'legal-screen'];
 window.navTo = function (id) {
+    // L'ancienne fiche ne se montre que si l'adresse de CETTE page la demande (index.html, resoudrePerso).
+    if (id === 'app-screen' && !document.documentElement.getAttribute('data-perso')) id = 'home-screen';
     APP_SCREENS.forEach(s => {
         const el = document.getElementById(s);
         if (el) el.classList.toggle('hidden', s !== id);
@@ -625,7 +627,8 @@ function translateAuthError(msg) {
 // =====================================================
 document.addEventListener('DOMContentLoaded', async () => {
     function showScreen(id) {
-        if (id === 'home-screen' && localStorage.getItem('dnd-active-char')) {
+        // Pas `dnd-active-char` : tous les onglets le partagent, une fiche ouverte à côté l'écrit aussi.
+        if (id === 'home-screen' && document.documentElement.getAttribute('data-perso')) {
             id = 'app-screen';
         }
         window.navTo(id);

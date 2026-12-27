@@ -46,7 +46,8 @@ document.addEventListener('DOMContentLoaded', () => {
         Promise.resolve(envoyer()).then(() => location.reload(), () => location.reload());
     }
 
-    let ACTIVE_CHAR_ID = DB.get('dnd-active-char');
+    // Le personnage de cette page, pas celui d'un autre onglet (index.html, resoudrePerso).
+    let ACTIVE_CHAR_ID = document.documentElement.getAttribute('data-perso') || null;
     let charactersList = [];
     
     try { 
