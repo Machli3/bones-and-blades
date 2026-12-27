@@ -151,7 +151,7 @@ input.score::-webkit-inner-spin-button { display: none; }
 .favori { position: relative; padding: .6rem 0 .8rem; border-bottom: 1px solid color-mix(in srgb, var(--trait) 45%, transparent); }
 .favori:last-child { border-bottom: 0; padding-bottom: 0; }
 .favori > .fav { float: right; margin: -.5rem -.6rem 0 .3rem; }
-.favori h3 { margin: 0; font-size: 1.25rem; }
+.favori h3 { margin: 0; font-size: 1.25rem; } .favori.rang { padding: 0; } .favori.rang > .poignee { flex: none; float: none; margin: .7rem .2rem 0 -.4rem; }
 .favori .attaque { grid-template-columns: 1fr 1fr; padding: 0; border: 0; } .favori .attaque .nom { grid-column: 1 / -1; font: 1.25rem var(--bb-capitales); color: var(--or); } .favori .attaque .note { grid-column: 1 / -1; }
 .favori .attaque > .gestes { display: none; } .modifie .favori .attaque > .gestes { display: flex; }
 .favori .bb-btn, .favori p + p, .favori .ronds, .favori .compte { margin-top: .4rem; } .favori .ronds { justify-content: flex-start; }
@@ -353,6 +353,12 @@ aside { padding-bottom: 5.5rem; }
 .en-cartes .rang:hover { border-image-source: var(--t-doux-or); background: var(--creux); }
 .en-cartes .gestes { position: absolute; top: .2rem; right: .2rem; flex-direction: column; }
 .gravure-sort svg { display: block; width: 4rem; height: 4rem; fill: currentColor; }
+.gravure-sort .photo { display: block; width: 4rem; height: 4rem; object-fit: cover; border-radius: 6px; }
+.tri-favoris.en-cartes { grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); } .tri-favoris > p { grid-column: 1 / -1; }
+.en-cartes .a-points { flex-flow: column nowrap; align-items: stretch; } .en-cartes .a-points details { flex: 1 1 auto; } .en-cartes .a-points .points { order: 0; flex: none; margin: 0; padding: 0 .5rem .7rem; } .en-cartes .a-points :is(.ronds, .compte) { justify-content: center; }
+.en-cartes .favori:not(.rang) { padding: 1rem .7rem .8rem; border: 1.5px solid transparent; border-image: var(--t-doux-petit) 11 / 11px / 0 stretch; text-align: center; } .en-cartes .favori:not(.rang) .gravure-sort { display: grid; justify-content: center; margin-bottom: .25rem; } .en-cartes .favori > .fav { position: absolute; top: .2rem; right: .2rem; margin: 0; }
+.en-cartes .favori .attaque { display: flex; flex-direction: column; align-items: center; gap: .3rem; } .en-cartes .favori .attaque .nom { font: 1.2rem/1.15 var(--bb-capitales); } .en-cartes .favori .attaque .de { width: 100%; }
+.en-cartes .favori > .poignee { position: absolute; z-index: 1; top: .45rem; left: .35rem; margin: 0; }
 .gravure-sort .lavis { fill: color-mix(in srgb, var(--or) 60%, var(--fond)); }
 .en-cartes details:not([open]) summary { flex-direction: column; justify-content: flex-start; height: 100%; box-sizing: border-box; padding: 1rem .7rem .8rem; text-align: center; gap: .25rem; }
 .en-cartes summary::before { display: none; } .en-cartes summary .nom { font: 1.2rem/1.15 var(--bb-capitales); color: var(--or); } .en-cartes .marque { margin: 0; }

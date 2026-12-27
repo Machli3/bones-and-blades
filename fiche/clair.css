@@ -31,7 +31,8 @@ body:not(.theme-dark) .notif, body:not(.theme-dark) .en-main { box-shadow: 0 10p
 @media (max-width: 620px) { .cote-mj .qui .bb-lien { display: block; margin: 0; padding: 0; white-space: nowrap; } }
 .bande-lecture { margin: 0 calc(-1 * clamp(.9rem, 1.5vw, 2rem)); padding: .5rem 1rem; text-align: center; background: var(--or); color: var(--sur-or); }
 .lecture .bandeau .coin { display: block; } .lecture .bandeau .coin .bb-btn { padding-inline: .8rem; }
-.lecture #fiche :is(.gestes, .action, .pv-geste, .bandeau [data-fait="modifier"], .ajouts, .regler, .pied-objet, .arranger, [data-page="groupe"], .etoile, .poignee, .compte button, [data-lancer], [data-repos], .favori > [data-fav], .ramasser button, [data-etat], [data-fait="etats"], [data-fait="preparer"], [data-fait="niveau"]) { display: none !important; }
+.lecture #fenetre .dans-carte :is(.actes-sort, .pied-objet, .compte button) { display: none; }
+.lecture #fiche :is(.gestes, .action, .pv-geste, .bandeau [data-fait="modifier"], .ajouts, .regler, .pied-objet, .arranger, [data-page="groupe"], .etoile, .poignee, .compte button, [data-lancer], [data-repos], .favori [data-fav], .ramasser button, [data-etat], [data-fait="etats"], [data-fait="preparer"], [data-fait="niveau"]) { display: none !important; }
 .lecture #livre :is(.outils-texte, [data-livre="neuf"], [data-livre="jeter"]) { display: none !important; }
 
 /* --- La table en ligne --- */

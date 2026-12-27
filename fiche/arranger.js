@@ -16,11 +16,11 @@
     M.TRI.page = (k, col, avantK) => { enlever(k); const c = M.P.page.cols[+col], i = avantK ? c.indexOf(avantK) : c.length; c.splice(i, 0, k); M.dessiner(); };
 
     // ---------- Sous la main ----------
-    M.triFavoris = (articles) => `<div class="tri-favoris" data-tri="fav/0" data-recoit="ligne">${articles}</div>`;
+    M.triFavoris = (articles) => `<div class="tri-favoris${V.enCartes ? ' en-cartes" data-axe="x' : ''}" data-tri="fav/0" data-recoit="ligne">${articles}</div>`;
     M.TRI.fav = (id, _, avantId) => { const l = M.P.favoris.filter(x => x !== id), i = avantId ? l.indexOf(avantId) : l.length; l.splice(i, 0, id); M.P.favoris = l; M.dessiner(); };
     const SORTES = [['attaques', 'Attaques'], ['sorts', 'Sorts'], ['capacites', 'Capacités'], ['objets', 'Objets']];
     function choisir() {
-        M.outils.ouvrir('Sous la main', `<p>Coche ce que tu veux garder ouvert, prêt à servir.</p>${SORTES.map(([k, t]) => `<h3>${t}</h3><div class="cocher">${M.P[k].map(x => { const id = k + '/' + x.nom; return `<label class="case-oui"><input type="checkbox" name="${esc(id)}"${M.P.favoris.includes(id) ? ' checked' : ''}>${esc(x.nom)}</label>`; }).join('')}</div>`).join('')}`, {
+        M.outils.ouvrir('Sous la main', `<p>Coche ce que tu veux garder à portée de main.</p>${SORTES.map(([k, t]) => `<h3>${t}</h3><div class="cocher">${M.P[k].map(x => { const id = k + '/' + x.nom; return `<label class="case-oui"><input type="checkbox" name="${esc(id)}"${M.P.favoris.includes(id) ? ' checked' : ''}>${esc(x.nom)}</label>`; }).join('')}</div>`).join('')}`, {
             valider: (f) => { const pris = Object.keys(f).filter(id => f[id]); M.P.favoris = [...M.P.favoris.filter(id => pris.includes(id)), ...pris.filter(id => !M.P.favoris.includes(id))]; } });
         document.getElementById('fenetre').classList.add('large');
     }
