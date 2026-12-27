@@ -1,4 +1,4 @@
-// Le mode partie : la fiche en grand pendant qu'on joue. Les points de vie, la CA, les attaques, ce qui se dépense ;
+// Le mode partie : la fiche en grand pendant qu'on joue. Les points de vie, la CA, les attaques, les caractéristiques, ce qui se dépense ;
 // en bas, ses favoris et ce qu'on vient d'utiliser. Le reste est caché, rien n'est perdu.
 // Mêmes boutons que la fiche : les gestes (gestes.js) marchent sans rien changer.
 (function () {
@@ -24,9 +24,9 @@
     const puce = (id, marque) => `<button type="button" data-partie-ouvre="${esc(id)}">${marque}<span>${esc(id.slice(id.indexOf('/') + 1))}</span></button>`;
     function barre() {
         const favs = M.P.favoris.filter(existe), derniers = recents().filter(id => existe(id) && !favs.includes(id)).slice(0, 5);
-        return `<nav class="partie-bas" aria-label="Sous la main">${M.P.sorts.length ? `<button type="button" class="sorts" data-partie="sorts">${dessin('sorts')}<span>Mes sorts</span></button>` : ''}
+        return `<nav class="partie-bas" aria-label="Sous la main"><button type="button" class="sorts vers-stats" data-partie="stats">${dessin('d20')}<span>Compétences</span></button>${M.P.sorts.length ? `<button type="button" class="sorts" data-partie="sorts">${dessin('sorts')}<span>Mes sorts</span></button>` : ''}
             ${favs.map(id => puce(id, dessin('etoile-pleine'))).join('')}${derniers.map(id => puce(id, '')).join('')}
-            ${favs.length + derniers.length ? '' : '<p>Tes favoris, et ce que tu viens d’utiliser, se rangent ici.</p>'}</nav>`;
+            ${favs.length + derniers.length ? '' : '<p>Tes favoris se rangent ici.</p>'}</nav>`;
     }
     function monter() {
         const f = document.getElementById('fiche'), bloc = (k) => M.BLOCS[k][1](), reste = M.P.emp.some(e => e[0]) || M.P.capacites.some(c => +c.max);
@@ -34,7 +34,7 @@
         f.querySelector('.bandeau .coin').innerHTML = `<button type="button" class="bb-btn" data-partie="fin">Fiche entière</button>`;
         const des = f.querySelector('.des'), corps = document.createElement('main');
         corps.className = 'partie-corps';
-        corps.innerHTML = `<div>${bloc('attaques')}</div><div>${reste ? bloc('reserves') : ''}${M.P.raccourcis.length ? bloc('raccourcis') : ''}${M.P.compagnons.length ? bloc('compagnons') : ''}${bloc('repos')}</div>`;
+        corps.innerHTML = `<div>${bloc('attaques')}</div><div class="partie-stats" id="partie-stats">${M.blocScores()}</div><div>${reste ? bloc('reserves') : ''}${M.P.raccourcis.length ? bloc('raccourcis') : ''}${M.P.compagnons.length ? bloc('compagnons') : ''}${bloc('repos')}</div>`;
         if (des) f.insertBefore(corps, des); else f.append(corps);
         f.insertAdjacentHTML('beforeend', barre());
     }
@@ -65,6 +65,7 @@
         const b = e.target.closest('[data-partie], [data-partie-ouvre]'); if (!b) return; const d = b.dataset;
         if (d.partieOuvre) { M.outils.fermer(); return M.ouvrirCarte(d.partieOuvre); }
         if (d.partie === 'debut' || d.partie === 'fin') return M.modePartie(d.partie === 'debut');
+        if (d.partie === 'stats') return document.getElementById('partie-stats').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
         const rangs = [...new Set(M.P.sorts.filter(M.pret).map(s => +s.niveau))].sort((a, z) => a - z);
         M.outils.ouvrir('Mes sorts', `<div class="partie-sorts">${rangs.map(n => `<h3>${n ? 'Niveau ' + n : 'Sorts mineurs'}</h3>${M.P.sorts.filter(s => +s.niveau === n && M.pret(s)).map(s => `<button type="button" class="trouve-sort" data-partie-ouvre="${esc('sorts/' + s.nom)}"><span class="nom">${esc(s.nom)}</span><span class="pale">${esc(s.temps)}</span></button>`).join('')}`).join('') || '<p class="pale">Aucun sort préparé.</p>'}</div>`, { garder: 'Fermer', fermer: '' });
     });

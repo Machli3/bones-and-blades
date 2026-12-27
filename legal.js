@@ -119,7 +119,7 @@
                     'le contenu de vos fiches de personnage : nom, caractéristiques, sorts, inventaire, '
                     + 'journal de bord, notes, trophées gagnés, image de portrait si vous en ajoutez une ;',
                     'si vous rejoignez ou menez une table en ligne : votre place à la table, et ce qui s’y '
-                    + 'échange (objets, argent, documents, butin, ordre du combat) ;',
+                    + 'échange (objets, argent, documents, butin, ordre du combat, jets de dés que vous partagez) ;',
                     'si vous nous écrivez : votre message, et le moyen de vous répondre que vous indiquez ;',
                     'les dates de création et de dernière modification de chaque personnage ;',
                     'des données techniques enregistrées par l’hébergeur pour la sécurité du service '
@@ -160,9 +160,10 @@
                 ] },
                 { p: 'Si vous rejoignez une table en ligne, le MJ de cette table peut lire votre fiche entière, sans '
                    + 'pouvoir la modifier. Les autres joueurs voient votre nom et votre classe, ainsi que vos points de '
-                   + 'vie et vos états si vous le voulez bien. Vous pouvez quitter la table à tout moment : votre fiche '
+                   + 'vie et vos états si vous le voulez bien. Vos jets de dés sont montrés à la table ; vous choisissez '
+                   + 'à qui, ou à personne, et ils sont effacés au bout d’un jour. Vous pouvez quitter la table à tout moment : votre fiche '
                    + 'est alors retirée de la table en ligne ; le MJ peut en garder la dernière copie sur son appareil.' },
-                { p: 'Si vous partagez une fiche — un export, une carte de héros, un lien ou un QR code —, les informations que vous '
+                { p: 'Si vous partagez une fiche — un export, une carte de héros, un lien —, les informations que vous '
                    + 'choisissez de montrer deviennent visibles par les personnes à qui vous l’envoyez. '
                    + 'C’est vous qui décidez ce que vous partagez. Une fiche partagée par un lien est contenue dans '
                    + 'le lien lui-même : nous n’en gardons aucune copie, et un lien déjà envoyé ne peut pas être repris.' },
@@ -388,6 +389,7 @@
     }
 
     window.addEventListener('popstate', () => {
+        if (surFiche) return;
         const id = docDeLAdresse();
         if (id) { build(); if (!affichee()) retenirEcran(); show(id); window.navTo('legal-screen'); }
         else if (affichee()) { window.navTo(lastScreen); window.scrollTo(0, hauteur); }
@@ -397,6 +399,8 @@
     // L'écran
     // =====================================================
 
+    const surFiche = !!window.M;            // sur la fiche, la page s'ouvre dans une fenêtre
+    let fenetre = null;
     let built = false;
     let lastScreen = 'home-screen';
     let current = 'mentions';
@@ -413,7 +417,7 @@
                 <header class="legal-top no-print">
                     <button type="button" class="bb-lien" data-legal-act="back">Retour</button>
                     <nav class="legal-tabs" aria-label="Documents légaux">
-                        ${DOCS.map(d => `<button type="button" class="legal-tab" data-doc="${d.id}">${txt(d.tab)}</button>`).join('')}
+                        ${DOCS.map(d => `<button type="button" class="legal-tab" data-legal-doc="${d.id}">${txt(d.tab)}</button>`).join('')}
                     </nav>
                 </header>
                 <div class="legal-lire">
@@ -421,11 +425,12 @@
                     <article class="legal-doc" id="legal-doc"></article>
                 </div>
             </div>`;
-        document.body.appendChild(scr);
+        if (surFiche) { scr.className = ''; fenetre = document.createElement('dialog'); fenetre.className = 'legal-fenetre'; fenetre.setAttribute('aria-label', 'Informations légales'); fenetre.append(scr); document.body.append(fenetre); }
+        else document.body.appendChild(scr);
 
         scr.addEventListener('click', async (e) => {
             const tab = e.target.closest('.legal-tab');
-            if (tab) { show(tab.dataset.doc); noter(current); return; }
+            if (tab) { show(tab.dataset.legalDoc); if (!surFiche) noter(current); return; }
             const partie = e.target.closest('[data-partie]');
             if (partie) {
                 const but = document.getElementById(partie.dataset.partie), cote = partie.closest('details');
@@ -435,8 +440,9 @@
                 return;
             }
             const act = e.target.closest('[data-legal-act]')?.dataset.legalAct;
-            if (act === 'back') { quitter(); return; }
-            if (act === 'export') { await exportAll(e.target.closest('.legal-action')); return; }
+            if (act === 'back') { if (surFiche) fenetre.close(); else quitter(); return; }
+            if (act === 'export') {
+                if (surFiche) { window.M.partir('compte'); return; } await exportAll(e.target.closest('.legal-action')); return; }
         });
     }
 
@@ -450,10 +456,10 @@
         document.getElementById('legal-doc').innerHTML = renderDoc(current);
         document.getElementById('legal-sommaire').innerHTML = renderSommaire(current);
         document.querySelectorAll('#legal-screen .legal-tab').forEach(t => {
-            if (t.dataset.doc === current) t.setAttribute('aria-current', 'page'); else t.removeAttribute('aria-current');
+            if (t.dataset.legalDoc === current) t.setAttribute('aria-current', 'page'); else t.removeAttribute('aria-current');
         });
         reglerSommaire();
-        window.scrollTo(0, 0);
+        (surFiche ? fenetre : window).scrollTo(0, 0);
     }
 
     /** Le droit à la portabilité, en un bouton. */
@@ -522,6 +528,7 @@
     /** Ouvre la page depuis n'importe où. */
     function open(docId, from) {
         build();
+        if (surFiche) { fenetre.showModal(); show(docId); return; }
         const deja = affichee(), direct = !!docDeLAdresse();
         if (!deja) retenirEcran(from);
         // Noter d'abord : le navigateur retient la hauteur de la page au moment où on la quitte.
@@ -533,7 +540,7 @@
     // Un seul écouteur pour toutes les portes d'entrée, où qu'elles soient.
     document.addEventListener('click', (e) => {
         const b = e.target.closest('[data-legal-open]');
-        if (!b) return;
+        if (!b || surFiche) return;                     // là-bas, c'est fiche/menu.js
         e.preventDefault();
         document.getElementById('settings-dropdown')?.classList.add('hidden');
         open(b.dataset.legalOpen);
@@ -568,7 +575,8 @@
         if (demande) setTimeout(() => open(demande, retour), 0);
     }
 
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+    if (surFiche) { /* rien à préparer : open() suffit */ }
+    else if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
     else init();
 
     window.Legal = { open, exportAll };

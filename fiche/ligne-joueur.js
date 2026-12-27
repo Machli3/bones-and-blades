@@ -110,5 +110,5 @@
     addEventListener('load', () => setTimeout(async () => { await retrouver(); await repondre(); }, 1200));
 
     M.geste = (g) => { if (!M.P.groupe?.enLigne || V.mj) return false; geste(g); return true; };
-    M.ligneJoueur = { nom: () => L?.moi, rejoindre, garder, actif: () => !!L };
+    M.ligneJoueur = { id: () => L?.id, nom: () => L?.moi, rejoindre, garder, actif: () => !!L };
 })();

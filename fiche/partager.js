@@ -1,7 +1,7 @@
 // Partager sa fiche : elle voyage entière dans le lien (« fiche/#fiche=… »), sans compte et sans rien poser sur Internet.
-// Le QR code, plus petit, en porte une version aux textes raccourcis. Celui qui l'ouvre la lit ; il ne peut rien y changer.
+// Celui qui l'ouvre la lit ; il ne peut rien y changer. Un second lien, aux textes raccourcis, tient dans un message Discord.
 (function () {
-    const F = window.FICHE, { V } = M, PREFIXE = '#fiche=', POIDS_MAX = 3e6, QR_CONFORT = 1400, QR_MAX = 2900;
+    const F = window.FICHE, { V } = M, PREFIXE = '#fiche=', POIDS_MAX = 3e6, COURT = 1900;
     // Ce qui reste chez toi : ton carnet, ton histoire, tes images.
     const PRIVE = /journal|notes|npcs|quests|lieux|backstory|avatar|portraits|background-image|custom-background|macros/, PRIVE_FICHE = ['docs', 'mouvements', 'sceaux'];
     const objet = (x) => !!x && typeof x === 'object';
@@ -39,16 +39,14 @@
     // ---------- Partager ----------
     async function liens() {
         F.garder(); const tout = cles(), ici = location.origin + location.pathname, faire = async (max) => ici + PREFIXE + await emballer(max === Infinity ? alleger(tout, max) : { ...alleger(tout, max), court: 1 });
-        const long = await faire(Infinity); let court = long; for (const max of [600, 250, 100, 0]) { if (court.length <= QR_CONFORT) break; court = await faire(max); }
+        const long = await faire(Infinity); let court = long; for (const max of [600, 250, 100, 0]) { if (court.length <= COURT) break; court = await faire(max); }
         return { long, court };
     }
     async function partager() {
         let l; try { l = await liens(); } catch (e) { console.error('[partager]', e); return M.outils.annoncer('Le lien n’a pas pu être fait', null, 'Ton navigateur est trop ancien. Exporte plutôt la fiche depuis les sauvegardes.'); }
-        const coupe = l.court !== l.long, tient = l.court.length <= QR_MAX;
         M.outils.ouvrir('Partager la fiche', `<p>Celui qui ouvre ce lien lit la fiche telle qu’elle est maintenant. Il ne peut rien y changer, et il n’a pas besoin de compte.</p>
-            ${window.Partage.bloc(l.long, { qr: tient ? l.court : '', nom: 'QR code de la fiche' })}
-            ${tient ? `<p class="pale">${coupe ? 'Le QR code porte la fiche avec des textes raccourcis. Le lien porte tout.' : 'Le QR code et le lien portent toute la fiche.'}</p>` : '<p class="pale">Cette fiche est trop remplie pour un QR code. Envoie le lien.</p>'}
-            ${l.long.length > 1900 && l.court.length < 1900 ? `<p class="pale">Discord refuse les messages de plus de 2000 lettres : <button type="button" class="bb-lien" data-copier-lien="${l.court}">copie le lien court</button></p>` : ''}
+            <div class="appli-boutons">${window.Partage.boutons(l.long)}</div>
+            ${l.long.length > COURT && l.court.length <= COURT ? `<p class="pale">Discord refuse les messages de plus de 2000 lettres : <button type="button" class="bb-lien" data-copier-lien="${l.court}">copie le lien court</button>, où les longs textes sont coupés.</p>` : ''}
             <p class="pale">Ton carnet, ton histoire et tes images ne partent pas. Un lien déjà envoyé ne se reprend pas.</p>`, { garder: 'Fermer', fermer: '' });
     }
     document.addEventListener('click', (e) => { if (e.target.closest('[data-partager="fiche"]')) partager(); });

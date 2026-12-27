@@ -1,5 +1,5 @@
 // =====================================================
-// recherche.js — « Chercher partout » : tes personnages, ta fiche, les règles, tes créations et les pages du site,
+// recherche.js — « Chercher » : tes personnages, ta fiche, les règles, tes créations et les pages du site,
 // dans une seule fenêtre. S'ouvre avec Ctrl + K, « / » ou un bouton `data-partout`. Sans rien taper : favoris et dernières lectures.
 // =====================================================
 (function () {
@@ -61,8 +61,8 @@
     }
     function ouvrir() {
         if (f) return;
-        f = document.createElement('dialog'); f.className = 'bb partout'; f.setAttribute('aria-label', 'Chercher partout');
-        f.innerHTML = `<div class="partout-haut"><input type="search" placeholder="Chercher partout" aria-label="Chercher partout" autocomplete="off" spellcheck="false"><button type="button" class="bb-lien" data-fermer>Fermer</button></div><div class="partout-liste"></div>`;
+        f = document.createElement('dialog'); f.className = 'bb partout'; f.setAttribute('aria-label', 'Chercher');
+        f.innerHTML = `<div class="partout-haut"><input type="search" placeholder="Un personnage, un sort, une règle…" aria-label="Chercher" autocomplete="off" spellcheck="false"><button type="button" class="bb-lien" data-fermer>Fermer</button></div><div class="partout-liste"></div>`;
         document.body.append(f); f.showModal();
         const champ = f.querySelector('input'), choix = () => [...f.querySelectorAll('.partout-liste a, .partout-liste button')];
         champ.addEventListener('input', dessiner);

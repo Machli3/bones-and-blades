@@ -91,3 +91,7 @@
     .legal-h { break-after: avoid; }
     .legal-dl > div, .legal-note, .legal-ul li { break-inside: avoid; }
 }
+
+/* Sur la fiche, ces pages s'ouvrent dans une fenêtre */
+dialog.legal-fenetre { width: min(70rem, 100vw - 1.4rem); max-width: none; height: calc(100dvh - 1.4rem); max-height: none; margin: auto; padding: 0; overflow-y: auto; background: none; border: 0; }
+.legal-fenetre::backdrop { background: rgba(12,8,5,.55); } .legal-fenetre #legal-screen { padding: 0; }

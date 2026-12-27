@@ -30,10 +30,8 @@ html .mn-choix button + button { border: 0 solid transparent; border-left-width:
 }
 @media (max-width: 720px) { html .mn-page { border-left-width: 0; border-image: none; } html .mn-liste button.is-on { border-image: none; } }
 
-/* Les dessins peints (dessins.js) : chaque planche porte tous les siens, on n'en montre qu'un carré. */
-.ico, .mn-peint { display: inline-block; flex: none; background: url(dessins/regles.webp) var(--ou) / var(--l) no-repeat; }
-.mn-peint { background-image: url(dessins/menu.webp); }
-.ico[class*="ico-"] { background: url(dessins/regles.webp) var(--ou) / var(--l) no-repeat, radial-gradient(closest-side, var(--halo) 25%, transparent) 0 0 / 100% 100%; }
+/* Les petits dessins à l'encre (dessins.js) */
+.ico, .mn-dessin { flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 
 /* Le bord du menu */
 html :is(.settings-container .mn, dialog.mn) { border: 0 solid transparent; border-right-width: 7px; border-image: var(--coup-haut) 0 16 0 0 / 0 7px 0 0 stretch; }

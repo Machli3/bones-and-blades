@@ -106,7 +106,7 @@
         const b = ev.target.closest('button'), d = b?.dataset; if (!d?.ligne) return; ev.stopPropagation(); const s = document.getElementById('souci-ligne') || document.getElementById('souci');
         if (d.ligne === 'voir') { const o = b.parentElement.querySelector('output'), cache = o.textContent === '······'; o.textContent = cache ? G().code : '······'; b.textContent = cache ? 'Cacher' : 'Voir'; return; }
         if (d.ligne === 'copier') { try { await navigator.clipboard.writeText(G().code); b.textContent = 'Copié'; } catch { b.textContent = 'Touche « Voir », puis recopie-le'; } return; }
-        if (d.ligne === 'inviter') { b.parentElement.innerHTML = window.Partage.bloc(new URL('../#table=' + G().code, location.href).href, { nom: 'QR code pour rejoindre la table' }) + '<p class="pale">Ce lien contient le code : ne le donne qu’à tes joueurs.</p>'; return; }
+        if (d.ligne === 'inviter') { b.parentElement.innerHTML = window.Partage.bloc(new URL('../#table=' + G().code, location.href).href, 'QR code pour rejoindre la table') + '<p class="pale">Ce lien contient le code : ne le donne qu’à tes joueurs.</p>'; return; }
         if (d.ligne === 'fermer') return M.outils.ouvrir('Retirer la table d’Internet ?', '<p>Tes joueurs ne la verront plus sur leur fiche. Elle reste entière sur cet appareil, et tu gardes la dernière fiche de chacun.</p>', { garder: 'La retirer', fermer: 'La laisser', valider: () => setTimeout(fermer) });
         b.disabled = true; const dit = b.textContent; b.textContent = 'Un instant…';
         try { if (d.ligne === 'ouvrir') { await ouvrir(); document.querySelectorAll('.en-ligne').forEach(x => { x.innerHTML = carte(); }); } if (d.ligne === 'reprendre') { const la = await reprendre(d.q); if (la) { location.href = './?mj=1&table=' + la; return; } } }
@@ -119,5 +119,5 @@
         : '<p>Pour jouer chacun sur son écran, connecte-toi à ton compte depuis l’accueil, puis reviens ici.</p>';
     M.blocLigne = () => `<h3>Chacun sur son écran</h3><div class="en-ligne">${carte()}</div>`;
     M.tablesAilleurs = () => ailleurs.map(t => `<article class="bloc une-table"><h2>${esc(t.nom)}</h2><p>${+t.joueurs ? `${+t.joueurs} joueur${t.joueurs > 1 ? 's' : ''} en ligne` : 'Personne pour l’instant'}</p><p class="pale">Gardée sur ton compte, pas encore sur cet appareil</p><p class="gestes-table">${bouton(`data-ligne="reprendre" data-q="${esc(t.id)}"`, 'La reprendre ici', 'bb-btn')}</p></article>`).join('');
-    M.ligneMJ = { demarrer, bientot, sortir, dire, actif: () => !!L, chercherAilleurs, supprimer: (t) => { const l = lireLien(t); if (!l) return; if (cle(t) === cle() && L) { arret?.(); arret = null; L = null; } localStorage.removeItem(cle(t)); effacer(l.id); } };
+    M.ligneMJ = { id: () => L?.id, demarrer, bientot, sortir, dire, actif: () => !!L, chercherAilleurs, supprimer: (t) => { const l = lireLien(t); if (!l) return; if (cle(t) === cle() && L) { arret?.(); arret = null; L = null; } localStorage.removeItem(cle(t)); effacer(l.id); } };
 })();

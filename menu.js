@@ -9,11 +9,7 @@
 (function () {
     'use strict';
     const CLE = 'dnd-menu-rubrique';
-    const DESSINS = {
-        menu: 'M4 9C12 7 20 10 28 8M5 16C12 15 21 17 27 16M4 24C13 22 20 25 28 23',
-        fermer: 'M7 7C13 13 19 19 25 26M25 6C19 13 13 19 6 25',
-    };
-    const dessin = (nom) => window.Icones.menu(nom) || `<svg viewBox="0 0 32 32" aria-hidden="true"><path d="${DESSINS[nom]}"/></svg>`;
+    const dessin = window.Icones.menu;
 
     /** Le menu de la fiche envoie ici avec « ?aller=regles&retour=<personnage> ». On ouvre la page demandée ;
      *  dès qu'on en sort, on retourne à la fiche (ou à l'écran du MJ). */

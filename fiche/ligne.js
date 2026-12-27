@@ -28,7 +28,7 @@
 
     /** Prévient quand la table change. En direct si possible ; sinon on va voir toutes les six secondes. */
     function ecouter(id, fn) {
-        let direct = false, canal = null, fini = false, derniere = Date.now(); const voir = () => { derniere = Date.now(); fn(); };
+        let direct = false, canal = null, fini = false, derniere = Date.now(); const voir = () => { derniere = Date.now(); fn(); M.releverJets?.(); };
         client().then(async (c) => { if (fini) return; await c.realtime.setAuth().catch(() => {}); canal = c.channel('groupe-' + id).on('postgres_changes', { event: '*', schema: 'public', table: 'groupe_signaux', filter: `groupe_id=eq.${id}` }, voir).subscribe((s) => { direct = s === 'SUBSCRIBED'; if (direct) voir(); }); if (fini) c.removeChannel(canal); }).catch(() => {});
         const t = setInterval(() => { if (Date.now() - derniere > (document.hidden ? 60000 : direct ? 45000 : 6000)) voir(); }, 2000), retour = () => { if (!document.hidden) voir(); };
         addEventListener('online', voir); document.addEventListener('visibilitychange', retour);

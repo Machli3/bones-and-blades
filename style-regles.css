@@ -134,7 +134,10 @@ html:has(#rules-screen:not(.hidden)) { scroll-padding-top: 8.4rem; }
 .rg-choix [aria-pressed="true"], .rg-choix [aria-pressed="true"]:hover:not(:disabled) { background: var(--or); border-color: var(--or); color: var(--sur-or); }
 .rg-choix button:disabled { opacity: .35; cursor: default; }
 /* La rareté d'un objet : un halo de sa couleur derrière le dessin */
-.ico-peu { --halo: rgba(84, 170, 70, .75); } .ico-rare { --halo: rgba(60, 130, 230, .75); } .ico-tres { --halo: rgba(160, 80, 220, .75); } .ico-legende { --halo: rgba(245, 150, 40, .8); } .ico-artefact { --halo: rgba(225, 60, 40, .8); }
+.ico-courant { color: #6d675c; } .ico-peu { color: #3a7a34; } .ico-rare { color: #2b62a8; } .ico-tres { color: #7d3f9c; } .ico-legende { color: #b0600f; } .ico-artefact { color: #a32a1a; }
+body.theme-dark .ico-courant { color: #b9b1a2; } body.theme-dark .ico-peu { color: #8ecb80; } body.theme-dark .ico-rare { color: #83b4ee; } body.theme-dark .ico-tres { color: #cb97e6; } body.theme-dark .ico-legende { color: #f0a14e; } body.theme-dark .ico-artefact { color: #f0907a; }
+.rg-choix [aria-pressed="true"] .ico { color: inherit; }
+:is(.rg-livres, .hb-lignes, .hb-lecture-haut) .ico:not([class*="ico-"]) { color: var(--or); }
 .rg-bilan { display: flex; flex-wrap: wrap; gap: 0 1rem; margin-left: -.5rem; }
 .rg-ranger { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .5rem 1.5rem; margin-top: .4rem; padding-top: .8rem; border-top: 1.5px solid var(--trait); }
 .rg-ranger p { margin: 0; }

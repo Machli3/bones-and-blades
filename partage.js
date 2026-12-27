@@ -1,6 +1,6 @@
 // =====================================================
-// partage.js — partager par un lien ou un QR code (accueil et fiche).
-//   Partage.bloc(url, texte)   le QR code et ses boutons « Copier le lien », « Envoyer »
+// partage.js — partager par un lien, et un QR code pour l'invitation à une table (accueil et fiche).
+//   Partage.bloc(url, nom)     le QR code et ses boutons « Copier le lien », « Envoyer »
 //   Partage.invitation()       l'invitation à une table reçue par un lien, si elle attend encore
 // Le lien d'une table est « …/#table=CODE ». Ce qui suit le « # » reste dans le navigateur : aucun serveur ne le reçoit.
 // =====================================================
@@ -11,11 +11,8 @@
 
     // ---------- Montrer un lien ----------
     const boutons = (url, dit = 'Copier le lien') => `<button type="button" class="bb-btn bb-btn-plein" data-copier-lien="${esc(url)}">${dit}</button>${navigator.share ? `<button type="button" class="bb-btn" data-envoyer-lien="${esc(url)}">Envoyer</button>` : ''}`;
-    /** `qr` : l'adresse à dessiner, si elle diffère de celle qu'on copie. */
-    function bloc(url, { qr = url, nom = 'QR code à lire avec un téléphone' } = {}) {
-        const dessin = qr ? window.QR.svg(qr, nom) : '';
-        return `${dessin ? `<div class="appli-qr partage-qr${qr.length > 300 ? ' serre' : ''}">${dessin}</div>` : ''}<div class="appli-boutons">${boutons(url)}</div>`;
-    }
+    const bloc = (url, nom = 'QR code à lire avec un téléphone') =>
+        `<div class="appli-qr">${window.QR.svg(url, nom)}</div><div class="appli-boutons">${boutons(url)}</div>`;
     document.addEventListener('click', async (e) => {
         const b = e.target.closest('[data-copier-lien], [data-envoyer-lien]'); if (!b) return;
         e.preventDefault(); e.stopPropagation(); const url = b.dataset.copierLien || b.dataset.envoyerLien;

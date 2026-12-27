@@ -232,7 +232,7 @@
     // Entrée dans la case des points de vie : « 5 » ou « +5 » soigne, « -5 » blesse.
     const lireMontant = () => parseInt(document.getElementById('montant').value.replace(/[−–—]/g, '-').replace(/\s/g, ''), 10) || 0;
     document.addEventListener('keydown', (e) => {
-        if (e.target.id !== 'montant') { if (e.key === '/' && !V.mj && V.ecran === 'fiche' && !e.target.closest('input, textarea, select, [contenteditable], dialog')) { e.preventDefault(); FAIT.chercher(); } return; }
+        if (e.target.id !== 'montant') return;
         if (e.key === 'Escape') e.target.value = '';
         if (e.key !== 'Enter') return;
         e.preventDefault(); if (!e.target.value.trim()) return; document.querySelector(`[data-pv="${lireMontant() < 0 ? '-1' : '1'}"]`).click(); document.getElementById('montant').focus({ preventScroll: true });

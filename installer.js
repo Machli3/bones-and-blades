@@ -33,7 +33,7 @@
     const poser = async () => { const d = demande; demande = null; d.prompt(); await d.userChoice; };          // elle ne sert qu'une fois
     /** Sur ordinateur : un QR code, à lire avec l'appareil photo du téléphone. */
     const surOrdi = !iphone && !android && !matchMedia('(pointer: coarse)').matches;
-    const versTelephone = () => `<h2 id="appli-titre">Sur ton téléphone</h2><div class="appli-qr">${window.QR.svg('https://bones-and-blades.fr/', 'Ouvrir bones-and-blades.fr')}</div>
+    const versTelephone = () => `<h2 id="appli-titre">Sur téléphone</h2><div class="appli-qr">${window.QR.svg('https://bones-and-blades.fr/', 'Ouvrir bones-and-blades.fr')}</div>
         <ol><li>Ouvre l’appareil photo de ton téléphone et vise ce dessin.</li><li>Touche l’adresse qui apparaît.</li><li>Connecte-toi : tes personnages sont là.</li><li>Dans le menu, touche « Sur ton téléphone » pour garder le site comme une application.</li></ol>
         <div class="appli-boutons"><button type="button" class="bb-btn bb-btn-plein" autofocus>Compris</button>${demande ? '<button type="button" class="bb-btn" data-poser>Installer aussi sur cet ordinateur</button>' : ''}</div>`;
 

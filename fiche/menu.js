@@ -2,13 +2,10 @@
 // Son habillage vient de ../style-menu.css. Chaque réglage s'applique tout de suite.
 (function () {
     const { V, esc } = M, F = window.FICHE;
-    const DESSINS = {
-        fermer: 'M7 7C13 13 19 19 25 26M25 6C19 13 13 19 6 25'
-    };
     // Mêmes fonds et mêmes noms qu'à l'accueil (cosmetics.js) : le choix vaut pour tout le site.
     const FONDS = [['cuir', 'Comme le thème'], ['velin', 'Vélin'], ['carte', 'Vieille carte'], ['bois', 'Table de taverne'], ['pierre', 'Donjon'], ['foret', 'Sous-bois'], ['nuit', 'Ciel étoilé'], ['braise', 'Braises'], ['encre', 'Papier marbré']];
-    const PEINTS = { affichage: 'couleurs', sauvegardes: 'coffre' };
-    const svg = (n) => window.Icones.menu(PEINTS[n] || n) || `<svg viewBox="0 0 32 32" aria-hidden="true"><path d="${DESSINS[n]}"/></svg>`;
+    const DESSINS = { affichage: 'couleurs', sauvegardes: 'coffre' };
+    const svg = (n) => window.Icones.menu(DESSINS[n] || n);
     const lire = () => { try { return JSON.parse(localStorage.getItem('bb-fiche-options')) || {}; } catch { return {}; } };
     const noter = (plus) => localStorage.setItem('bb-fiche-options', JSON.stringify(Object.assign(lire(), plus)));
     const systeme = matchMedia('(prefers-color-scheme: dark)');
@@ -36,22 +33,22 @@
 
     const RUBRIQUES = {
         perso: () => M.coteMJ ? action('data-inviter="1"', 'Inviter mes joueurs', 'Un lien ou un QR code pour rejoindre ta table') + action('data-m="regler"', 'Régler la table', 'Son nom, son code, ce que les joueurs se montrent') + action('data-table="liste"', 'Changer de table', 'En ouvrir une autre, en créer, en supprimer') + edition('Ses règles')
-            : action('data-partager="fiche"', 'Partager la fiche', 'Un lien ou un QR code : un ami la lit, sans compte') + action('data-c="armure"', 'Mon armure', 'Ce qui compte dans ta classe d’armure') + edition('Ses règles')
-            + `<h3>Avant la nouvelle fiche</h3>${F.copie() ? action('data-c="secours"', 'Revenir à la copie de secours', 'Le personnage tel qu’il était au début de la journée') : ''}`,
+            : action('data-partager="fiche"', 'Partager la fiche', 'Un lien : un ami la lit, sans compte') + edition('Ses règles')
+            + (F.copie() ? `<h3>En cas de souci</h3>${action('data-c="secours"', 'Copie de secours', 'Voir ce qui a changé aujourd’hui, et revenir en arrière')}` : ''),
         affichage: () => choix('theme', 'Thème', theme() === 'auto' ? `Suit ton appareil : en ce moment, ${sombre() ? 'cuir' : 'papier'}.` : `Toujours en ${sombre() ? 'cuir' : 'papier'}.`, [['clair', 'Papier'], ['sombre', 'Cuir'], ['auto', 'Auto']], theme())
             + choix('texte', 'Taille du texte', '', [['90', 'Petit'], ['100', 'Normal'], ['115', 'Grand'], ['130', 'Énorme']], String(taille()))
             + coche('dyslexie', 'Police pour la dyslexie', 'Des lettres plus faciles à distinguer', dyslexie())
-            + (M.coteMJ ? '' : `<h3>Sur la fiche</h3>${coche('effets', 'Effets des états', 'Givre du Paralysé, chaînes de l’Entravé…', V.effets)}${coche('tableau', 'Tout voir d’un coup', 'La fiche entière sur une page, sans onglets', V.tableau)}`)
+            + (M.coteMJ ? '' : `<h3>Sur la fiche</h3>${coche('effets', 'Effets des états', 'Givre du Paralysé, chaînes de l’Entravé…', V.effets)}${choix('tableau', 'La fiche', V.tableau ? 'Tout est visible d’un coup' : 'Une partie à la fois', [['', 'En onglets'], ['1', 'Sur une seule page']], V.tableau ? '1' : '')}`)
             + `<h3>Le fond du site</h3><div class="mn-cartes" role="radiogroup" aria-label="Fond de page">${FONDS.map(([f, nom]) => { const on = M.FONDS[V.fond] === f; return `<button type="button" role="radio" class="bb-carte${on ? ' is-on' : ''}" data-regle="fond" data-v="${f}" aria-checked="${on}"><span class="mn-apercu" style="background-image:url('../IMG/fonds/${f === 'cuir' && !sombre() ? 'velin' : f}.webp')"></span>${nom}</button>`; }).join('')}</div><p class="mn-aide">Ces réglages ne valent que pour cet appareil.</p>`,
-        des: () => action('data-mes-des="1"', 'Choisir mes dés', 'Leur matière, leur couleur, leur qualité') + action('data-jets="jets"', 'Mes derniers jets') + action('data-jets="stats"', 'Mes statistiques', 'Tes 20, tes 1, ta moyenne'),
+        des: () => action('data-mes-des="1"', 'Choisir mes dés', 'Leur matière, leur couleur, leur qualité'),
         imprimer: () => window.MenuImprimer.html(M.coteMJ ? '' : F.id),
         sauvegardes: () => window.MenuImprimer.html(F.id, 'sauvegardes') + '<h3>En ajouter un</h3>' + action('data-c="importer"', 'Importer un personnage'),
-        aide: () => action('data-vers="aide"', 'Aide et informations légales', 'Qui fait ce site, ce que deviennent tes données'),
-        compte: () => action('data-vers="compte"', 'Gérer mon compte', 'Télécharger mes données, me déconnecter')
+        aide: () => '<h3>Informations légales</h3>' + action('data-legal-open="mentions"', 'Qui fait ce site') + action('data-legal-open="confidentialite"', 'Ce que deviennent tes données') + action('data-legal-open="cgu"', 'Conditions d’utilisation'),
+        compte: () => action('data-vers="compte"', 'Gérer mon compte', 'À l’accueil : télécharger mes données, me déconnecter')
     };
     const TITRES = { perso: M.coteMJ ? 'La table' : 'Ce personnage', affichage: 'Apparence', des: 'Dés', imprimer: 'Imprimer', sauvegardes: 'Sauvegardes', aide: 'Aide et infos', compte: 'Mon compte' };
-    const ALLER = [['data-h="accueil"', 'maison', 'Mes personnages'], ['data-partout', 'loupe', 'Chercher partout'], ['data-vers="regles"', 'livre', 'Règles du jeu'], ['data-vers="contenu"', 'plume', 'Mon contenu'], ...(M.coteMJ ? [] : [['data-vers="mj"', 'mj', 'Écran du MJ']]), ];
-    const SITE = [['data-raccourcis', 'clavier', 'Raccourcis clavier'], ['data-installer', 'appli', 'Sur ton téléphone']];
+    const ALLER = [['data-h="accueil"', 'maison', 'Accueil'], ...(M.coteMJ ? [['data-partout', 'loupe', 'Chercher']] : []), ['data-vers="regles"', 'livre', 'Règles du jeu'], ['data-vers="contenu"', 'plume', 'Mon contenu'], ...(M.coteMJ ? [] : [['data-vers="mj"', 'mj', 'Écran du MJ']])];
+    const SITE = [['data-raccourcis', 'clavier', 'Raccourcis clavier'], ['data-installer', 'appli', 'Sur téléphone']];
     const EN_BAS = ['compte', 'aide'];          // après « Aller à » : on y va rarement
 
     const boite = document.createElement('dialog'); boite.id = 'menu-fiche'; boite.className = 'mn bb'; boite.setAttribute('aria-label', 'Options'); document.body.append(boite);
@@ -74,11 +71,19 @@
         theme: (v) => { localStorage.setItem('dnd-theme-mode', v); localStorage.setItem('dnd-theme-darkmode', String(sombre())); if (localStorage.getItem('dnd-bg-style') === 'velin') localStorage.removeItem('dnd-bg-style'); },      // le papier et le cuir vont avec le thème
         texte: (v) => { if (v === '100') localStorage.removeItem('dnd-theme-texte'); else localStorage.setItem('dnd-theme-texte', v); },
         dyslexie: (v) => { if (v) localStorage.setItem('dnd-theme-dyslexie', '1'); else localStorage.removeItem('dnd-theme-dyslexie'); },
-        fond: (v) => { if (v === 'cuir') localStorage.removeItem('dnd-bg-style'); else localStorage.setItem('dnd-bg-style', v); }, effets: (v) => noter({ effets: v }), tableau: (v) => noter({ tableau: v }), edition: (v) => { M.edition = v; }
+        fond: (v) => { if (v === 'cuir') localStorage.removeItem('dnd-bg-style'); else localStorage.setItem('dnd-bg-style', v); }, effets: (v) => noter({ effets: v }), tableau: (v) => noter({ tableau: !!v }), edition: (v) => { M.edition = v; }
     };
     function regler(nom, v) {
-        REGLER[nom](v); M.appliquerReglages(); M.dessiner(); if (!['effets', 'tableau', 'dyslexie'].includes(nom)) { remplir(); boite.querySelector(`[data-regle="${nom}"][data-v="${v}"]`)?.focus({ preventScroll: true }); }
+        REGLER[nom](v); M.appliquerReglages(); M.dessiner(); if (!['effets', 'dyslexie'].includes(nom)) { remplir(); boite.querySelector(`[data-regle="${nom}"][data-v="${v}"]`)?.focus({ preventScroll: true }); }
     }
+    // Les pages légales se lisent ici, dans une fenêtre (../legal.js) : on ne quitte pas la fiche.
+    const poser = (balise, plus) => new Promise((bon, rate) => { const e = Object.assign(document.createElement(balise), plus); e.onload = bon; e.onerror = () => { e.remove(); rate(Error('chargement')); }; document.head.append(e); });
+    let legal = null;
+    document.addEventListener('click', async (e) => {
+        const b = e.target.closest('[data-legal-open]'); if (!b) return;
+        try { await (legal = legal || Promise.all([poser('link', { rel: 'stylesheet', href: '../style-legal.css' }), poser('script', { src: '../legal.js' })])); window.Legal.open(b.dataset.legalOpen); }
+        catch { legal = null; M.outils.annoncer('Cette page ne s’ouvre pas', null, 'Vérifie ta connexion, puis réessaie.'); }
+    });
     window.MenuImprimer.brancher(boite, (quoi, id) => { boite.close(); M.atelier(quoi, id); });
     boite.addEventListener('change', (e) => { if (e.target.type === 'checkbox') regler(e.target.dataset.regle, e.target.checked); });
     /** Règles, contenu, compte : ces pages sont à côté. En sortir ramène ici (voir « aller » dans ../menu.js). */
@@ -86,6 +91,7 @@
         F.garder(); if (ou === 'mj') { location.href = './?mj=1'; return; }
         localStorage.setItem('dnd-srd-edition', M.edition === '5e' ? '2014' : '2024');
         try { sessionStorage.setItem('bb-ou-j-etais', JSON.stringify({ id: F.id, onglet: V.onglet, ouverts: [...V.ouverts], y: scrollY })); } catch { /* on reviendra en haut */ }
+        if (ou === 'compte') { location.href = '../?aller=compte'; return; }          // on y va pour partir : rien ne ramène ici de force
         location.href = `../?aller=${ou}&retour=${M.coteMJ ? 'mj:' + (M.P.groupe ? M.tableId() : '') : encodeURIComponent(F.id)}${adresse}`;
     }
     M.partir = partir;

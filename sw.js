@@ -35,7 +35,7 @@ const ESSENTIEL = [
     './style.css', './style-modele.css', './style-menu.css', './style-pinceau.css', './style-decor.css', './style-vitrine.css', './style-connexion.css', './fiche/traits.css', './style-accueil.css', './accueil-persos.js', './fiche/', './fiche/index.html',
     './outils.js', './toasts.js', './charger.js', './dialogues.js', './arrivees.js', './auth.js',
     './dons.js', './capacites-auto.js', './liens-textes.js', './adresses.js', './equipement-depart.js', './srd-data.js', './contenu-compte.js', './edition.js', './srd-autocomplete.js', './calcul.js', './glisser-liste.js', './accueil-liste.js', './script.js',
-    './armor.js', './dessins/noms.js', './dessins.js', './dessins/menu.webp', './dessins/regles.webp', './qr.js', './partage.js', './recherche.js', './raccourcis.js', './menu-imprimer.js', './menu.js', './installer.js', './cosmetics.js', 
+    './armor.js', './dessins.js', './dessins-heros.js', './qr.js', './partage.js', './recherche.js', './raccourcis.js', './menu-imprimer.js', './menu.js', './installer.js', './cosmetics.js', 
     './multiclasse.js', './niveau/plan.js', './niveau/sorts.js', './niveau/pages.js', './niveau/appliquer.js', './niveau/ecran.js',
     './confort.js', './seance.js', './vitrine.js',
     // À la demande (LOT 10)
@@ -51,7 +51,7 @@ const ESSENTIEL = [
     './fiche/cartes.js', './fiche/betes.js', './fiche/ligne.js', './fiche/ligne-mj.js', './fiche/ligne-joueur.js', './fiche/groupe.js', './fiche/glisser.js', './fiche/pieces.js',
     './fiche/seance.js', './fiche/butin.js', './fiche/mj.js', './fiche/mj-tables.js', './fiche/mj-combat.js', './fiche/mj-banque.js', './fiche/monstres.js', './fiche/rencontres.js',
     './fiche/sac.js', './fiche/armes.js', './fiche/sorts.js', './fiche/dons.js', './fiche/liens.js', './fiche/dehors.js', './fiche/equipement.js', './sorts-niveaux.js', './fiche/arranger.js', './fiche/complements.js', './fiche/regler.js', './fiche/bottes.js', './fiche/especes.js', './fiche/menu.js', './fiche/atelier.js', './fiche/personnage.js', './fiche/carte-image.js', './fiche/arcanes.js',
-    './fiche/lecture.js', './fiche/partie.js', './fiche/partager.js', './fiche/notifs.js', './fiche/mouvement.js', './fiche/trajet.js', './fiche/des-3d.js', './fiche/historique.js', './fiche/deplacer.js', './fiche/resultat.js',
+    './fiche/lecture.js', './fiche/partie.js', './fiche/partager.js', './fiche/secours.js', './fiche/jets-partages.js', './fiche/notifs.js', './fiche/mouvement.js', './fiche/trajet.js', './fiche/des-3d.js', './fiche/historique.js', './fiche/deplacer.js', './fiche/resultat.js',
     './fiche/trophees.js', './fiche/gestes.js', './fiche/ecran.css', './fiche/livre.css', './fiche/groupe.css', './fiche/mj.css', './fiche/persos.css',
     './fiche/clair.css', './fiche/mouvement.css', './fiche/des-3d.css', './fiche/resultat.css', './fiche/fiche.css', './fiche/personnage.css', './fiche/trophees.css', './fiche/menu.css', './fiche/partie.css',
     './fiche/gravures/aquarelle-d20-or.webp', './fiche/gravures/sceau.webp', './fiche/gravures/sceau-or.webp', './fiche/gravures/soleil.webp',

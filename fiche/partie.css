@@ -17,11 +17,18 @@
 .en-partie #fiche::after { content: ''; position: fixed; left: 0; right: 0; bottom: calc(4.05rem + env(safe-area-inset-bottom)); z-index: 22; height: 9px; box-sizing: border-box; border-bottom: 9px solid transparent; border-image: var(--t-bandeau) 0 0 9 0 / 0 0 9px 0 round; pointer-events: none; }
 .partie-bas button { flex: none; display: flex; align-items: center; gap: .45rem; min-height: 3rem; padding: .2rem .9rem; max-width: 15rem; color: var(--encre); font: 1.15rem var(--bb-texte); background: var(--creux); border-radius: 11px 4px 12px 5px / 5px 11px 4px 12px; }
 .partie-bas button span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .partie-bas button:hover { color: var(--or); } .partie-bas .sorts { color: var(--or); font-family: var(--bb-capitales); }
-.partie-bas svg.d { width: 1.2rem; height: 1.2rem; } .partie-bas p { opacity: .8; }
+.partie-bas svg.d { width: 1.2rem; height: 1.2rem; } .partie-bas p { margin: 0; opacity: .8; white-space: nowrap; }
 .en-partie .des { bottom: 5.6rem; }
 .trouve-sort { display: flex; justify-content: space-between; align-items: center; gap: 1rem; width: 100%; min-height: 3rem; padding: 0 .5rem; text-align: left; border-radius: 9px 4px 10px 5px; } .trouve-sort:hover, .trouve-sort:focus-visible { background: var(--creux); }
-.partie-lancer { margin-left: auto; } .partie-lancer .mn-peint { width: 1.7rem; height: 1.7rem; }
+.partie-lancer { margin-left: auto; } .partie-lancer .mn-dessin { width: 1.7rem; height: 1.7rem; }
 @media (max-width: 960px) {
     .en-partie .bandeau { position: static; grid-template-columns: auto minmax(0, 1fr) auto; } .en-partie .medaillon { display: none; } .en-partie .qui h1 { font-size: 1.4rem; } .en-partie .ma-classe { display: none; }
     .en-partie .bandeau .mesures { display: flex; justify-content: space-around; grid-column: 1 / -1; } .en-partie .vie { grid-column: 1 / -1; } .partie-corps { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* Les caractéristiques, avec leurs jets */
+.partie-stats { min-width: 0; } .partie-corps .page-scores { display: block !important; } .partie-stats .page-scores > .mesures, .partie-stats .outil-petit { display: none; } .partie-stats .jet { min-height: 2.3rem; }
+.partie-bas .vers-stats { display: none; }
+@media (min-width: 1200px) { .partie-corps { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr) minmax(0, .85fr); max-width: none; } }
+@media (max-width: 1199px) { .partie-corps > .partie-stats { grid-row: 2; grid-column: 1 / -1; } .partie-bas .vers-stats { display: flex; } }
+@media (max-width: 960px) { .partie-corps > .partie-stats { grid-row: auto; grid-column: auto; order: 3; } }
