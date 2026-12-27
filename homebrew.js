@@ -999,10 +999,10 @@
 
         try {
             const saved = HB().save(type, out);
-            // Les sous-races lues dans le même collage suivent leur race.
+            // Les sous-races et les sous-classes lues dans le même collage suivent leur race, leur classe.
             box.querySelectorAll('[data-sous-race]:checked').forEach(c => {
                 const r = { ...JSON.parse(c.dataset.sousRace), ...(saved.edition ? { edition: saved.edition } : {}) };
-                if (r.speed) HB().save('races', r); else HB().save('subraces', { ...r, parent: saved.id, parent_name: saved.name });
+                if (r.speed) HB().save('races', r); else HB().save(r.features ? 'subclasses' : 'subraces', { ...r, parent: saved.id, parent_name: saved.name });
             });
             if (apres) { finir(saved); return; }
             const mere = (A().ici() || {}).mere;
@@ -1104,7 +1104,7 @@
             aide: 'Copie un monstre depuis une page ou un PDF, de son nom jusqu’à sa dernière action, puis colle-le ici.',
             refus: 'Je ne reconnais pas un monstre. Vérifie que tu as copié aussi la classe d’armure et les points de vie.' },
         'classes': { titre: 'Coller le texte d’une classe', lire: 'lireClasse', repere: ['hit_die', 'saves', 'features'],
-            aide: 'Copie la page d’une classe, de son nom jusqu’à la fin de ses aptitudes, avec sa table des niveaux, puis colle-la ici.',
+            aide: 'Copie toute la page d’une classe, avec sa table des niveaux et ses sous-classes, puis colle-la ici.',
             refus: 'Je ne reconnais pas une classe. Vérifie que tu as copié aussi le dé de vie, les maîtrises et les aptitudes.' },
         'subclasses': { titre: 'Coller le texte d’une sous-classe', lire: 'lireSousClasse', repere: ['features'],
             aide: 'Copie une seule sous-classe, de son nom jusqu’à sa dernière aptitude, puis colle-la ici.',
@@ -1154,7 +1154,7 @@
         $('hb-colle-ok').addEventListener('click', () => {
             const texte = $('hb-colle').value;
             if (!texte.trim()) { msg('Colle d’abord un texte.', true); return; }
-            const { entree, manque, note, reconnu, sousRaces = [] } = window.CollerTexte[L.lire](texte);
+            const lu = window.CollerTexte[L.lire](texte), { entree, manque, note, reconnu } = lu, sousRaces = lu.sousRaces || lu.sousClasses || [];
             if (reconnu === false || (L.repere.length && L.repere.every(k => manque.some(m => m.k === k)))) {
                 msg(L.refus, true);
                 return;
@@ -1165,7 +1165,7 @@
             const form = box.querySelector('.hb-form');
             form.querySelector('h2').insertAdjacentHTML('afterend', `<p class="hb-colle-bilan">${manque.length
                 ? `Cases remplies. Je n’ai pas trouvé ${esc(manque.map(m => m.nom).join(', '))} : regarde les cases entourées.`
-                : 'Toutes les cases sont remplies.'} ${note ? esc(note) + ' ' : ''}Relis avant d’enregistrer.</p>${sousRaces.length ? `<div class="hb-field"><p class="hb-lbl">J’ai aussi trouvé, et j’enregistrerai en même temps :</p>${sousRaces.map(r => `<label class="hb-check hb-check--large"><input type="checkbox" data-sous-race="${esc(JSON.stringify(r))}" checked> <span>${esc(r.name)}${r.speed ? ' (une race à part)' : ''}<span class="hb-note">${esc(r.traits.map(t => t.name).filter(n => !/^augmentation de/i.test(n)).join(', '))}</span></span></label>`).join('')}</div>` : ''}`);
+                : 'Toutes les cases sont remplies.'} ${note ? esc(note) + ' ' : ''}Relis avant d’enregistrer.</p>${sousRaces.length ? `<div class="hb-field"><p class="hb-lbl">J’ai aussi trouvé, et j’enregistrerai en même temps :</p>${sousRaces.map(r => `<label class="hb-check hb-check--large"><input type="checkbox" data-sous-race="${esc(JSON.stringify(r))}" checked> <span>${esc(r.name)}${r.speed ? ' (une race à part)' : ''}<span class="hb-note">${esc((r.traits || r.features).map(t => t.name).filter(n => !/^augmentation de/i.test(n)).join(', '))}</span></span></label>`).join('')}</div>` : ''}`);
             manque.forEach(({ k }) => {
                 const cases = { saves: '[data-save]', skills: '[data-skill]' }[k];
                 const c = form.querySelector(`[data-k="${k}"], [data-compo="${k}"], [data-abil="${k}"], [data-named="${k}"] .hb-add`)

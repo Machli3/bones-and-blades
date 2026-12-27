@@ -295,8 +295,10 @@
     const PLURIEL = /^(sous classes|voies|archetypes|colleges|domaines|cercles|traditions|serments|origines|patrons|conclaves|ecoles)\b/;      // le titre de la partie « Domaines divins »
 
     /** Les aptitudes d'un texte : chaque titre ouvre une aptitude. `connus` : ceux de la table. */
+    /** « Capacité de Génie de niveau 6 » : le titre dit son niveau. */
+    const niveauDuTitre = (l) => Number((plat(l).match(/^capacites? .*\bde niveau (\d+)$/) || [])[1]) || undefined;
     function lireAptitudes(lignes, connus) {
-        const out = []; let intro = [], reste = null;
+        const out = []; let intro = [], reste = null, apres = [];
         const table = new Map(); connus.forEach(({ nom, niveau }) => { const k = cleNom(nom); if (!table.has(k)) table.set(k, niveau); });
         // La table dit parfois « Restauration magique » quand le titre dit « Restauration ensorcelée » : le premier mot suffit si le nom exact n'est nulle part.
         const absents = [...table.keys()].filter(k => !lignes.some(l => cleNom(l) === k)), proche = (k) => absents.find(x => x.split(' ')[0] === k.split(' ')[0] && x.split(' ')[0].length > 6 && !/^capacites?\b/.test(x));
@@ -309,7 +311,7 @@
             if (num) { nom = num[2]; niveau = Number(num[1]); }
             else if (!numerotes && table.size ? seul && (table.has(k) || (estTitre(l, suivante) && proche(k))) : !numerotes && (estTitre(l, suivante) || (/^sorts d(?:e|u|es)? /.test(k) && suivante?.includes('|')))) { nom = l; niveau = table.get(k) ?? table.get(proche(k)); }
             // Après les aptitudes viennent les sous-classes : elles se collent à part.
-            else if (connus.length && out.length > 2 && seul && FAMILLES.test(k) && estTitre(l, suivante) && (PLURIEL.test(k) || out.some(a => a.level >= 9))) { reste = l; break; }
+            else if ((connus.length || /^sous classes d/.test(k)) && out.length > 2 && seul && FAMILLES.test(k) && estTitre(l, suivante) && (PLURIEL.test(k) || out.some(a => a.level >= 9))) { reste = l; apres = lignes.slice(PLURIEL.test(k) ? i + 1 : i); break; }
             const dite = !nom && seul && k.match(/^options d(?:e|u|es) (.+)$/), suite = dite && out.find(a => cleNom(a.name) === dite[1]);
             if (suite) { cible = suite; continue; }
             if (nom) { cible = null; out.push({ name: titre(nom, /$^/), level: niveau, text: [] }); }
@@ -318,8 +320,8 @@
             else intro.push(l);
         }
         // Sans niveau écrit : celui de la phrase, ou le premier de sa table (« 3 | arme magique, … »).
-        out.forEach(a => { if (!a.level) a.level = niveauDans(a.text.slice(0, 2).join(' ')) || (/^sorts\b/.test(cleNom(a.name)) ? parseInt(a.text.find(x => /^\d+(?:er|e)? *\|/.test(x)), 10) || undefined : undefined); });
-        return { aptitudes: out, intro, reste };
+        out.forEach(a => { if (!a.level) a.level = niveauDuTitre(a.name) || niveauDans(a.text.slice(0, 2).join(' ')) || (/^sorts\b/.test(cleNom(a.name)) ? parseInt(a.text.find(x => /^\d+(?:er|e)? *\|/.test(x)), 10) || undefined : undefined); });
+        return { aptitudes: out, intro, reste, suite: apres };
     }
 
     const ETIQUETTES = {
@@ -328,6 +330,31 @@
         saves: "jets? de sauvegardes?|maitrises? (?:des |de )jets? de sauvegarde|sauvegardes?|saving throw(?:s| proficiencies)", skills: "competences?|maitrises? (?:des |de )competences?|skills?(?: proficiencies)?",
         equipement: "equipement(?: de depart)?|starting equipment"
     };
+    /** Ce qui suit les aptitudes de la classe : chaque sous-classe, de son titre à sa dernière aptitude.
+     *  Son titre n'a pas de niveau, et l'aptitude qui le suit repart du début (niveau 1, 2 ou 3). */
+    function separerSousClasses(lignes) {
+        lignes = lignes.filter(l => !/^[\p{Lu}\d ’'&,-]{8,60}$/u.test(l));         // « ORDRES MONASTIQUES » : le titre d'un encadré, entre une sous-classe et son texte
+        const pas = /^(sorts?|liste|preceptes?|manoeuvres?|disciplines?|options?|capacites?|ordres?|table|exemples?|formes?)\b/, titres = [];
+        const plein = (n) => { let k = n + 1; while (lignes[k] && (lignes[k].includes('|') || lignes[k].startsWith('• '))) k++; return lignes[k] || ''; };
+        lignes.forEach((l, i) => {
+            const num = l.length < 80 && l.match(TITRE_NIVEAU);
+            if (num) titres.push({ i, niveau: Number(num[1]) });
+            else if (i && estTitre(l, lignes[i + 1]) || (!i && l.length < 60)) titres.push({ i, niveau: niveauDuTitre(l) || niveauDans(plein(i)), libre: !pas.test(cleNom(l.replace(/œ/g, 'oe'))) });
+        });
+        // Occultiste 5e : la liste des manifestations suit les sous-classes, elle n'en fait pas partie.
+        const fin = titres.findIndex((t, n) => n && /^manifestations? occultes?$/.test(cleNom(lignes[t.i])));
+        if (fin > 0) { lignes = lignes.slice(0, titres[fin].i); titres.length = fin; }
+        const debuts = []; let avant = 99, ouvert = false;
+        titres.forEach((t, n) => {
+            if (t.niveau) { avant = t.niveau; ouvert = false; return; }
+            const suite = titres.slice(n + 1).find(x => x.niveau);
+            // « Voir le Manuel des Joueurs » : cette sous-classe-là n'a pas d'aptitude, le titre suivant prend sa place.
+            if (ouvert && t.libre && t.i - debuts[debuts.length - 1] <= 2 && /^voir /i.test(lignes[t.i - 1])) { debuts[debuts.length - 1] = t.i; return; }
+            if (!ouvert && t.libre && suite && suite.niveau <= 3 && avant > 3) { debuts.push(t.i); ouvert = true; }
+        });
+        return debuts.map((d, n) => lireSousClasse(lignes.slice(d, debuts[n + 1]).join('\n')).entree).filter(s => s.name && s.features.length);
+    }
+
     function lireClasse(texte) {
         const lignes = lignesDe(texte), e = { name: titre(lignes[0] || '', /$^/).replace(/^(?:Le|La|L['’]) ?/, ''), desc: [], features: [] };
         e.name = e.name.charAt(0).toUpperCase() + e.name.slice(1).replace(/ \(?20(?:14|24)\)?$/, '');      // « Barbare 2024 » : l'édition est déjà rangée à part
@@ -366,7 +393,7 @@
         const A = lireAptitudes(corps, T.noms);
         e.features = A.aptitudes;
         const premier = Math.min(...[...prises].filter(i => i), T.debut > 0 ? T.debut : Infinity, lignes.length);
-        e.desc = lignes.slice(1, premier).filter(l => l.length > 60 || /[.!?]$/.test(l)).concat(A.intro.filter(l => l.length > 60));
+        e.desc = lignes.slice(1, premier).filter(l => l.length > 60 || /[.!?]$/.test(l)).concat(A.intro.filter(l => l.length > 60 && !/^en tant que [^,]+, vous (?:obtenez|gagnez)/.test(plat(l))));
         // Les niveaux où une aptitude revient (améliorations, capacité de sous-classe) : dans la table, sans texte.
         T.noms.forEach(({ nom, niveau }) => { if (!e.features.some(a => cleNom(a.name) === cleNom(nom) && a.level === niveau)) e.features.push({ name: nom, level: niveau, text: [] }); });
         e.features.sort((a, b) => (a.level || 99) - (b.level || 99));
@@ -381,9 +408,10 @@
         const noms = { name: 'le nom', hit_die: 'le dé de vie', features: 'les aptitudes', saves: 'les jets de sauvegarde', skills: 'les compétences', armor: 'les armures', weapons: 'les armes' };
         const temoin = Object.assign({}, e, { saves: p.saves, skills: p.skills.from || [], armor: p.armor, weapons: p.weapons });
         const sansNiveau = e.features.filter(a => !a.level).map(a => a.name);
-        const note = [A.reste ? 'Les sous-classes ne sont pas prises : enregistre la classe, rouvre-la, et colle-les une par une dans son cadre « Sous-classes ».' : '',
+        const sousClasses = A.suite.length ? separerSousClasses(A.suite) : [];
+        const note = [A.reste && !sousClasses.length ? 'Les sous-classes ne sont pas prises : enregistre la classe, rouvre-la, et colle-les une par une dans son cadre « Sous-classes ».' : '',
             sansNiveau.length ? `Niveau à écrire toi-même pour : ${sansNiveau.slice(0, 6).join(', ')}${sansNiveau.length > 6 ? '…' : ''}.` : ''].filter(Boolean).join(' ');
-        return { entree: e, manque: nommer(temoin, noms), note };
+        return { entree: e, manque: nommer(temoin, noms), note, sousClasses };
     }
 
     function lireSousClasse(texte) {

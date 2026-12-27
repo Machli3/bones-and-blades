@@ -55,8 +55,48 @@
     // « Armes : … », « Coût : … » : une nouvelle case commence, on ne recolle pas.
     const CASE = /^(armures?|armes?|outils?|jets? de sauvegarde|competences?|maitrises? [^:]{0,30}|equipement|langues?|don|des? de vie|dv|cout|prix|poids|degats|proprietes?|prerequis) ?:/;
 
+    /** Une page de classe copiée sans sa mise en forme : des tabulations entre les cases, et des titres de colonne coupés en deux
+     *  (« Dégâts de » / « Rage »). On remet une ligne de tableau par ligne, avec des barres. */
+    function tableauxBruts(t) {
+        // « Formation aux armures » : sa valeur est passée à la ligne.
+        const l = t.replace(/^( *(?:d[ée]s? de vie|ma[iî]trise|formation|[ée]quipement)[^\t\n]*\t) *\n+(?=[^\t\n]+$)/gim, '$1').split('\n'), out = [];
+        // L'équipement de départ : une ligne par choix, sans ses puces.
+        const eq = l.findIndex(x => /^ *[ée]quipement(?: de d[ée]part)? *$/i.test(x));
+        if (eq > 0) for (let i = eq + 1, vus = 0; i < l.length && i < eq + 14 && !l[i].includes('\t'); i++) {
+            if (/^ *(?:\(a\)|\p{Ll}|\d+ )/u.test(l[i])) { l[i] = '• ' + l[i].trim(); vus++; } else if (vus) break;
+        }
+        // Une liste annoncée par « : » a perdu ses puces elle aussi.
+        for (let i = 0; i < l.length; i++) if (/: *$/.test(l[i]) && !l[i].includes('\t')) {
+            let d = i + 1; while (d < l.length && !l[d].trim()) d++;
+            const petit = /^ *\p{Ll}/u.test(l[d] || '');                // « points de vie actuels » : la liste finit au premier titre
+            let f = d; while (l[f]?.trim() && (!petit || /^ *\p{Ll}/u.test(l[f])) && l[f].length < 110 && !/[\t]|[.:] *$|^•/.test(l[f])) f++;
+            // Le titre suivant touche la liste (« Supériorité martiale améliorée », puis son paragraphe) : il n'en fait pas partie.
+            if (f - d > 1 && /^ *\p{Lu}/u.test(l[f - 1]) && l[f - 1].length <= 50 && !/^ *vous\b|\) *$/i.test(l[f - 1]) && (l[f] || '').length > 60) f--;
+            if (f - d > 1) for (let k = d; k < f; k++) l[k] = '• ' + l[k].trim();
+        }
+        const rang = (x) => /^ *\d+(?:[-–]\d+)?(?:er|e)? *\t/.test(x || '');
+        for (let i = 0; i < l.length; i++) {
+            let s = l[i];
+            if (/^ *niv(?:eaux?)?\b(?! *\d)/i.test(s) && s.length < 160) {
+                let j = i + 1; while (j < l.length && j - i < 16 && !rang(l[j]) && (l[j].includes('\t') || l[j].length < 60)) j++;
+                if (rang(l[j])) {
+                    s = l.slice(i, j).map(x => x.replace(/^ +| +$/g, '')).filter(Boolean).join(' '); i = j - 1;
+                }
+            } else if (rang(s)) while (l[i + 1]?.includes('\t') && /^ *\p{L}/u.test(l[i + 1]) && !/^ *niv/i.test(l[i + 1])) s += ' ' + l[++i];       // une case coupée en deux lignes
+            if (/^\s*\t/.test(s)) {                                   // le premier étage des titres : jamais collé à la ligne d'avant
+                if (/^ *\p{Ll}[^\t]*\t/u.test(l[i + 1] || '') && !/^ *niv/i.test(l[i + 1])) s += ' ' + l[++i];
+                out.push('');
+            }
+            out.push(s.replace(/ *\t */g, ' | '));
+        }
+        // Une légende d'image collée au début du texte : « Barbare DnD 2024Certains barbares… »
+        return out.join('\n').replace(/^[^\n.|]{2,50} DnD 20\d\d(?=\p{Lu})/gmu, '');
+    }
+
     function nettoyer(brut) {
         let t = String(brut || '').replace(/\r\n?/g, '\n');
+        const brutTableaux = !/^\s*vitesse\s*[.:]/im.test(t) && /^ *(?:niv(?:eaux?)?\b[^\t\n]*|d[ée]s? de vie *)\t/im.test(t);
+        if (brutTableaux) t = tableauxBruts(t);
 
         // Caractères invisibles ou décoratifs
         // Page d'une espèce seulement (« Vitesse : 9 m », « Vitesse. Votre… ») : ses tableaux portent ses lignages.
@@ -109,11 +149,11 @@
 
         // Phrases coupées en fin de ligne (textes venus d'un PDF). Dans un texte normal,
         // une ligne est une vraie ligne : on ne recolle que ce qui est coupé à coup sûr.
-        const texteCoupe = lignes.filter((l, i) => i && /^\p{Ll}/u.test(l) && /[\p{L},-]$/u.test(lignes[i - 1])).length >= 2;
+        const texteCoupe = !brutTableaux && lignes.filter((l, i) => i && lignes[i - 1].length >= 45 && /^\p{Ll}/u.test(l) && /[\p{L},-]$/u.test(lignes[i - 1])).length >= 2;
         const sorties = [];
         lignes.forEach(l => {
             const p = sorties.length - 1, prec = sorties[p];
-            if (!l || !prec || l.startsWith('• ')) { sorties.push(l); return; }
+            if (!l || !prec || l.startsWith('• ') || (l + prec).includes(' | ')) { sorties.push(l); return; }
             const coupe = prec.match(/^(.*\p{L})-$/u);
             if (coupe && /^\p{Ll}/u.test(l)) {
                 const garde = VRAI_TIRET.test(plat(coupe[1])) || APRES_TIRET.test(plat(l));
