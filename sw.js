@@ -32,13 +32,13 @@ const CONNEXION = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
 // première visite, puisque chaque réponse reçue y est recopiée.
 const ESSENTIEL = [
     './', './index.html',
-    './style.css', './themes.css', './style-modele.css', './style-menu.css', './style-decor.css', './style-vitrine.css', './style-connexion.css', './fiche/traits.css', './style-accueil.css', './accueil-persos.js', './fiche/index.html',
+    './style.css', './style-modele.css', './style-menu.css', './style-decor.css', './style-vitrine.css', './style-connexion.css', './fiche/traits.css', './style-accueil.css', './accueil-persos.js', './fiche/index.html',
     './toasts.js', './charger.js', './dialogues.js', './arrivees.js', './auth.js', './effets.js',
     './srd-data.js', './contenu-compte.js', './edition.js', './srd-autocomplete.js', './calcul.js', './script.js', './jets.js',
     './armor.js', './etats.js', './menu-imprimer.js', './menu.js', './cosmetics.js', 
     './multiclasse.js', './lancer-sort.js', './effets-actifs.js', './formes.js', './stats-des.js',
     './bourse.js', './macros.js', './bestiaire.js', './carnet.js',
-    './confort.js', './coffre.js', './seance.js', './vitrine.js', './des3d.js',
+    './confort.js', './coffre.js', './seance.js', './vitrine.js',
     // À la demande (LOT 10)
     './hero-card.js',
     './fiche-dessin.js', './print-sheet.js', './foundry-export.js', './sheet-io.js', './homebrew.js', './coller-texte.js', './coller-contenu.js', './packs.js', './createur-objet.js', './regles-icones.js', './regles-livre.js', './regles-rayons.js', './rules-page.js',

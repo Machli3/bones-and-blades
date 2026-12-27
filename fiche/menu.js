@@ -48,7 +48,7 @@
     const RUBRIQUES = {
         perso: () => M.coteMJ ? action('data-m="regler"', 'Régler la table', 'Son nom, son code, ce que les joueurs se montrent') + action('data-table="liste"', 'Changer de table', 'En ouvrir une autre, en créer, en supprimer') + edition('Ses règles')
             : action('data-c="armure"', 'Mon armure', 'Ce qui compte dans ta classe d’armure') + edition('Ses règles')
-            + `<h3>Avant la nouvelle fiche</h3>${action('data-c="ancienne"', 'Ouvrir l’ancienne fiche', 'Le même personnage, avec l’ancienne présentation')}${F.copie() ? action('data-c="secours"', 'Revenir à la copie de secours', 'Le personnage tel qu’il était au début de la journée') : ''}`,
+            + `<h3>Avant la nouvelle fiche</h3>${F.copie() ? action('data-c="secours"', 'Revenir à la copie de secours', 'Le personnage tel qu’il était au début de la journée') : ''}`,
         affichage: () => choix('theme', 'Thème', theme() === 'auto' ? `Suit ton appareil : en ce moment, ${sombre() ? 'cuir' : 'papier'}.` : `Toujours en ${sombre() ? 'cuir' : 'papier'}.`, [['clair', 'Papier'], ['sombre', 'Cuir'], ['auto', 'Auto']], theme())
             + choix('texte', 'Taille du texte', '', [['90', 'Petit'], ['100', 'Normal'], ['115', 'Grand'], ['130', 'Énorme']], String(taille()))
             + coche('dyslexie', 'Police pour la dyslexie', 'Des lettres plus faciles à distinguer', dyslexie())

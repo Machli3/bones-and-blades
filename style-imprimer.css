@@ -6,7 +6,7 @@
    ===================================================== */
 /* ---------- PRINT STYLES ---------- */
 @media print {
-    .no-print, .settings-container, #btn-toggle-dice, #dice-drawer, #concentration-glow, #status-fx, #sfx-invisible, #btn-go-home, .item-controls, .dynamic-box .add-form, .dynamic-box form, .dynamic-box .spell-form, .tabs-nav, .cat-tab-add, .cat-tab-edit, .category-tabs, .btn-pin, .attune-check, .currency-pay-form,  *, .collapse-icon, .modal-overlay, #widget-calculator, #widget-initiative, #widget-macros, .btn-rest-roll, .btn-rest-finish, .btn-close-modal, #btn-open-grimoire, #btn-open-spell-add, #btn-open-spell-slots-modal, #btn-open-prepare-spells, #btn-open-trait-modal, #btn-open-ability-modal, #btn-open-inventory, #btn-open-attack-modal, #btn-open-journal, #btn-clear-note, #btn-edit-custom, #custom-layout-manager, .custom-tabs-nav, #btn-global-search-trigger { display: none !important; }
+    .no-print, .settings-container, #btn-toggle-dice, #dice-drawer, #concentration-glow, #status-fx, #sfx-invisible, #btn-go-home, .item-controls, .dynamic-box .add-form, .dynamic-box form, .dynamic-box .spell-form, .tabs-nav, .cat-tab-add, .cat-tab-edit, .category-tabs, .attune-check, .currency-pay-form, *, .collapse-icon, .modal-overlay, #widget-calculator, #widget-macros, .btn-rest-roll, .btn-rest-finish, .btn-close-modal, #btn-open-grimoire, #btn-open-spell-add, #btn-open-spell-slots-modal, #btn-open-trait-modal, #btn-open-attack-modal, #btn-open-journal, #btn-global-search-trigger { display: none !important; }
     .screen-view { min-height: 0 !important; }
     #home-screen, #login-screen, #loading-screen { display: none !important; }
     #app-screen { display: block !important; }
@@ -15,10 +15,8 @@
     .sheet-header::after { display: none !important; }
     .input-group input { font-size: 0.85rem !important; height: auto !important; }
     .input-group label { font-size: 0.6rem !important; }
-    #layout-classic-container, #layout-tabs-container, #layout-custom-container, #layout-mobile-container { display: block !important; }
+    #layout-classic-container, #layout-mobile-container { display: block !important; }
     .info-grid { display: flex !important; }
-    #layout-tabs-container .tab-content { display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 10px !important; }
-    #layout-tabs-container .tab-content.hidden { display: grid !important; }
     .classic-grid { display: grid !important; grid-template-columns: 0.95fr 1.3fr 0.95fr !important; gap: 8px !important; align-items: start !important; }
     .full-width-zone { gap: 8px !important; }
     .col-flex-row { flex-direction: column !important; flex-wrap: nowrap !important; gap: 8px !important; }
@@ -55,9 +53,6 @@
     .slot-gem.is-spent::before { background: #6b3f10 !important; opacity: 1 !important; }
     .slot-gem .slot-gem-eclat { display: none !important; }
     .slot-pacte { font-size: 6pt !important; color: #1a0800 !important; }
-    .ca-row, .ci-row { break-inside: avoid; page-break-inside: avoid; }
-    .ci-qty { background: none !important; padding: 0 !important; }
-    .ci-row, .ca-row { border: 0.5pt solid rgba(122,40,40,0.25) !important; padding: 3px 6px !important; }
     .spell-stats-container { padding-bottom: 8px !important; gap: 6px !important; }
     .spell-stat-col input, .spell-stat-col select { font-size: 0.95rem !important; }
     .spell-stat-col label { font-size: 7pt !important; }
@@ -72,18 +67,14 @@
     #widget-rests .dynamic-box button { display: none !important; }
     .hit-dice-box { width: 100% !important; }
     .hit-dice-box label { font-size: 7.5pt !important; }
-    #quick-note, #quest-log, #npc-log { min-height: 40px !important; }
+    #quick-note, #quest-log { min-height: 40px !important; }
     .avatar-upload-container { width: 80px !important; height: 80px !important; margin: 5px auto !important; }
     .sheet-col, .full-width-zone { break-inside: auto; }
-    #layout-tabs-container .tab-content { background: white !important; }
     #comp-notes { min-height: 30px !important; }
-    body, body.theme-dark, #app-screen, .sheet-container, .sheet-header,
-    #layout-classic-container, #layout-tabs-container, #layout-custom-container,
-    .classic-grid, .tab-content, .full-width-zone, .col-flex-row, .sheet-col { background: #fff !important; }
+    body, body.theme-dark, #app-screen, .sheet-container, .sheet-header, #layout-classic-container, .classic-grid, .tab-content, .full-width-zone, .col-flex-row, .sheet-col { background: #fff !important; }
     /* Aucune ombre / halo (économie d'encre) */
     * { box-shadow: none !important; text-shadow: none !important; filter: none !important; }
-    h1, h2, h3, h4, .section-title, .attribute-block h3, .item-card-header h4,
-    .slot-lvl-label, .ca-name, .ci-name, .trait-name {
+    h1, h2, h3, h4, .section-title, .attribute-block h3, .item-card-header h4, .slot-lvl-label, .trait-name {
         color: #000 !important; border-color: #000 !important; background: #fff !important; background-image: none !important;
     }
     /* Champs : transparents, simple trait noir dessous */
@@ -95,9 +86,7 @@
     .sheet-container { border: 1px solid #000 !important; }
     h1 { border-bottom: 1.5px solid #000 !important; }
     /* Sauts de page propres : ne jamais couper un bloc majeur */
-    .draggable-widget, .dynamic-box, .attribute-block, .item-card, .health-block,
-    .combat-stats, .spell-slot-row, .ca-row, .ci-row, .trait-row, .spell-stats-container,
-    .training-text-box, .ability-card { page-break-inside: avoid !important; break-inside: avoid !important; }
+    .draggable-widget, .dynamic-box, .attribute-block, .item-card, .health-block, .combat-stats, .spell-slot-row, .trait-row, .spell-stats-container, .training-text-box { page-break-inside: avoid !important; break-inside: avoid !important; }
     h2, h3, h4, .section-title { page-break-after: avoid !important; }
     /* EXCEPTION — on conserve la couleur du portrait / avatar du personnage */
     #header-avatar, #header-avatar img, #main-avatar-preview, .avatar-mini, .avatar-mini img,
@@ -118,10 +107,6 @@
 }
 
 /* ---------- ✦ ANTI-CHEVAUCHEMENT — un mot trop long ne doit jamais ---------- */
-@media print {
-    .ci-equip { display: none !important; }
-    .ci-row.is-equipped::after { content: ' (équipé)'; font-size: 0.7rem; }
-}
 
 /* ---------- Classe : la roue qui ouvre le multiclassage ---------- */
 @media print {
@@ -149,10 +134,6 @@
 }
 
 /* ---------- Grimoire — onglets par niveau, recherche, sorts dépliants ---------- */
-@media print {
-    .grim-tools { display: none !important; }
-    .grim-row .gear-detail { display: block !important; }
-}
 
 /* ---------- MODULE MAGIE — couverture fermée, surcouche du livre, et les deux thèmes. ---------- */
 @media print {
@@ -173,13 +154,8 @@
 }
 
 /* ---------- Page tarifs (pricing.js) ---------- */
-@media print {
-    #pricing-screen, #pr-modal { display: none !important; }
-}
 
 /* ---------- Le panneau d'apparence ---------- */
-@media print {
-}
 
 /* ---------- LES MODULES QUI MANQUAIENT DE SOIN ---------- */
 @media print {

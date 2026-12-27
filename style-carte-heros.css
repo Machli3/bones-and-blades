@@ -107,15 +107,6 @@
     -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); box-shadow: 0 10px 30px rgba(0,0,0,.25);
 }
 .hc2-bloc-tete { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 10px; }
-#hc-compte { font-family: 'Courier New', monospace; font-size: .82rem; font-weight: 700; color: rgb(var(--hc-or)); }
-.hc2-jauge { height: 6px; margin-bottom: 12px; border-radius: 99px; overflow: hidden; background: rgba(255,255,255,.1); }
-.hc2-jauge i { display: block; width: 0; height: 100%; border-radius: inherit; background: linear-gradient(90deg, rgba(var(--hc-or), .55), rgb(var(--hc-or))); box-shadow: 0 0 12px rgba(var(--hc-or), .8); transition: width .9s cubic-bezier(.2,.8,.2,1); }
-.hc2-filtres { display: flex; gap: 6px; margin-bottom: 12px; }
-.hc2-filtres button {
-    flex: 1; min-height: 32px; padding: 4px 8px; border-radius: 999px; cursor: pointer;
-    font-family: 'Lora', Georgia, serif; font-size: .78rem; color: #f4ead6; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.12);
-}
-.hc2-filtres button.is-on { color: #1b1208; background: rgb(var(--hc-or)); border-color: transparent; }
 .hc2-galerie { display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 8px; max-height: min(330px, 38vh); overflow-y: auto; padding: 4px; scrollbar-width: thin; }
 .hc2-tuile {
     position: relative; display: flex; flex-direction: column; gap: 4px; padding: 4px 4px 6px; border-radius: 10px; cursor: pointer;

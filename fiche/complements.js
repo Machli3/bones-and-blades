@@ -59,12 +59,11 @@
     function porter(a, oui) { const l = M.P.armure.armors; if (oui) l.forEach(x => { if ((x.kind === 'shield') === (a.kind === 'shield')) x.equipped = false; }); a.equipped = oui; }
 
     // ---------- Quitter la fiche, imprimer, exporter ---------- (le menu est dans menu.js)
-    const ancienne = '../index.html?ancienne=1&perso=' + encodeURIComponent(F.id);
     const partir = (ou) => { F.garder(); location.href = ou; };
     M.dessinerAccueil = () => { localStorage.removeItem('dnd-active-char'); partir('../index.html'); };
 
     const C = {
-        accueil: () => M.dessinerAccueil(), ancienne: () => partir(ancienne), niveau: () => M.atelier('niveau'),
+        accueil: () => M.dessinerAccueil(), niveau: () => M.atelier('niveau'),
         papier: () => M.atelier('imprimer'), cartes: () => M.atelier('cartes'), exporter: () => M.atelier('exporter'), importer: () => M.atelier('importer'), armure: () => { const g = document.getElementById('fenetre').open && document.getElementById('calcul') ? M.outils.avantFen() : ''; armure(g); },
         secours: () => { const c = F.copie(); M.outils.ouvrir('Revenir à la copie de secours ?', `<p>Ce personnage redevient comme il était le ${new Date(c.jour).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}, avant ta première modification ici. Ce que tu as changé depuis est perdu.</p>`, { garder: 'Revenir à cette copie', valider: () => setTimeout(F.restaurer) }); },
         magie: () => M.outils.ouvrir('Mes sorts se lancent avec', M.outils.champ(['magie', 'Caractéristique', 'choix', [['', 'Aucune'], ...M.CARACS.map(c => [c[0], c[1]])]], M.P), { valider: (f) => { M.P.magie = f.magie; if (f.magie) { delete M.P.fixe.sortdd; delete M.P.fixe.sortatt; } } }),

@@ -186,11 +186,18 @@
         return 'navigate';
     }
     /** La fiche s'ouvre maintenant dans fiche/index.html. Ici, seule l'adresse avec « ancienne=1 »
-     *  montre encore l'ancienne : pour créer un personnage, monter de niveau, imprimer, exporter. */
+     *  charge encore l'ancienne, et seulement en coulisses : pour créer un personnage, ou quand la
+     *  nouvelle lui demande un geste (monter de niveau, imprimer, exporter, créer un objet). */
     const nouvelleAdresse = (id) => 'fiche/index.html?perso=' + encodeURIComponent(id);
     function resoudrePerso(type) {
         let demande = null, ancienne = false;
-        try { const q = new URLSearchParams(location.search); demande = q.get(PARAM); ancienne = q.get('ancienne') === '1'; } catch (e) {}
+        try {
+            const q = new URLSearchParams(location.search); demande = q.get(PARAM);
+            // La création en cours : une page rechargée au milieu reprend l'assistant.
+            if (ls.get('dnd-pj-wizard-pending')) sessionStorage.setItem('bnb-creation', demande || '');
+            else if (demande && sessionStorage.getItem('bnb-creation') === demande && q.get('ancienne') === '1' && !q.has('geste')) ls.set('dnd-pj-wizard-pending', '1');
+            ancienne = q.get('ancienne') === '1' && (q.has('geste') || !!ls.get('dnd-pj-wizard-pending'));
+        } catch (e) {}
         if (!ancienne) { ls.del('dnd-active-char'); if (demande && persoConnu(demande)) { location.replace(nouvelleAdresse(demande)); } demande = null; }
         if (type !== 'reload') {
             if (demande) { if (persoConnu(demande)) ls.set('dnd-active-char', demande); else ls.del('dnd-active-char'); }
@@ -529,7 +536,7 @@
             <button type="button" data-rubrique="perso" data-dessin="perso">Ce personnage</button>
             <button type="button" data-rubrique="affichage" data-dessin="affichage">Affichage</button>
             <button type="button" data-rubrique="couleurs" data-dessin="couleurs">Fond et couleurs</button>
-            <button type="button" data-rubrique="des" data-dessin="des">Dés et cadres</button>
+            <button type="button" data-rubrique="des" data-dessin="des">Cadres</button>
             <button type="button" data-rubrique="imprimer" data-dessin="imprimer">Imprimer</button>
             <button type="button" data-rubrique="sauvegardes" data-dessin="coffre">Sauvegardes</button>
             <button type="button" data-rubrique="aide" data-dessin="aide">Aide et infos</button>
@@ -622,10 +629,7 @@
             </section>
 
             <section id="mn-des" class="mn-rubrique" hidden>
-                <h2>Dés et cadres</h2>
-                <h3>La matière des dés</h3>
-                <div id="deco-des" class="mn-cartes"></div>
-                <div id="deco-essai" class="mn-essai" hidden></div>
+                <h2>Cadres</h2>
                 <h3>Autour du portrait</h3>
                 <div id="deco-cadre-portrait" class="mn-cartes"></div>
                 <h3>Autour de la fiche</h3>
@@ -712,14 +716,7 @@
 
     <button id="btn-toggle-dice" class="no-print" title="Glisse-moi librement !">🎲 Dés</button>
     <div id="dice-drawer" class="dice-container no-print">
-        <button id="btn-dice-theme" class="dice-theme-toggle" title="Changer le thème des dés 3D">🎲</button>
         <h3>Plateau de Dés</h3>
-        <div id="dice-theme-panel" class="dice-theme-panel hidden">
-            <div class="dice-theme-title">🎨 Thème des dés 3D</div><div class="dice-theme-portee" role="radiogroup" aria-label="La couleur vaut pour"><label class="radio-pill"><input type="radio" name="dice-theme-portee" value="global" checked> <span>Tous mes héros</span></label><label class="radio-pill"><input type="radio" name="dice-theme-portee" value="perso"> <span>Ce héros</span></label></div><p class="dice-theme-matiere" hidden></p>
-            <div id="dice-theme-swatches" class="dice-theme-swatches"></div>
-            <div class="dice-theme-custom"><span>🎨 Perso :</span><input type="color" id="dice-theme-custom-color" value="#7A2828"><button id="btn-dice-theme-custom" class="btn-small">Appliquer</button></div>
-            <label class="dice-theme-random-row"><input type="checkbox" id="dice-theme-random"> 🎲 Couleur aléatoire à chaque lancer</label>
-        </div>
         <div class="dice-options">
             <label class="radio-pill"><input type="radio" name="roll-mode" value="normal" checked> <span>Normal</span></label>
             <label class="radio-pill"><input type="radio" name="roll-mode" value="adv"> <span>Avantage</span></label>

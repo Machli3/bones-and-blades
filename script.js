@@ -564,7 +564,6 @@ document.addEventListener('DOMContentLoaded', () => {
             etincelles(r.left + r.width / 2, r.top + r.height / 2, 7);
         }, true);
 
-        window.__chkSpark = etincelles;
     })();
 
     window.DragSort = (function () {
@@ -2043,11 +2042,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (choix == null) return;
             }
             const opt = options.find(x => x.valeur === choix);
-            let nouveau = null;
-            if (diceBoxReady && diceBox) {
-                try { const r = await safeDiceRoll([`1d${opt.faces}`]); const v = r.map(d => d.value).find(x => typeof x === 'number'); if (v) nouveau = v; } catch (e) { /* la 3D n'est jamais bloquante */ }
-            }
-            if (!nouveau) nouveau = Math.floor(Math.random() * opt.faces) + 1;
+            const nouveau = Math.floor(Math.random() * opt.faces) + 1;
             const jet = JSON.parse(JSON.stringify(j));
             let ancien;
             if (choix.startsWith('d20:')) {
@@ -2306,9 +2301,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (meme) meme.focus();
         });
         // Lancer d'un geste (LOT 4.14) : un coup de doigt (ou de souris) sur la zone des dés
-        // sélectionnés les jette. dice-box n'accepte ni direction ni force par lancer — sa
-        // méthode roll(notation, { theme, themeColor, newStartPoint }) n'a rien d'autre
-        // (lib/dice-box/dice-box.es.js) : le geste déclenche donc un lancer normal. Le tiroir
+        // sélectionnés les jette : c'est un lancer normal. Le tiroir
         // est exclu du balayage entre onglets mobiles (SWIPE_IGNORE) : aucun conflit.
         (function brancherGeste() {
             const zone = document.querySelector('#dice-drawer .dice-pool-wrapper');
@@ -2335,155 +2328,12 @@ document.addEventListener('DOMContentLoaded', () => {
             });
         }
 
-        // ===== PLATEAU DE DÉS 3D (moteur physique @3d-dice/dice-box) =====
-        let diceBox = null, diceBoxReady = false, diceBoxInitStarted = false, dice3dBlockedByFile = false, diceRolling = false;
-
-        // --- Thèmes de dés 3D (10 couleurs + aléatoire + couleur perso) ---
-        const DICE_THEMES = [
-            { name: 'Cramoisi',  color: '#7A2828' },
-            { name: 'Or',        color: '#C49B35' },
-            { name: 'Émeraude',  color: '#1f8a4c' },
-            { name: 'Saphir',    color: '#2563c9' },
-            { name: 'Améthyste', color: '#7b3fa0' },
-            { name: 'Rubis',     color: '#c0392b' },
-            { name: 'Onyx',      color: '#2c2c34' },
-            { name: 'Ivoire',    color: '#e8e0cc' },
-            { name: 'Turquoise', color: '#16a3a3' },
-            { name: 'Ambre',     color: '#e08a1e' },
-        ];
-        let diceThemeColor = DB.get('dnd-dice-theme-color') || '#7A2828';
-        let diceThemeRandom = DB.get('dnd-dice-theme-random') === 'true';
-        // Couleur propre à un personnage (LOT 4.12) : { couleur, aleatoire } dans SA fiche
-        // (clé `dnd-des-couleur`, synchronisée). Absente : le réglage de l'appareil.
-        function couleurDesPerso() { const c = getStore('dnd-des-couleur'); return (c && typeof c === 'object' && (c.couleur || c.aleatoire)) ? c : null; }
-        function currentDiceThemeColor() {
-            const mat = currentDiceMaterial();
-            // Une matière impose sa teinte : c'est elle qu'on a achetée.
-            if (mat.color) return mat.color;
-            // Ce héros a sa couleur : elle passe avant le réglage de l'appareil.
-            const perso = couleurDesPerso();
-            if (perso) return perso.aleatoire ? DICE_THEMES[Math.floor(Math.random() * DICE_THEMES.length)].color : perso.couleur;
-            if (diceThemeRandom) return DICE_THEMES[Math.floor(Math.random() * DICE_THEMES.length)].color;
-            return diceThemeColor;
-        }
-
-        // --- Matières de dés (lot 5) ---
-        // Le plateau Babylon existe déjà : une matière n'est qu'un jeu de
-        // réglages sur le même maillage et les mêmes chiffres. Chaque matière
-        // vit dans lib/dice-box/assets/themes/<clé>/theme.config.json et pèse
-        // moins d'un kilo-octet — aucune texture n'est dupliquée.
-        const DICE_MATERIALS = [
-            { key: 'standard',  theme: 'default',    name: 'Standard', color: null },
-            { key: 'des-os',         theme: 'os',         name: 'Os',         color: '#E6DCC2' },
-            { key: 'des-obsidienne', theme: 'obsidienne', name: 'Obsidienne', color: '#17141a' },
-            { key: 'des-laiton',     theme: 'laiton',     name: 'Laiton',     color: '#B8862A' },
-            { key: 'des-cristal',    theme: 'cristal',    name: 'Cristal',    color: '#BCE1EF' }
-        ];
-        const DICE_MAT_THEMES = DICE_MATERIALS.filter(m => m.theme !== 'default').map(m => m.theme);
-        let diceMaterialKey = DB.get('dnd-dice-material') || 'standard';
-        // Les thèmes réellement chargés par le moteur. Si un fichier manque ou
-        // que le réseau a hoqueté, on retombe sur le standard plutôt que de
-        // faire planter le lancer.
-        const diceThemesLoaded = new Set(['default']);
-
-        const diceMaterialOwned = () => true;
-
-        /** La matière effectivement utilisée : celle choisie si elle est
-         *  débloquée ET chargée, sinon le standard. */
-        function currentDiceMaterial() {
-            const m = DICE_MATERIALS.find(x => x.key === diceMaterialKey);
-            if (!m || !diceMaterialOwned(m) || !diceThemesLoaded.has(m.theme)) return DICE_MATERIALS[0];
-            return m;
-        }
-        window.setDiceMaterial = (key) => {
-            diceMaterialKey = key;
-            DB.set('dnd-dice-material', key);
-        };
-        window.getDiceMaterials = () => DICE_MATERIALS.map(m => Object.assign({}, m, {
-            owned: diceMaterialOwned(m),
-            active: m.key === diceMaterialKey,
-            ready: diceThemesLoaded.has(m.theme)
-        }));
-
-        async function initDiceBox() {
-            if (diceBoxInitStarted) return;
-            diceBoxInitStarted = true;
-            // Les modules ES (donc dice-box) ne se chargent jamais en ouverture fichier local.
-            if (location.protocol === 'file:') {
-                dice3dBlockedByFile = true;
-                console.warn("🎲 Dés 3D désactivés : ouvre le site via un serveur web (http://localhost) — la 3D ne peut pas fonctionner en file://. L'animation 2D est utilisée à la place.");
-                return;
-            }
-            try {
-                // Le moteur et ses réglages vivent dans des3d.js, partagé avec la vitrine (LOT 9.3).
-                await window.charger('des3d');
-                const box = await window.MoteurDes.creer();
-                diceBox = box;
-                diceBoxReady = true;
-                console.info('🎲 Plateau de dés 3D prêt.');
-
-                // Les matières viennent APRÈS, sans bloquer : le dé standard
-                // doit pouvoir rouler tout de suite. Chacune n'est qu'un petit
-                // fichier de configuration — le maillage et les chiffres sont
-                // ceux du thème standard, rien n'est dupliqué.
-                // (`preloadThemes` du moteur n'est pas attendu par init() : on
-                //  charge nous-mêmes pour savoir ce qui a vraiment abouti.)
-                DICE_MAT_THEMES.forEach(async (t) => {
-                    try {
-                        await box.loadTheme(t);
-                        if (box.themesLoadedData && box.themesLoadedData[t]) diceThemesLoaded.add(t);
-                    } catch (e) {
-                        console.warn(`🎲 Matière « ${t} » indisponible, dés standard utilisés.`, e);
-                    }
-                });
-            } catch (e) {
-                console.warn('Plateau 3D indisponible — animation 2D utilisée à la place.', e);
-                diceBoxReady = false;
-            }
-        }
-        // Chargement PARESSEUX du plateau 3D : le moteur (module ES + WebGL + assets, lourds) n'est
-        // chargé qu'au 1er geste de l'utilisateur, à l'ouverture du tiroir de dés, ou quand le
-        // navigateur est inactif — le PREMIER AFFICHAGE de la page n'est plus ralenti par la 3D.
-        // (Si l'utilisateur lance un dé avant que la 3D soit prête, l'animation 2D prend le relais.)
-        let diceWarmupDone = false;
-        // (Appelée en coulisses par la nouvelle fiche, la page n'a pas de dés : c'est la fiche qui les lance.)
-        function warmupDiceBox() { if (diceWarmupDone || document.documentElement.classList.contains('en-geste')) return; diceWarmupDone = true; initDiceBox(); }
-        ['pointerdown', 'keydown', 'touchstart'].forEach(ev => document.addEventListener(ev, warmupDiceBox, { once: true, passive: true }));
         // La carte de résultat (jets.js) arrive au premier geste, jamais au premier affichage.
         let jetsPrecharges = false;
         const prechargerJets = () => { if (jetsPrecharges || !window.charger) return; jetsPrecharges = true; window.charger('jets').catch(() => { jetsPrecharges = false; }); };
         ['pointerdown', 'keydown', 'touchstart'].forEach(ev => document.addEventListener(ev, prechargerJets, { once: true, passive: true }));
-        if ('requestIdleCallback' in window) requestIdleCallback(warmupDiceBox, { timeout: 5000 }); else setTimeout(warmupDiceBox, 3000);
 
-        // Accès SÉRIALISÉ à dice-box : un seul lancer 3D à la fois (sinon roll() peut ne
-        // jamais se résoudre) + timeout de sécurité pour ne jamais bloquer l'interface.
-        async function safeDiceRoll(notation) {
-            if (diceRolling) throw new Error('dice-box-busy');
-            diceRolling = true;
-            clearTimeout(window._diceBoxClearTimer);
-            try {
-                try { diceBox.clear(); } catch (e) {}
-                const res = await Promise.race([
-                    diceBox.roll(notation, { theme: currentDiceMaterial().theme,
-                                             themeColor: currentDiceThemeColor() }),
-                    new Promise((_, rej) => setTimeout(() => rej(new Error('timeout-3D')), 9000))
-                ]);
-                if (!Array.isArray(res) || !res.length) throw new Error('Résultat 3D vide');
-                return res;
-            } finally {
-                diceRolling = false;
-                window._diceBoxClearTimer = setTimeout(() => { try { diceBox.clear(); } catch (e) {} }, 4500);
-            }
-        }
-
-        // Menu « Dés et cadres » (cosmetics.js) : un dé pour voir la matière, hors historique.
-        window.essayerDe = async (faces) => {
-            if (!diceBoxReady || !diceBox) { warmupDiceBox(); throw new Error('3D pas prête'); }
-            const res = await safeDiceRoll([`1d${faces}`]);
-            return res.reduce((a, b) => (b.sides >= a.sides ? b : a)).value;
-        };
-
-        // Dispatcher : utilise la 3D si elle est prête, sinon l'animation 2D (aucune régression)
+        // Le plateau de dés, sans 3D : les dés en 3D vivent dans la nouvelle fiche (fiche/des-3d.js).
         async function executeRoll(modeForce) {
             if (dicePool.length === 0) return;
             const advModeNode = document.querySelector(`input[name="roll-mode"]:checked`);
@@ -2496,68 +2346,9 @@ document.addEventListener('DOMContentLoaded', () => {
             // la fin d'un lancer 3D qui peut durer avec une grosse poignée de dés.
             document.dispatchEvent(new CustomEvent('des:lances', { detail: { nombre: poolSnapshot.length } }));
 
-            let done = false;
-            if (diceBoxReady && diceBox) {
-                try { await executeRoll3D(poolSnapshot, advMode); done = true; }
-                catch (e) { console.warn('Échec du lancer 3D, repli sur l\'animation 2D.', e); }
-            }
-            if (!done) await executeRollDOM(poolSnapshot, advMode);
+            await executeRollDOM(poolSnapshot, advMode);
         }
 
-        // --- Lancer réel en 3D via dice-box (résultats = source de vérité) ---
-        async function executeRoll3D(poolSnapshot, advMode) {
-            const resultsBox = document.getElementById('dice-results');
-            const totalBox = document.getElementById('dice-total');
-            if (resultsBox) resultsBox.innerHTML = '<span style="font-size:0.9rem; color:#888;">🎲 Les dés roulent…</span>';
-            if (totalBox) totalBox.innerHTML = '';
-
-            // 1 dé par entrée (normal) ou 2 dés (avantage/désavantage) — chaque dé = un groupe
-            const notation = [];
-            const groupMap = [];
-            poolSnapshot.forEach(faces => {
-                const n = advMode === 'normal' ? 1 : 2;
-                const groups = [];
-                for (let k = 0; k < n; k++) { groups.push(notation.length); notation.push(`1d${faces}`); }
-                groupMap.push(groups);
-            });
-
-            const res = await safeDiceRoll(notation);
-
-            // Valeur d'un groupe : on retient le dé au plus grand nombre de faces (gère le d100)
-            const byGroup = {};
-            res.forEach(d => { (byGroup[d.groupId] = byGroup[d.groupId] || []).push(d); });
-            const groupValue = (g) => {
-                const arr = byGroup[g] || [];
-                if (!arr.length) return null;
-                return arr.reduce((a, b) => (b.sides >= a.sides ? b : a)).value;
-            };
-
-            let poolTotal = 0;
-            let resultsHTML = '';
-            const finalScores = [];
-            poolSnapshot.forEach((faces, index) => {
-                const vals = groupMap[index].map(groupValue).filter(v => v !== null);
-                let finalScore, droppedScore, extraHTML = '';
-                if (advMode !== 'normal' && vals.length >= 2) {
-                    if (advMode === 'adv') { finalScore = Math.max(vals[0], vals[1]); droppedScore = Math.min(vals[0], vals[1]); }
-                    else { finalScore = Math.min(vals[0], vals[1]); droppedScore = Math.max(vals[0], vals[1]); }
-                    extraHTML = `<div class="die-dropped-score" style="position:absolute; top:4px; right:6px; font-size:0.75rem; color:#888; text-decoration:line-through;">${droppedScore}</div>`;
-                } else {
-                    finalScore = (vals[0] != null) ? vals[0] : (Math.floor(Math.random() * faces) + 1);
-                }
-                poolTotal += finalScore;
-                finalScores.push(finalScore);
-                let colorClass = '';
-                if (faces === 20 && finalScore === 20) colorClass = 'crit-success';
-                if (faces === 20 && finalScore === 1) colorClass = 'crit-fail';
-                resultsHTML += `<div class="die-result die-settle ${colorClass}" data-faces="${faces}" style="position:relative;"><span>d${faces}</span><div class="die-main-score">${finalScore}</div>${extraHTML}</div>`;
-                if (index < poolSnapshot.length - 1) resultsHTML += `<div class="die-math">+</div>`;
-            });
-
-            if (resultsBox) { resultsBox.innerHTML = resultsHTML; }
-            if (totalBox) totalBox.innerHTML = `Total : <span class="total-number">${poolTotal}</span>`;
-            consignerPoolRoll(poolSnapshot, poolTotal, finalScores, advMode);
-        }
         // Consigne un lancer du PLATEAU DE DÉS dans l'historique. Un d20 lancé seul y
         // compte comme un d20 naturel : l'historique en tire les effets (20, 1, série).
         // Point de passage UNIQUE des deux chemins (3D et repli 2D).
@@ -2632,71 +2423,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if(document.getElementById('btn-roll')) document.getElementById('btn-roll').addEventListener('click', () => executeRoll());
 
-        // --- Panneau de sélection du thème des dés 3D ---
-        // La couleur vaut pour tous les héros de l'appareil, ou pour CE héros seul
-        // (LOT 4.12). Une matière achetée garde toujours sa teinte (currentDiceThemeColor).
-        (function setupDiceThemePanel() {
-            const btn = document.getElementById('btn-dice-theme');
-            const panel = document.getElementById('dice-theme-panel');
-            const swatches = document.getElementById('dice-theme-swatches');
-            const randomCb = document.getElementById('dice-theme-random');
-            const customColor = document.getElementById('dice-theme-custom-color');
-            const customApply = document.getElementById('btn-dice-theme-custom');
-            if (!btn || !panel || !swatches) return;
-
-            const effectif = () => {
-                const p = couleurDesPerso();
-                return p ? { couleur: p.couleur || diceThemeColor, aleatoire: !!p.aleatoire, perso: true }
-                         : { couleur: diceThemeColor, aleatoire: diceThemeRandom, perso: false };
-            };
-            function choisir(couleur, aleatoire) {
-                if (couleurDesPerso()) setStore('dnd-des-couleur', { couleur: couleur || effectif().couleur, aleatoire: !!aleatoire });
-                else {
-                    if (couleur) diceThemeColor = couleur;
-                    diceThemeRandom = !!aleatoire;
-                    DB.set('dnd-dice-theme-color', diceThemeColor);
-                    DB.set('dnd-dice-theme-random', diceThemeRandom ? 'true' : 'false');
-                }
-                synchroniser();
-            }
-            function synchroniser() {
-                const e = effectif();
-                panel.querySelectorAll('input[name="dice-theme-portee"]').forEach(r => { r.checked = r.value === (e.perso ? 'perso' : 'global'); });
-                if (randomCb) randomCb.checked = e.aleatoire;
-                if (customColor) customColor.value = /^#([0-9a-f]{6})$/i.test(e.couleur) ? e.couleur : '#7A2828';
-                swatches.innerHTML = '';
-                DICE_THEMES.forEach(t => {
-                    const el = document.createElement('button');
-                    el.type = 'button';
-                    const isActive = !e.aleatoire && t.color.toLowerCase() === String(e.couleur).toLowerCase();
-                    el.className = 'dice-swatch' + (isActive ? ' active' : '');
-                    el.setAttribute('aria-pressed', isActive ? 'true' : 'false');
-                    el.style.setProperty('--swatch', t.color);
-                    el.title = t.name;
-                    el.innerHTML = `<span class="dice-swatch-face">20</span><span class="dice-swatch-name">${t.name}</span>`;
-                    el.addEventListener('click', () => choisir(t.color, false));
-                    swatches.appendChild(el);
-                });
-                const mat = currentDiceMaterial();
-                const note = panel.querySelector('.dice-theme-matiere');
-                if (note) { note.hidden = !mat.color; note.textContent = mat.color ? `Tes dés en ${mat.name} gardent leur teinte.` : ''; }
-            }
-            synchroniser();
-
-            btn.addEventListener('click', (e) => { e.stopPropagation(); panel.classList.toggle('hidden'); if (!panel.classList.contains('hidden')) synchroniser(); });
-            if (randomCb) randomCb.addEventListener('change', () => choisir(null, randomCb.checked));
-            if (customApply && customColor) customApply.addEventListener('click', () => choisir(customColor.value, false));
-            panel.addEventListener('change', (e) => {
-                if (e.target.name !== 'dice-theme-portee') return;
-                if (e.target.value === 'perso') setStore('dnd-des-couleur', { couleur: diceThemeColor, aleatoire: diceThemeRandom });
-                else setStore('dnd-des-couleur', null);
-                synchroniser();
-            });
-        })();
-
-        // (L'Atelier de peinture de dés a été retiré le 13 juil. 2026 — fonctionnalité supprimée ;
-        //  le bloc mort de ~356 lignes et le chargement CDN de Three.js ont été nettoyés lors de l'audit du 14 juil. 2026.)
-
         // --- Jet de d20 de la fiche (caractéristique, compétence, sauvegarde, initiative…) ---
         // `o` : { type, sources, avertissements, sousTitre, notes, rejouer } — ce qui
         // décrit le jet sur la carte de résultat (jets.js) et dans l'historique.
@@ -2717,28 +2443,12 @@ document.addEventListener('DOMContentLoaded', () => {
             return jet;
         }
 
-        // Lance 1 ou 2 d20 réels en 3D (via dice-box) et renvoie les valeurs obtenues
-        async function rollD20Set3D(n) {
-            const notation = Array.from({length: n}, () => '1d20');
-            const res = await safeDiceRoll(notation);
-            const vals = res.map(d => d.value).filter(v => typeof v === 'number');
-            if(vals.length < n) throw new Error('Résultat 3D incomplet');
-            return vals;
-        }
-
-        // Jet de caractéristique : un vrai dé 3D roule (comme dans le plateau),
-        // avec repli sur un tirage aléatoire instantané si la 3D est indisponible.
         async function performAbilityRoll(name, mod, advMode, o) {
             // Effets actifs et inspiration : avantage, désavantage et dés en plus (LOT 4.7, 4.8).
             const prep = preparerD20(advMode, o && o.cle);
             advMode = prep.mode;
             const n = advMode === 'normal' ? 1 : 2;
-            let roll1, roll2 = null, used3d = false;
-            if(diceBoxReady && diceBox) {
-                try { const vals = await rollD20Set3D(n); roll1 = vals[0]; if(n === 2) roll2 = vals[1]; used3d = true; }
-                catch(e) { console.warn('Jet 3D impossible, repli sur tirage aléatoire.', e); used3d = false; }
-            }
-            if(!used3d) { roll1 = Math.floor(Math.random()*20)+1; if(n === 2) roll2 = Math.floor(Math.random()*20)+1; }
+            const roll1 = Math.floor(Math.random()*20)+1, roll2 = n === 2 ? Math.floor(Math.random()*20)+1 : null;
             let finalRoll = roll1;
             if(advMode === 'adv') finalRoll = Math.max(roll1, roll2);
             else if(advMode === 'dis') finalRoll = Math.min(roll1, roll2);
@@ -3309,14 +3019,6 @@ document.addEventListener('DOMContentLoaded', () => {
             .normalize('NFD').replace(/[̀-ͯ]/g, '').trim().split(/[\s/,]+/)[0];
 
         // Retrouve la classe et la sous-classe saisies sur la fiche.
-        async function sheetClass() {
-            if (!window.SRD || !window.SRD.classByName) return { cls: null, sub: null };
-            try {
-                const cls = await window.SRD.classByName(document.getElementById('char-class')?.value);
-                const sub = cls ? window.SRD.subclassByName(cls, document.getElementById('char-subclass')?.value) : null;
-                return { cls, sub };
-            } catch (e) { return { cls: null, sub: null }; }
-        }
 
         // ===== ÉCRAN DE MONTÉE DE NIVEAU =====
         // Remplace l'ancien confirm(). Le principe : on construit d'abord un
@@ -4554,9 +4256,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 // Les secrets réagissent dès le lancer, pas à la fin de l'animation
                 // (même règle que le plateau de dés).
                 document.dispatchEvent(new CustomEvent('des:lances', { detail: { nombre: 1 } }));
-                try {
-                    if (!window.lancerDeFiche && diceBoxReady && diceBox) await safeDiceRoll([`1d${plan.die}`]);
-                } catch (e) { /* la 3D n'est jamais bloquante */ }
                 hpMode.value = 'roll';
                 hpVal.disabled = true;
                 hpVal.value = Math.max(1, de + plan.hp.conMod);
@@ -5942,11 +5641,6 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         /** Combien d'emplacements restent à ce rang (1 à 9). */
-        function emplacementsDispos(rang) {
-            const d = spellSlotsData[rang - 1];
-            if(!d || !d.total) return 0;
-            return Math.max(0, d.total - (d.used || []).filter(Boolean).length);
-        }
 
         /** Dépense le premier emplacement libre du rang. Rend de quoi revenir en
          *  arrière (le lancement d'un sort est annulable), ou null si c'est plein. */
@@ -6025,17 +5719,8 @@ document.addEventListener('DOMContentLoaded', () => {
             const edition = window.Edition ? window.Edition.active() : '2024';
             const minimum = edition === '2014' ? 0 : 1;
             desDeVieEnCours = true; btnRollHitDie.disabled = true;
-            let valeurs = null;
-            try {
-                if (diceBoxReady && diceBox) {
-                    try {
-                        const res = await safeDiceRoll([`${amountToRoll}d${hdSize}`]);
-                        const v = res.map(d => d.value).filter(x => typeof x === 'number');
-                        if (v.length >= amountToRoll) valeurs = v.slice(0, amountToRoll);
-                    } catch (e) { console.warn('Dés de vie : lancer 3D impossible, repli sur un tirage.', e); }
-                }
-            } finally { desDeVieEnCours = false; }
-            if (!valeurs) valeurs = Array.from({ length: amountToRoll }, () => Math.floor(Math.random() * hdSize) + 1);
+            desDeVieEnCours = false;
+            const valeurs = Array.from({ length: amountToRoll }, () => Math.floor(Math.random() * hdSize) + 1);
             document.dispatchEvent(new CustomEvent('des:lances', { detail: { nombre: amountToRoll } }));
 
             let totalHealed = 0, releve = false; const rollDetails = [];
@@ -7181,10 +6866,6 @@ document.addEventListener('DOMContentLoaded', () => {
             document.getElementById('spell-modal-title').textContent = 'Modifier le sortilège';
             spellModal.classList.remove('hidden');
         };
-        window.deleteSpell = (index) => {
-            window.deleteWithUndo(spells, index, spells[index]?.name || 'ce sort',
-                () => setStore('dnd-spells', spells), renderGrimoire);
-        };
 
         let journal = getStore('dnd-journal') || []; const journalPage = document.getElementById('book-page-content');
         // Animation « page qui tourne » rejouée à chaque changement de contenu du livre
@@ -7521,12 +7202,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const prep = preparerD20(advMode, cle);
             advMode = prep.mode;
             const n = advMode === 'normal' ? 1 : 2;
-            let roll1 = null, roll2 = null, used3d = false;
-            if (diceBoxReady && diceBox) {
-                try { const vals = await rollD20Set3D(n); roll1 = vals[0]; if (n === 2) roll2 = vals[1]; used3d = true; }
-                catch (e) { used3d = false; }
-            }
-            if (!used3d) { roll1 = Math.floor(Math.random() * 20) + 1; if (n === 2) roll2 = Math.floor(Math.random() * 20) + 1; }
+            const roll1 = Math.floor(Math.random() * 20) + 1, roll2 = n === 2 ? Math.floor(Math.random() * 20) + 1 : null;
             let nat = roll1;
             if (advMode === 'adv') nat = Math.max(roll1, roll2);
             else if (advMode === 'dis') nat = Math.min(roll1, roll2);
@@ -8253,7 +7929,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
                 pv.dmg.textContent = damageExprOf(brouillon, false) || '—';
             }
-            window.__afsApercu = apercu;
 
             // Chaque champ qui pèse sur le résultat rafraîchit l'aperçu.
             ['name', 'dmg', 'dmg2', 'dmg-type', 'auto', 'wtype', 'hit-extra', 'dmg-extra', 'bonus', 'mode', 'save-dc']
@@ -9327,11 +9002,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 if(window.showAppToast) window.showAppToast(`« ${ab.name} » : ${res.error}`, 'erreur');
                 return null;
             }
-            // La 3D est un habillage : le résultat vient du tirage ci-dessus, comme
-            // partout ailleurs sur la fiche.
-            if(diceBoxReady && diceBox) {
-                try { await safeDiceRoll(ab.de.replace(/\s+/g, '')); } catch(e) { /* la 3D n'est jamais bloquante */ }
-            }
             // La carte de résultat et une ligne d'historique rejouable, comme tous
             // les jets (jets.js). « Relancer » relance le dé sans dépenser de charge.
             consignerExpression(String(ab.de).replace(/\s+/g, ''), res, {
@@ -9491,8 +9161,6 @@ document.addEventListener('DOMContentLoaded', () => {
             renderAbilities(); renderTraits();
             if(abilityConfigModal) abilityConfigModal.classList.add('hidden');
         });
-        window.deleteAbility = (index) => window.deleteWithUndo(abilities, index, (abilities[index] || {}).name || 'cette capacité',
-            () => setStore('dnd-abilities', abilities), renderAbilities);
 
         // ===== MACROS (LOT 5.3) =====
         // Une macro reste { name, formula } : c'est ce que lisent l'export, les
@@ -9545,7 +9213,6 @@ document.addEventListener('DOMContentLoaded', () => {
             if (del) { const i = parseInt(del.dataset.macroDel, 10); window.deleteWithUndo(macros, i, (macros[i] || {}).name || 'cette macro', saveMacros, renderMacros); }
         });
         // Compatibilité : l'ancien rendu appelait deleteMacro(i) depuis un attribut onclick.
-        window.deleteMacro = (index) => window.deleteWithUndo(macros, index, (macros[index] || {}).name || 'cette macro', saveMacros, renderMacros);
 
         // ===== BOURSE : valeurs en cuivre, conversion optimale, payer / ajouter =====
         // 1 pa = 10 pc | 1 pe = 50 pc | 1 po = 100 pc | 1 pp = 1000 pc
@@ -10427,8 +10094,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (premier) premier.click();
             });
 
-            window.openGlobalSearch = openSearch;
-            window.closeGlobalSearch = closeSearch;
         }
 
         // (L'ancien gestionnaire de raccourcis + son affichage dans le menu ☰ ont été supprimés

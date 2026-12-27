@@ -22,7 +22,6 @@ Puis ouvrir <http://localhost:8123/>. Un double-clic sur `index.html` ne suffit 
 | `fiche/` | La fiche de personnage et l'écran du MJ. `donnees.js` lit et enregistre un personnage, `calculs.js` fait les totaux, `table.js` et `ligne*.js` gèrent le jeu à plusieurs, `trophees.js` les trophées. |
 | `fiche/des3d/` | Les dés 3D de la fiche. Voir son `CREDITS.md`. |
 | `fiche/partage/` | Les icônes et l'image montrée quand on partage le lien. |
-| `lib/dice-box/` | Le moteur de dés de l'accueil et de l'ancienne fiche. |
 | `data/srd/` | Règles, états, équipement, objets magiques et monstres, en éditions 2014 et 2024. |
 | `fonts/` | La police OpenDyslexic (menu, Affichage), avec sa licence. |
 | `docs/` | Les fichiers SQL de la base Supabase. |

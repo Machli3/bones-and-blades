@@ -3,7 +3,6 @@ body:not(.theme-dark) { background-color: #cfb381; }
 body:not(.theme-dark) .bb { --fond: #eadbb9; --encre: #35240f; --trait: #8f6f42; --or: #854a17; --sur-or: #f8edd2; --sang: #9a2f1c; --reussite: #51702f; --creux: rgba(110,72,24,.1); }
 body:not(.theme-dark) .bandeau { box-shadow: 0 3px 10px rgba(80,48,14,.22); }
 body:not(.theme-dark) .bb .enseigne h1 { color: #6d3a10; } body:not(.theme-dark) .bb .enseigne p { color: #4a3213; } body:not(.theme-dark) .enseigne h1, body:not(.theme-dark) .enseigne p { text-shadow: none; }
-body:not(.theme-dark) .bb .pied-site .bb-lien { color: #4a3213; text-shadow: none; }
 body:not(.theme-dark) .face::after { border-image-source: var(--t-doux-petit); filter: sepia(1) saturate(1.6) brightness(1.5); }
 body:not(.theme-dark) .notif, body:not(.theme-dark) .en-main { box-shadow: 0 10px 26px rgba(70,42,12,.4); }
 

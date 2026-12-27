@@ -24,8 +24,7 @@
 // ce qui fait de chaque image partagée une vitrine des cadres.
 //
 // Deux styles pour tous : Nuit et Parchemin. Un héros de niveau 20 porte en plus
-// le ruban « Héros épique ». Les dessins des anciens styles à gagner dorment dans
-// hero-card-styles.js, que le site ne charge plus : réserve pour les futurs trophées.
+// le ruban « Héros épique ».
 // =====================================================
 (function () {
     'use strict';
@@ -119,7 +118,7 @@
     const exploitDe = () => null;
     const disponible = () => true;
     /**
-     * hero-card-styles.js déclare ici ses styles. Un style porte : id, nom, exploit,
+     * Un module peut déclarer ici ses styles. Un style porte : id, nom, exploit,
      * indice, entete, sceau, palette { nuit, fondA, fondB, or, encre, primaire },
      * et des crochets de dessin facultatifs, qui reçoivent (ctx, T) — T étant la
      * boîte à outils de la carte : fond, cadre, portrait, anneau, nomDuHeros, devant.
@@ -629,7 +628,7 @@
         const nuit = p.nuit;
         const alea = graine(d.nom + '|' + d.classe);
         const PX = W / 2, PY = L.PY, PR = L.PR;
-        // La boîte à outils prêtée aux styles de hero-card-styles.js. HY et NY sont
+        // La boîte à outils prêtée aux styles. HY et NY sont
         // les lignes de l'en-tête et du nom : un décor s'y accroche, dans tout format.
         const T = { p, alea, W, H, M, PX, PY, PR, HY: L.entete, NY: L.nom, FORMAT: fmt.id, css, melange, rrect, halo, etoile, losange, feuille, flou, dorure, texteEspace, largeurEspacee, CINZEL, LORA };
         ctx.clearRect(0, 0, W, H);

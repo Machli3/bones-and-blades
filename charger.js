@@ -27,7 +27,6 @@
         multiclasse: { js: ['multiclasse.js'], css: ['style-multiclasse.css'] },
         'lancer-sort': { js: ['lancer-sort.js'] },
         jets: { js: ['jets.js'], css: ['style-jets.css'] },
-        des3d: { js: ['des3d.js'] },
         'effets-actifs': { js: ['effets-actifs.js'], css: ['style-effets-actifs.css'] },
         formes: { js: ['formes.js'], css: ['style-formes.css'] },
         'stats-des': { js: ['stats-des.js'], css: ['style-stats-des.css'] },
