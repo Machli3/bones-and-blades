@@ -225,7 +225,18 @@ body.theme-dark .ico-courant { color: #b9b1a2; } body.theme-dark .ico-peu { colo
 body.est-visiteur .rg .rg-creer { display: none !important; }
 
 /* --- L'étoile des favoris --- */
-.rg .rw-etoile { display: inline-grid; place-items: center; width: 2.75rem; height: 2.75rem; margin: 0; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--or); font: 1.6rem/1 Georgia, serif; vertical-align: middle; cursor: pointer; }
-.rg .rw-etoile:hover { background: var(--creux); }
+.rg .rw-etoile { display: inline-grid; place-items: center; width: 2.75rem; height: 2.75rem; margin: 0; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--or); font: 1.6rem/1 Georgia, serif; vertical-align: middle; cursor: pointer; position: relative; transition: transform .25s cubic-bezier(.3, 1.6, .5, 1); }
+.rg .rw-etoile:active { transform: scale(.85); }
+@media (hover: hover) { .rg .rw-etoile:hover:not(:active) { transform: rotate(-14deg) scale(1.2); } }
+/* Au clic : elle s'allume avec huit étincelles, ou s'éteint en se tassant. La classe est posée par rules-page.js. */
+.rg .rw-etoile.s-allume { animation: etoile-allume .5s ease-out; } .rg .rw-etoile.s-eteint { animation: etoile-eteint .3s ease-out; }
+.rg .rw-etoile.s-allume::after { content: ''; position: absolute; left: 50%; top: 50%; width: 5px; height: 5px; margin: -2.5px; border-radius: 50%; opacity: 0; pointer-events: none; animation: etoile-etincelles .6s ease-out; }
+@keyframes etoile-allume { 0% { transform: scale(.7); } 45% { transform: rotate(22deg) scale(1.45); } }
+@keyframes etoile-eteint { 40% { transform: scale(.7); } }
+@keyframes etoile-etincelles {
+    0% { opacity: 1; box-shadow: 0 0 var(--or), 0 0 var(--or), 0 0 var(--or), 0 0 var(--or), 0 0 var(--or), 0 0 var(--or), 0 0 var(--or), 0 0 var(--or); }
+    100% { opacity: 0; box-shadow: 0 -26px 0 -1px var(--or), 18px -18px 0 -1px var(--or), 26px 0 0 -1px var(--or), 18px 18px 0 -1px var(--or), 0 26px 0 -1px var(--or), -18px 18px 0 -1px var(--or), -26px 0 0 -1px var(--or), -18px -18px 0 -1px var(--or); }
+}
+@media (prefers-reduced-motion: reduce) { .rg .rw-etoile, .rg .rw-etoile::after { transition: none !important; animation: none !important; transform: none !important; } }
 .rg .rw-etoile:focus-visible { outline: 2px solid var(--or); outline-offset: 2px; }
 @media print { .rw-etoile, .rg-haut, .rg-cherche, .rg-parties, .rg-cote, .rg-suite, .rg-memo { display: none !important; } }

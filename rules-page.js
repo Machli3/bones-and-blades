@@ -115,6 +115,7 @@
         b.setAttribute('aria-label', libelle);
         b.title = libelle;
         b.textContent = on ? '★' : '☆';
+        b.classList.remove('s-allume', 's-eteint'); void b.offsetWidth; b.classList.add(on ? 's-allume' : 's-eteint');      // l'animation repart à chaque clic
         if (window.showAppToast) window.showAppToast(on ? 'Ajouté à tes favoris' : 'Retiré de tes favoris', 'info');
     });
 
