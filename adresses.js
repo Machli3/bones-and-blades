@@ -63,7 +63,7 @@
         const q = new URLSearchParams(location.search), m = morceaux();
         const [ou, faire, id] = m[0] === 'mon-contenu' ? m.slice(1) : q.has('contenu') ? [q.get('contenu'), q.get('faire'), q.get('id')] : [];
         const type = cle(NOMS, { races: 'especes', 'sous-races': 'sous-especes' }[ou] || ou);
-        return type ? { type, vue: ['nouveau', 'coller', 'modele', 'modifier'].includes(faire) ? faire : 'liste', id: id || undefined } : null;
+        return type ? { type, vue: ['lire', 'nouveau', 'coller', 'modele', 'modifier', 'corbeille', 'verifier'].includes(faire) ? faire : 'liste', id: id || undefined } : null;
     }
 
     /** L'adresse de la page sans ce qu'elle montre des règles ou de « Mon contenu ». */

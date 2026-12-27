@@ -1010,7 +1010,7 @@ body.theme-dark #rules-search { background: #2a2118; }
        téléphone) : un « Annuler » que le doigt ne peut pas atteindre n'annule rien. */
     opacity: 0; pointer-events: none; z-index: 100019;
     transition: opacity .22s ease, transform .22s ease;
-    max-width: min(92vw, 460px);
+    width: max-content; max-width: min(92vw, 460px);
 }
 #app-toast-undo.is-on { opacity: 1; transform: translateX(-50%) translateY(0); pointer-events: auto; }
 #app-toast-undo .undo-label { min-width: 0; overflow-wrap: break-word; }

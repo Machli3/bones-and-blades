@@ -74,6 +74,7 @@
             { k: 'dessin', t: 'dessin', label: 'Son dessin' }
         ],
         spells: [
+            { k: 'autre_nom', t: 'text', label: 'Autre nom', ph: 'S’il en a deux : on le trouve avec l’un ou l’autre' },
             { k: 'level', t: 'select', label: 'Niveau', num: true, opts: [[0, 'Sort mineur (0)'], [1, '1'], [2, '2'], [3, '3'], [4, '4'], [5, '5'], [6, '6'], [7, '7'], [8, '8'], [9, '9']], def: 1 },
             { k: 'school', t: 'select', label: 'École', opts: SCHOOLS.map(s => [s, s]), free: true },
             { k: 'casting_time', t: 'text', label: 'Temps d’incantation', ph: '1 action' },
@@ -240,6 +241,8 @@
                             <input type="search" class="hb-in" id="hb-mot" placeholder="Chercher dans tout ce que tu as écrit" aria-label="Chercher dans mon contenu" autocomplete="off">
                             <select class="hb-in" id="hb-tri" aria-label="Ranger"></select>
                         </div>
+                        <div id="hb-filtres" hidden></div>
+                        <div id="hb-portes" class="rg-actions" hidden></div>
                         <div id="hb-entries" aria-live="polite"></div>
                     </div>
                     <article id="hb-editor" class="hb-editor" hidden></article>
@@ -262,7 +265,12 @@
         $('hb-new-sous').addEventListener('click', () => aller({ type: SOUS[rubrique()], vue: 'nouveau' }));
         $('hb-dup').addEventListener('click', () => aller({ vue: 'modele' }));
         $('hb-coller').addEventListener('click', () => aller({ type: rubrique(), vue: 'coller' }));
-        $('hb-editor').addEventListener('click', clicSous);
+        $('hb-editor').addEventListener('click', (e) => { if (e.target.closest('.hb-lecture')) { if (!E().clicLecture(e)) onListClick(e); } else if (e.target.closest('[data-soin]')) E().clicSoin(e); else clicSous(e); });
+        $('hb-portes').addEventListener('click', (e) => { const b = e.target.closest('[data-porte]'); if (b) aller({ type: rubrique(), vue: b.dataset.porte }); });
+        E().brancherFiltres($('hb-filtres'), rubrique, renderEntries);
+        // Ce qu'on écrit ne se perd pas d'un onglet fermé par mégarde.
+        $('hb-editor').addEventListener('input', () => { touche = true; });
+        window.addEventListener('beforeunload', (e) => { if (touche && !$('hb-editor').hidden && !$('homebrew-screen').classList.contains('hidden')) e.preventDefault(); });
         A().suivre((e) => { if (apres) return; ranger(); if ($('homebrew-screen').classList.contains('hidden')) window.navTo('homebrew-screen'); afficher(e); },
             () => { if (!apres && !$('homebrew-screen').classList.contains('hidden')) window.navTo($(lastScreen) ? lastScreen : 'home-screen'); });
         document.addEventListener('screen:change', (e) => { if (e.detail.id !== 'homebrew-screen') setTimeout(() => { if ($('homebrew-screen').classList.contains('hidden')) A().nettoyer(); }); });
@@ -288,8 +296,13 @@
     const A = () => window.ContenuAdresses;
     const ranges = new Map();             // les formulaires quittés, avec ce qu'on y a écrit : « retour » les rend tels quels
     let numero = 0;                       // l'écran affiché
+    let touche = false;                   // on a écrit dans le formulaire sans l'enregistrer
+    let ecrans = null;                    // lire, corbeille, à vérifier, filtres, collage en lot (contenu-ecrans.js)
+    const E = () => ecrans || (ecrans = window.ContenuEcrans({ boite: () => $('hb-editor'), aller, quitter, dessinDe, lignes, enfants, remplir, fabriquer, relire: () => { const e = A().ici(); if (e && e.vue !== 'liste') afficher(e); else renderList(); }, SOUS, UN, PLURIEL }));
+    const SANS_FORMULAIRE = ['liste', 'lire', 'corbeille', 'verifier'];      // toujours redessinés : ils montrent l'état du moment
     function ranger() {
-        if (!$('hb-editor').hidden) ranges.set(numero, { type: currentType, noeuds: [...$('hb-editor').childNodes], editing });
+        if (!$('hb-editor').hidden) ranges.set(numero, { type: currentType, noeuds: [...$('hb-editor').childNodes], editing, touche });
+        touche = false;
     }
     /** Ouvre un écran et le note. Depuis l'assistant de création, il n'y a rien à noter. */
     function aller(e) {
@@ -297,6 +310,8 @@
         if (apres) { dessiner(e); return; }
         // Ouverte depuis sa classe, une sous-classe s'en souvient d'un écran à l'autre (coller, puis relire).
         const d = A().ici(); if (d && d.mere && d.type === e.type && e.vue !== 'liste') e = Object.assign({ mere: d.mere, parent: d.parent }, e);
+        const avant = A().ici();
+        if (e.vue === 'modifier' && !e.mere && avant && ['lire', 'verifier'].includes(avant.vue)) e.mere = avant.n;      // une fois enregistrée, on revient d'où l'on vient
         ranger();
         const n = A().noter(e);
         [...ranges.keys()].forEach(k => { if (k >= n) ranges.delete(k); });
@@ -307,19 +322,22 @@
     function afficher(e) {
         numero = e.n;
         const r = ranges.get(e.n);
-        if (!r || r.type !== e.type || e.vue === 'liste') { dessiner(e); return; }
+        if (!r || r.type !== e.type || SANS_FORMULAIRE.includes(e.vue)) { dessiner(e); return; }
         openType(e.type);
         editing = r.editing;
+        touche = r.touche;
         $('hb-editor').replaceChildren(...r.noeuds);
         dessinerSous();
         montrer(true);
     }
     function dessiner(e) {
         if (e.vue === 'liste' || !apres) openType(e.type);
-        const existe = e.vue === 'modifier' && HB().get(e.type, e.id);
+        const existe = (e.vue === 'modifier' || e.vue === 'lire') && HB().get(e.type, e.id);
         if (e.vue === 'nouveau') startNew(e.parent);
         else if (e.vue === 'coller') ouvrirCollage();
         else if (e.vue === 'modele') openDuplicate();
+        else if (e.vue === 'corbeille' || e.vue === 'verifier') { E()[e.vue](e.type); montrer(true); }
+        else if (existe && e.vue === 'lire') { E().lire(e.type, existe); montrer(true); }
         else if (existe) openEditor(e.type, existe, false);
     }
     /** Un formulaire rempli par le site (texte collé, modèle) : l'adresse ne garde que « nouveau ». */
@@ -332,6 +350,7 @@
     function sortir() { const e = A().ici(); if (e) history.go(-e.n); else window.navTo(lastScreen); }
     /** Quitte le formulaire : vers l'assistant, l'écran d'avant, ou la liste. */
     async function quitter(type) {
+        touche = false;
         if (apres) { finir(null); return; }
         const e = A().ici();
         if (e && e.mere) { await A().reculer(e.n - e.mere); afficher(A().ici()); return; }       // la classe, comme on l'a laissée
@@ -444,17 +463,19 @@
         if (type === 'subraces') return window.Icones.svg(window.Icones.espece(e.name + ' ' + ((HB().get(de, e.parent) || {}).name || '')));
         return (R[de] && R[de].icone && window.Icones.svg(...R[de].icone(e))) || window.Icones.svg(type);
     }
-    const ligne = (type, e) => `<li><a href="${esc(window.Adresses.contenu({ type, vue: 'modifier', id: e.id }))}" data-act="edit" data-type="${type}" data-id="${esc(e.id)}" title="Modifier">${dessinDe(type, e)}<strong>${esc(e.name)}${e.autre_nom ? ` <small class="rg-ou">ou ${esc(e.autre_nom)}</small>` : ''}</strong><span>${esc([HB().subtitle(type, e), combienDe(type, e), ED_COURT[e.edition || '']].filter(Boolean).join(', '))}</span></a>
+    const ligne = (type, e) => `<li><a href="${esc(window.Adresses.contenu({ type, vue: 'lire', id: e.id }))}" data-act="lire" data-type="${type}" data-id="${esc(e.id)}">${dessinDe(type, e)}<strong>${esc(e.name)}${e.autre_nom ? ` <small class="rg-ou">ou ${esc(e.autre_nom)}</small>` : ''}</strong><span>${esc([HB().subtitle(type, e), combienDe(type, e), ED_COURT[e.edition || '']].filter(Boolean).join(', '))}</span></a>
                 <button type="button" class="bb-lien" data-act="del" data-type="${type}" data-id="${esc(e.id)}" aria-label="Supprimer ${esc(e.name)}">Supprimer</button></li>`;
     const lignes = (type, l) => `<ul class="rg-livres hb-lignes">${l.map(e => ligne(type, e)).join('')}</ul>`;
 
     function renderEntries() {
         $('hb-outils').hidden = !HB().count();
-        const type = rubrique(), l = trouver(type);
+        const type = rubrique(), l = trouver(type).filter(e => E().passe(type, e));
+        E().filtres($('hb-filtres'), type);
+        E().portes($('hb-portes'));
         if (!mot.trim()) {
             const seules = SOUS[type] ? orphelins(type) : [];
             $('hb-entries').innerHTML = (l.length ? lignes(type, l)
-                : `<p class="hb-rien">Rien ici pour l’instant. Crée ${UN[type]}, colle un texte que tu as déjà, ou importe le pack d’un ami.</p>`)
+                : E().combien(type) ? '<p class="hb-rien">Rien ne correspond à ces filtres.</p>' : `<p class="hb-rien">Rien ici pour l’instant. Crée ${UN[type]}, colle un texte que tu as déjà, ou importe le pack d’un ami.</p>`)
                 + (seules.length ? `<h3 class="hb-ailleurs">${PLURIEL[SOUS[type]]} sans leur ${type === 'classes' ? 'classe' : 'race'}</h3>${lignes(SOUS[type], seules)}` : '');
             return;
         }
@@ -469,13 +490,9 @@
         e.preventDefault();
         const type = b.dataset.type, entry = HB().get(type, b.dataset.id);
         if (!entry) return;
-        if (b.dataset.act === 'edit') { aller({ type, vue: 'modifier', id: entry.id, mere: b.closest('#hb-sous') ? numero : undefined }); return; }
-        const index = HB().indexOf(type, entry.id);
-        HB().remove(type, entry.id);
-        renderList();
-        const undo = () => { HB().restore(type, entry, index); renderList(); };
-        if (window.showUndoToast) window.showUndoToast(`« ${entry.name} » supprimé.`, undo);
-        else if (window.showAppToast) window.showAppToast(`« ${entry.name} » supprimé.`, '#8a6320');
+        const dansClasse = b.closest('#hb-sous');            // depuis le formulaire de sa classe, on la modifie tout de suite
+        if (b.dataset.act === 'lire') { aller(dansClasse ? { type, vue: 'modifier', id: entry.id, mere: numero } : { type, vue: 'lire', id: entry.id }); return; }
+        E().jeter(type, entry, () => { const e = A().ici(); if (e && e.vue === 'lire') afficher(e); else renderList(); });
     }
 
     // Les règles changent d'une édition à l'autre : chaque création dit pour laquelle elle vaut.
@@ -499,18 +516,29 @@
     let outilsSous = null;
     const sousContenu = () => outilsSous || (outilsSous = window.SousContenu({ field, wireForm, lireCases, montrerTrouve, allongerTout, SCHEMAS, SOUS, UN, PLURIEL, LECTURES }));
     /** `box`, dans tout ce qui suit : les cases d'UNE création. Une classe et chacune de ses sous-classes ont la leur. */
-    function openEditor(type, entry, isNew) {
-        editing = { type, entry: JSON.parse(JSON.stringify(entry)), isNew };
+    /** Les cases d'une création, son nom et son édition compris. */
+    const cases = (type, entry, isNew) => `<div class="hb-field hb-large">
+                    <label class="hb-lbl">Nom</label>
+                    <input class="hb-in" data-k="name" value="${esc(entry.name || '')}" placeholder="Son nom">
+                </div>
+                ${champEdition(entry, isNew, type)}
+                ${SCHEMAS[type].map(f => f.si ? `<div data-si="${f.si}">${field(f, entry)}</div>` : field(f, entry)).join('')}`;
+    function aPlat(type, entry, isNew) {
         // Une classe est rangée comme dans le SRD (proficiencies{}, equipment{},
         // spellcasting{}) ; le formulaire, lui, travaille à plat. Sans cette
         // remise à plat, rouvrir une classe pour la modifier reviendrait à vider
         // ses maîtrises et son équipement à l'enregistrement suivant.
-        if (type === 'classes') flattenClass(editing.entry);
-        if (type === 'equipment') aplatirEquipement(editing.entry);
-        if (type === 'backgrounds') aplatirHistorique(editing.entry);
-        if (type === 'spells') rangerNiveaux(editing.entry);
-        if (type === 'feats' && (!isNew || entry.desc)) window.Dons.ranger(editing.entry);
+        if (type === 'classes') flattenClass(entry);
+        if (type === 'equipment') aplatirEquipement(entry);
+        if (type === 'backgrounds') aplatirHistorique(entry);
+        if (type === 'spells') rangerNiveaux(entry);
+        if (type === 'feats' && (!isNew || entry.desc)) window.Dons.ranger(entry);
+    }
+    function openEditor(type, entry, isNew) {
+        editing = { type, entry: JSON.parse(JSON.stringify(entry)), isNew };
         entry = editing.entry;
+        aPlat(type, entry, isNew);
+        touche = isNew && !!entry.name;                      // rempli par un collage ou une copie : déjà quelque chose à perdre
         const box = $('hb-editor');
         box.innerHTML = `
             <div class="hb-form" data-type="${type}">
@@ -518,12 +546,7 @@
                 ${isNew && LECTURES[type] ? '<div class="hb-autre"><span>Tu as déjà son texte ? Les cases se remplissent toutes seules.</span><button type="button" class="bb-btn" data-hb="coller">Coller un texte</button></div>' : ''}
                 ${!SOUS[type] ? '' : isNew ? sousContenu().html(type) : apres ? '' : '<div class="hb-field hb-large" id="hb-sous"></div>'}
                 <div class="hb-corps">
-                <div class="hb-field hb-large">
-                    <label class="hb-lbl">Nom</label>
-                    <input class="hb-in" data-k="name" value="${esc(entry.name || '')}" placeholder="Son nom">
-                </div>
-                ${champEdition(entry, isNew, type)}
-                ${SCHEMAS[type].map(f => f.si ? `<div data-si="${f.si}">${field(f, editing.entry)}</div>` : field(f, editing.entry)).join('')}
+                ${cases(type, entry, isNew)}
                 <div class="hb-actions">
                     <button type="button" class="bb-btn bb-btn-plein" data-hb="save">Enregistrer</button>
                     <button type="button" class="bb-btn" data-hb="cancel">Annuler</button>
@@ -818,7 +841,7 @@
         box.querySelectorAll('[data-hb]').forEach(b => b.addEventListener('click', (ev) => {
             const act = b.dataset.hb;
             if (act === 'save') { saveForm(box, type); return; }
-            if (act === 'cancel') { quitter(type); return; }
+            if (act === 'cancel') { annuler(type); return; }
             if (act === 'add-named') {
                 const wrap = b.closest('.hb-named');
                 const f = SCHEMAS[type].find(x => x.k === wrap.dataset.named) || {};
@@ -1014,15 +1037,10 @@
         return { saves, skills };
     }
 
-    async function saveForm(box, type) {
-        // On part de l'entrée d'origine : ce que le formulaire ne montre pas (sous-classes
-        // d'une classe importée, don d'un historique…) ne doit pas se perdre.
-        const out = editing ? JSON.parse(JSON.stringify(editing.entry)) : {};
+    /** Les cases de `box`, rangées comme le fait le SRD, par-dessus `out`. */
+    function composer(box, type, out) {
         const { saves, skills } = lireCases(box, type, out);
-        if (!out.name) { msg('Il faut au moins un nom.', true); return; }
-        const futures = editing && editing.isNew && $('hb-futures'), sous = futures ? sousContenu().tout(futures) : [];
-        if (!sous) { msg(`Il manque un nom à ${UN[SOUS[type]]}.`, true); return; }
-
+        if (!out.name) throw new Error('Il faut au moins un nom.');
         // Mises en forme propres à certains types : on range les champs comme
         // le fait le SRD, pour que renderEntry n'ait pas de cas particulier.
         if (type === 'spells') {
@@ -1040,7 +1058,7 @@
             delete out.cr_text;
         }
         if (type === 'subclasses' || type === 'subraces') {
-            if (!out.parent) { msg('Choisis d’abord le parent.', true); return; }
+            if (!out.parent) throw new Error('Choisis d’abord le parent.');
             const sel = box.querySelector('[data-parent]');
             out.parent_name = sel.options[sel.selectedIndex].text.replace(/ \(perso\)$/, '');
         }
@@ -1067,6 +1085,31 @@
             out.equipment = { items: out.equipment_items || [] };
             ['equipment_items', 'equipment_text'].forEach(k => delete out[k]);
         }
+        return out;
+    }
+    /** Une création prête à enregistrer, à partir d'un texte lu, sans montrer le formulaire. */
+    function fabriquer(type, lu) {
+        const e = JSON.parse(JSON.stringify(lu)), form = document.createElement('div'), corps = document.createElement('div');
+        form.className = 'hb-form'; form.dataset.type = type; corps.className = 'hb-corps'; form.append(corps);          // les cases cherchent leur formulaire
+        aPlat(type, e, true);
+        corps.innerHTML = cases(type, e, true);
+        wireForm(corps, type);
+        return composer(corps, type, e);
+    }
+
+    async function annuler(type) {
+        if (touche && !await window.Dialogue.confirmer({ titre: 'Partir sans enregistrer ?', message: 'Ce que tu viens d’écrire sera perdu.', confirmer: 'Partir', annuler: 'Rester', danger: true })) return;
+        quitter(type);
+    }
+
+    async function saveForm(box, type) {
+        // On part de l'entrée d'origine : ce que le formulaire ne montre pas (sous-classes
+        // d'une classe importée, don d'un historique…) ne doit pas se perdre.
+        let out;
+        try { out = composer(box, type, editing ? JSON.parse(JSON.stringify(editing.entry)) : {}); }
+        catch (e) { msg(e.message, true); return; }
+        const futures = editing && editing.isNew && $('hb-futures'), sous = futures ? sousContenu().tout(futures) : [];
+        if (!sous) { msg(`Il manque un nom à ${UN[SOUS[type]]}.`, true); return; }
 
         try {
             const saved = HB().save(type, out);
@@ -1214,7 +1257,8 @@
         box.innerHTML = `<div class="hb-form">
             <h2 class="rg-titre">${L.titre}</h2>
             <p class="hb-note">${L.aide}
-            Les liens, les petits numéros et les tirets inutiles s’enlèvent tout seuls.</p>
+            Les liens, les petits numéros et les tirets inutiles s’enlèvent tout seuls.
+            ${DANS[type] || apres ? '' : 'Tu peux en coller plusieurs à la suite : je les sépare. Si je me trompe, mets une ligne « --- » entre deux fiches.'}</p>
             <div class="hb-autre"><span>Tu préfères tout écrire toi-même ?</span><button type="button" class="bb-btn" id="hb-colle-creer">Créer ${UN[type]}</button></div>
             <textarea class="hb-in hb-ta" id="hb-colle" rows="14" aria-label="Texte à coller"></textarea>
             <div class="hb-actions">
@@ -1229,7 +1273,11 @@
         $('hb-colle-ok').addEventListener('click', () => {
             const texte = $('hb-colle').value;
             if (!texte.trim()) { msg('Colle d’abord un texte.', true); return; }
-            const lu = window.CollerTexte[L.lire](texte), { entree, manque, note, reconnu } = lu, sousRaces = lu.sousRaces || lu.sousClasses || [];
+            const lireUne = (t) => window.CollerTexte[L.lire](t), bonne = (l) => l.reconnu !== false && !(L.repere.length && L.repere.every(k => l.manque.some(m => m.k === k)));
+            // Plusieurs fiches à la suite : on les relit toutes avant d'enregistrer.
+            const parts = apres || DANS[type] ? [] : window.ContenuSoin.decouper(type, texte, t => bonne(lireUne(t)));
+            if (parts.length > 1) { const lues = parts.map(lireUne).filter(bonne); if (lues.length > 1) { touche = false; E().lot(type, lues); window.scrollTo(0, 0); return; } }
+            const lu = lireUne(texte), { entree, manque, note, reconnu } = lu, sousRaces = lu.sousRaces || lu.sousClasses || [];
             if (reconnu === false || (L.repere.length && L.repere.every(k => manque.some(m => m.k === k)))) {
                 msg(L.refus, true);
                 return;
