@@ -326,8 +326,8 @@ aside { padding-bottom: 5.5rem; }
     .onglets button { flex: 1 1 0; min-width: 0; flex-direction: column; justify-content: center; gap: .1rem; min-height: 3.6rem; padding: .2rem 0; border: 0; border-radius: 0; font-size: .95rem; }
     .onglets span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .onglets [aria-selected="true"] { margin: 0; padding: .2rem 0; border: 0; box-shadow: inset 0 3px 0 var(--or); }
-    .mode { bottom: 4.7rem; padding: .5rem .8rem; } .mode p { font-size: .98rem; line-height: 1.25; } .modifie .des-ouvrir { display: none; } .modifie .des { bottom: 13rem; }
-    .des { right: .8rem; bottom: 4.6rem; } .des-ouvrir { width: 3.6rem; height: 3.6rem; }
+    .mode { bottom: calc(4.7rem + env(safe-area-inset-bottom, 0px)); padding: .5rem .8rem; } .mode p { font-size: .98rem; line-height: 1.25; } .modifie .des-ouvrir { display: none; } .modifie .des { bottom: calc(13rem + env(safe-area-inset-bottom, 0px)); }
+    .des { right: .8rem; bottom: calc(4.6rem + env(safe-area-inset-bottom, 0px)); } .des-ouvrir { width: 3.6rem; height: 3.6rem; }
     .resultat { max-width: calc(100vw - 6.5rem); }
 }
 .mesures.petit { display: none; justify-content: space-between; margin-top: 1rem; padding: .5rem .8rem; background: var(--fond); border: 1.5px solid var(--trait); border-radius: 14px 5px 12px 6px / 6px 12px 5px 14px; }

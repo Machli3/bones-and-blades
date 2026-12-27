@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <!-- Refuse tout code caché dans un texte (pack, fiche ou table venus de quelqu'un d'autre). -->
     <meta http-equiv="Content-Security-Policy" content="script-src-attr 'none'; object-src 'none'; base-uri 'none'">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Bones &amp; Blades — fiche de personnage D&amp;D 5e en français</title>
     <!-- Référencement et aperçu de partage (LOT 9.3). Si le site change
          de domaine : python tools/changer-adresse.py https://nouvelle-adresse/ -->
@@ -23,14 +23,14 @@
     <meta name="twitter:card" content="summary_large_image">
     <!-- PWA : installable sur mobile / bureau (manifest + service worker « réseau d'abord ») -->
     <link rel="manifest" href="manifest.webmanifest">
-    <meta name="theme-color" content="#7A2828">
+    <meta name="theme-color" content="#2e241d">
     <link rel="icon" href="fiche/partage/favicon.ico" sizes="16x16 32x32 48x48">
     <link rel="icon" type="image/svg+xml" href="fiche/partage/crane.svg">
     <link rel="apple-touch-icon" href="fiche/partage/icone-180.png">
     <!-- Écran de démarrage : Android le compose seul depuis le manifest (name +
          background_color + icône 512 « maskable »). Ces 3 balises font l'équivalent sur iOS. -->
     <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black">
     <meta name="apple-mobile-web-app-title" content="Bones &amp; Blades">
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="style-modele.css">
@@ -542,6 +542,7 @@
             <button type="button" data-aller="regles" data-dessin="livre">Règles du jeu</button>
             <button type="button" data-aller="contenu" data-dessin="plume">Mon contenu</button>
             <button type="button" data-aller="mj" data-dessin="mj">Écran du MJ</button>
+            <button type="button" data-installer data-menu-close data-dessin="appli">Installer l’application</button>
             <div id="menu-signature" class="mn-signature">Bones &amp; Blades, forgé dé après dé</div>
         </nav>
 
@@ -824,6 +825,7 @@
     });
 })();
 </script>
+<script src="installer.js" defer></script>
 <script src="fiche/lien.js" defer></script>
 <script src="fiche/invite.js" defer></script>
 </body>

@@ -19,7 +19,7 @@
 // `srd-data-v3` appartient à srd-data.js (les règles hors connexion) : on n'y
 // touche jamais, ni pour écrire ni pour purger.
 // =====================================================
-const VERSION = 'v45';
+const VERSION = 'v46';
 const CACHE = 'dnd-companion-' + VERSION;
 const DELAI_RESEAU = 2500;
 // Le seul fichier d'ailleurs qu'on garde : sans lui, un joueur connecté ne retrouve pas ses personnages hors ligne.
@@ -35,7 +35,7 @@ const ESSENTIEL = [
     './style.css', './style-modele.css', './style-menu.css', './style-decor.css', './style-vitrine.css', './style-connexion.css', './fiche/traits.css', './style-accueil.css', './accueil-persos.js', './fiche/index.html',
     './toasts.js', './charger.js', './dialogues.js', './arrivees.js', './auth.js',
     './srd-data.js', './contenu-compte.js', './edition.js', './srd-autocomplete.js', './calcul.js', './script.js',
-    './armor.js', './menu-imprimer.js', './menu.js', './cosmetics.js', 
+    './armor.js', './menu-imprimer.js', './menu.js', './installer.js', './cosmetics.js', 
     './multiclasse.js',
     './confort.js', './coffre.js', './seance.js', './vitrine.js',
     // À la demande (LOT 10)

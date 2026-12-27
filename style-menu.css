@@ -118,3 +118,13 @@ html.en-route body > * { visibility: hidden !important; }
 .mn-persos small { display: block; font-size: .95rem; opacity: .78; } .mn-persos span { min-width: 0; overflow-wrap: anywhere; }
 .mn-persos .bb-carte:has(:checked) { border-color: var(--or); background: var(--creux); }
 .mn-action:disabled { opacity: .45; cursor: default; }
+
+/* L'application posée sur le téléphone (installer.js) */
+.appli-posee :is([data-installer], #appli-invite) { display: none !important; }
+.appli-posee, .appli-posee body { overscroll-behavior-y: contain; }          /* tirer vers le bas ne recharge pas la page en pleine partie */
+html { padding-inline: env(safe-area-inset-left, 0px) env(safe-area-inset-right, 0px); }          /* téléphone couché : rien sous l'encoche */
+:is(.mn-liste, .mn-page) { margin-bottom: env(safe-area-inset-bottom, 0px); }
+#appli-invite { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem 1rem; margin-top: 1rem; padding-top: .8rem; border-top: 1px solid color-mix(in srgb, var(--trait) 45%, transparent); } #appli-invite p { flex-basis: 100%; margin: 0; }
+dialog.appli-aide { box-sizing: border-box; width: min(28rem, calc(100vw - 2rem)); margin: auto; padding: 1.4rem 1.5rem; border: 2px solid transparent; border-radius: 9px; border-image: var(--t-doux) 15 / 15px / 0 round; box-shadow: 0 20px 60px rgba(0,0,0,.5); background: var(--fond); color: var(--encre); font: 1.15rem/1.4 var(--bb-texte); }
+.appli-aide h2 { margin: 0 0 .8rem; color: var(--or); font: 400 1.6rem/1.2 var(--bb-capitales); text-transform: none; letter-spacing: 0; text-align: left; } .appli-aide ol { margin: 0 0 1rem; padding-left: 1.4rem; } .appli-aide li { margin-bottom: .5rem; } .appli-aide p { margin: 0 0 1.1rem; }
+.appli-aide::backdrop { background: rgba(12,8,5,.45); }

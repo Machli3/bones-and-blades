@@ -15,6 +15,7 @@
         livre: 'M16 8C12 5 7 5 3 6V26C7 25 12 25 16 28C20 25 25 25 29 26V6C25 5 20 5 16 8M16 8V28M7 11L12 12M7 16L12 17M20 12L25 11M20 17L25 16',
         plume: 'M5 28C9 20 14 14 21 10M8 22C5 12 12 5 27 4C28 17 21 25 11 22M14 15V10M18 12L23 13M12 17L18 18',
         maison: 'M3 16C8 12 12 8 16 4C20 8 24 12 29 16M7 14V28H25V14M13 28V19H19V28',
+        appli: 'M10 3C14 3 18 3 22 3C24 4 24 5 24 7V25C24 28 23 29 21 29H11C9 29 8 28 8 26V6C8 4 9 3 10 3M14 25H18M16 8V17M12 14L16 18L20 14',
         mj: 'M5 24C4 18 4 13 4 9C7 12 9 14 11 16C13 12 15 8 16 5C17 8 19 12 21 16C23 14 25 12 28 9C28 13 28 18 27 24C20 23 12 23 5 24M6 28C12 27 20 27 26 28'
     };
     // Mêmes fonds et mêmes noms qu'à l'accueil (cosmetics.js) : le choix vaut pour tout le site.
@@ -62,7 +63,7 @@
         compte: () => action('data-vers="compte"', 'Gérer mon compte', 'Télécharger mes données, me déconnecter')
     };
     const TITRES = { perso: M.coteMJ ? 'La table' : 'Ce personnage', affichage: 'Affichage', fond: 'Fond', des: 'Dés', imprimer: 'Imprimer', sauvegardes: 'Sauvegardes', aide: 'Aide et infos', compte: 'Mon compte' };
-    const ALLER = [['data-h="accueil"', 'maison', 'Mes personnages'], ['data-vers="regles"', 'livre', 'Règles du jeu'], ['data-vers="contenu"', 'plume', 'Mon contenu'], ...(M.coteMJ ? [] : [['data-vers="mj"', 'mj', 'Écran du MJ']])];
+    const ALLER = [['data-h="accueil"', 'maison', 'Mes personnages'], ['data-vers="regles"', 'livre', 'Règles du jeu'], ['data-vers="contenu"', 'plume', 'Mon contenu'], ...(M.coteMJ ? [] : [['data-vers="mj"', 'mj', 'Écran du MJ']]), ['data-installer', 'appli', 'Installer l’application']];
 
     const boite = document.createElement('dialog'); boite.id = 'menu-fiche'; boite.className = 'mn bb'; boite.setAttribute('aria-label', 'Options'); document.body.append(boite);
     let ici = 'perso';
