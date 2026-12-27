@@ -12,7 +12,7 @@
     const plat = (s) => window.SRD.fold(s);
     const ED = { '2014': '5e', '2024': '5.5e' };
     const PLURIEL = { classes: 'Classes', subclasses: 'Sous-classes', races: 'Races', subraces: 'Sous-races', backgrounds: 'Historiques', feats: 'Dons',
-        spells: 'Sorts', 'magic-items': 'Objets magiques', equipment: 'Équipement', monsters: 'Monstres', conditions: 'États' };
+        spells: 'Sorts', 'magic-items': 'Objets magiques', equipment: 'Équipement', masteries: 'Bottes d’armes', monsters: 'Monstres', conditions: 'États' };
     const dire = (t, ok) => { if (window.showAppToast) window.showAppToast(t, ok === false ? '#c0392b' : '#3d7a3d'); };
     const combien = (n) => `${n} contenu${n > 1 ? 's' : ''}`;
 

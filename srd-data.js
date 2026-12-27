@@ -103,6 +103,7 @@
         { id: 'monsters',    label: 'Monstres',        icon: '🐉' },
         { id: 'magic-items', label: 'Objets magiques', icon: '💎' },
         { id: 'equipment',   label: 'Équipement',      icon: '🎒' },
+        { id: 'masteries',   label: 'Bottes d’armes',  icon: '⚔️' },
         { id: 'rules',       label: 'Règles',          icon: '📖' },
         { id: 'classes',     label: 'Classes',         icon: '⚔️' },
         { id: 'races',       label: 'Races',           icon: '🧝' },
@@ -141,6 +142,7 @@
         { id: 'spells',      cat: 'spells',      label: 'Sort',          icon: '✨' },
         { id: 'magic-items', cat: 'magic-items', label: 'Objet magique', icon: '💎' },
         { id: 'equipment',   cat: 'equipment',   label: 'Équipement',    icon: '🎒' },
+        { id: 'masteries',   cat: 'masteries',   label: 'Botte d’arme',  icon: '⚔️' },
         { id: 'monsters',    cat: 'monsters',    label: 'Monstre',       icon: '🐉' },
         { id: 'conditions',  cat: 'conditions',  label: 'État',          icon: '🌀' }
     ];
@@ -226,7 +228,7 @@
             (all[t.id] || []).filter(hbIci).forEach(e => {
                 const s = hbSubtitle(t.id, e);
                 out.push({ i: e.id, n: e.name, c: t.cat, s, t: hbSnippet(e),
-                           f: fold(e.name + ' ' + s), p: 1 });
+                           f: fold(e.name + ' ' + s), p: 1, ...(t.parent ? { sous: 1 } : {}) });
             });
         });
         return out;
@@ -400,7 +402,8 @@
 
     /** Fiche complète d'une catégorie (télécharge le fichier une seule fois). */
     async function category(cat) {
-        const d = APPORTE_PAR_LES_JOUEURS.has(cat) ? {} : await load(base() + cat + '.json');
+        // Les bottes d'armes n'existent qu'en 5.5e.
+        const d = APPORTE_PAR_LES_JOUEURS.has(cat) || (cat === 'masteries' && edition === '2014') ? {} : await load(base() + cat + '.json');
         const srd = d.entries || d.sections || [];
         if (cat === 'rules') return srd;
         const mine = HB_MAIN.filter(t => t.cat === cat)
@@ -602,7 +605,17 @@
     // noir 18 m » est un sens, pas le sort du même nom.
     const KV = (label, val) => val ? `<p><b>${label} :</b> ${esc(val)}</p>` : '';
     const nomme = (nom, t) => ([t || ''].flat().some(l => String(l).includes('|')) ? morceaux(t, nom) : `<p>${nom}${txt(Array.isArray(t) ? t.join(' ') : t)}</p>`);
-    const NAMED = (list, title) => (list && list.length)
+    /** Les capacités d'une classe : un titre par niveau, puis chaque capacité avec son nom sur sa ligne. */
+    const PAR_NIVEAU = (list, title) => {
+        const rang = (x) => Number(x.level) || 99;
+        let avant = null;
+        return (title ? `<h4 class="rw-h">${title}</h4>` : '') + list.slice().sort((a, b) => rang(a) - rang(b)).map(x => {
+            const n = rang(x), haut = n === avant ? '' : `<h4 class="rw-niveau">${n === 99 ? 'Sans niveau précis' : 'Niveau ' + n}</h4>`;
+            avant = n;
+            return `${haut}<div class="rw-apt"><h5>${esc(x.name)}</h5>${P(x.text)}${x.options && x.options.length ? NAMED(x.options) : ''}</div>`;
+        }).join('');
+    };
+    const NAMED = (list, title) => (list && list.length && list.some(x => x.level)) ? PAR_NIVEAU(list, title) : (list && list.length)
         ? (title ? `<h4 class="rw-h">${title}</h4>` : '') + list.map(x =>
             nomme(`<b>${esc(x.name)}${x.level ? ` <span class="rw-lvl">niv. ${esc(x.level)}</span>` : ''}.</b> `, x.text)
             + (x.options && x.options.length
@@ -672,6 +685,18 @@
         } finally { renderSkipId = null; renderSkipNom = ''; }
     }
 
+    // ---------- Les bottes d'armes (5.5e) ----------
+    const QUAND_BOTTE = { touche: 'quand ton coup touche', rate: 'quand ton coup rate', toujours: 'à chaque attaque avec cette arme' };
+    const BOTTES_PEINTES = ['coup_double', 'ecorchure', 'enchainement', 'ouverture', 'poussee', 'ralentissement', 'renversement', 'sape'];
+    /** Les huit du jeu ont leur dessin ; les tiennes reprennent celui qu'on a choisi. */
+    const dessinBotte = (e) => [e.id, e.dessin].find(x => BOTTES_PEINTES.includes(x)) || 'ouverture';
+    /** Ses armes, et celles de « Mon contenu » qui l'ont prise. */
+    const armesDeBotte = (e) => [...new Set((e.weapons || []).concat(['equipment', 'magic-items'].flatMap(t => hbAll()[t]).filter(x => x.mastery === e.id && (!x.edition || x.edition === '2024')).map(x => x.name)))];
+    function botteDe(e) {
+        const m = e.mastery && (hbAll().masteries.find(x => x.id === e.mastery) || { name: isHb(e.mastery) ? '' : e.mastery_name });
+        return m && m.name ? `<p><b>Botte d’arme :</b> <a href="#" class="rw-link" data-cat="masteries" data-id="${esc(e.mastery)}">${esc(m.name)}</a></p>` : '';
+    }
+
     function renderBody(cat, e) {
         if (cat === 'spells') {
             return KV('Temps d’incantation', e.casting_time) + KV('Portée', e.range)
@@ -724,9 +749,13 @@
                  + (e.range_m ? KV('Portée', meters(e.range_m.normal) + (e.range_m.long ? ' / ' + meters(e.range_m.long) : '')) : '')
                  + (e.properties_text ? KV('Propriétés', e.properties_text)
                      : (e.properties && e.properties.length ? KV('Propriétés', e.properties.map(propFr).join(', ')) : ''))
-                 + KV('Botte d’arme', e.mastery_name)
+                 + botteDe(e)
                  + KV('Capacité de charge', e.capacity) + KV('Vitesse', e.speed)
                  + P(e.desc);
+        }
+        if (cat === 'masteries') {
+            return `<div class="rw-botte"><img src="fiche/bottes/${esc(dessinBotte(e))}.webp" alt="" width="512" height="512"><div>`
+                 + KV('Quand', QUAND_BOTTE[e.quand] || QUAND_BOTTE.touche) + P(e.desc) + KV('Armes', armesDeBotte(e).join(', ')) + '</div></div>';
         }
         if (cat === 'races' || cat === 'classes') {
             const subs = e.subraces || e.subclasses || [];
@@ -779,7 +808,7 @@
 
     window.SRD = {
 
-        search, index, category, entry, fold, renderEntry, esc, 
+        search, index, category, entry, fold, renderEntry, esc, dessinBotte,
         classByName, subclassByName, levelInfo, spellsForClass,
         homebrew: HOMEBREW,
 

@@ -60,6 +60,8 @@ body.pjw-open { overflow: hidden; } body.pjw-open #app-screen { visibility: hidd
 .pjw-preview-kicker { font: 1rem var(--bb-capitales); color: color-mix(in srgb, var(--encre) 78%, var(--fond)); }
 .bb .pjw-preview-head h3 { margin: 0 0 .6rem; font: 400 1.6rem/1.15 var(--bb-capitales); color: var(--or); }
 .pjw-rules { font-size: 1.05rem; line-height: 1.5; } .pjw-rules p { margin: 0 0 .5rem; }
+.bb .pjw-rules .rw-niveau { padding-bottom: .1rem; border-bottom: 2px solid var(--trait); }
+.bb .pjw-rules .rw-apt { margin-bottom: .9rem; } .bb .pjw-rules .rw-apt h5 { margin: 0 0 .15rem; font: 700 1.1rem/1.3 var(--bb-texte); color: var(--encre); }
 .bb .pjw .rw-h, .bb .pjw-rules h3, .bb .pjw-rules h4 { margin: 1.1rem 0 .3rem; font: 400 1.25rem var(--bb-capitales); color: var(--or); }
 .pjw .rw-table { font-size: 1rem; } .pjw .rw-table th, .pjw .rw-table td { border: 0; border-bottom: 1px solid color-mix(in srgb, var(--trait) 60%, transparent); padding: .35rem .5rem .35rem 0; } .bb .pjw .rw-table th { font: 1rem var(--bb-capitales); color: var(--or); }
 .bb .pjw .rw-link { color: var(--or); border: 0; text-decoration: underline dotted 1.5px; text-underline-offset: 4px; }

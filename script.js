@@ -598,7 +598,8 @@ document.addEventListener('DOMContentLoaded', () => {
             },
             onglets: (ou) => (ou === 'attaques' ? atkCategories : invCategories).slice(),
             /** Les bottes d'arme n'existent qu'en 5.5e. */
-            bottes: () => edition2024() ? Object.entries(BOTTES).map(([id, b]) => ({ id, nom: b.nom, effet: b.effet })) : [],
+            bottes: () => edition2024() ? Object.entries(BOTTES).map(([id, b]) => ({ id, nom: b.nom, effet: b.effet }))
+                .concat(window.SRD.homebrew.list('masteries').map(b => ({ id: b.id, nom: b.name, effet: (b.desc || [])[0] || '' }))) : [],
             addItems(items) {
                 let added = 0;
                 (items || []).forEach(it => {

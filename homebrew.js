@@ -63,7 +63,16 @@
     // Schémas de formulaire — un par type, dans l'ordre d'affichage.
     // t : text · num · check · select · tags · paras · line · named · abil
     // =====================================================
+    const BOTTES = [['coup_double', 'Coup double'], ['ecorchure', 'Écorchure'], ['enchainement', 'Enchaînement'], ['ouverture', 'Ouverture'],
+        ['poussee', 'Poussée'], ['ralentissement', 'Ralentissement'], ['renversement', 'Renversement'], ['sape', 'Sape']];
     const SCHEMAS = {
+        masteries: [
+            { k: 'quand', t: 'select', label: 'Quand sert-elle ?', def: 'touche',
+              opts: [['touche', 'Quand le coup touche'], ['rate', 'Quand le coup rate'], ['toujours', 'À chaque attaque']] },
+            { k: 'weapons', t: 'tags', label: 'Les armes qui l’ont', ph: 'Épée longue, Katana' },
+            { k: 'desc', t: 'paras', label: 'Ce qu’elle fait', rows: 5, ph: 'La cible fait une sauvegarde de Force. Si elle la rate, elle lâche ce qu’elle tient.' },
+            { k: 'dessin', t: 'dessin', label: 'Son dessin' }
+        ],
         spells: [
             { k: 'level', t: 'select', label: 'Niveau', num: true, opts: [[0, 'Sort mineur (0)'], [1, '1'], [2, '2'], [3, '3'], [4, '4'], [5, '5'], [6, '6'], [7, '7'], [8, '8'], [9, '9']], def: 1 },
             { k: 'school', t: 'select', label: 'École', opts: SCHOOLS.map(s => [s, s]), free: true },
@@ -137,10 +146,9 @@
             { k: 'properties', si: 'weapon', t: 'tags', label: 'Propriétés', ph: 'légère, finesse, lancer' },
             { k: 'range_normal', si: 'weapon', t: 'num', label: 'Portée normale (m)', step: '0.5', ph: '6' },
             { k: 'range_long', si: 'weapon', t: 'num', label: 'Portée longue (m)', step: '0.5', ph: '18' },
+            // Les huit du jeu, puis les tiennes.
             { k: 'mastery', si: 'weapon', t: 'select', label: 'Botte (5.5e)', def: '',
-              opts: [['', '—'], ['coup_double', 'Coup double'], ['ecorchure', 'Écorchure'], ['enchainement', 'Enchaînement'],
-                     ['ouverture', 'Ouverture'], ['poussee', 'Poussée'], ['ralentissement', 'Ralentissement'],
-                     ['renversement', 'Renversement'], ['sape', 'Sape']] },
+              get opts() { return [['', '—'], ...BOTTES, ...HB().list('masteries').map(b => [b.id, b.name])]; } },
             { k: 'desc', t: 'paras', label: 'Description' }
         ],
         conditions: [
@@ -337,9 +345,9 @@
         window.scrollTo(0, 0);
     }
     const PLURIEL = { classes: 'Classes', subclasses: 'Sous-classes', races: 'Races', subraces: 'Sous-races', backgrounds: 'Historiques', feats: 'Dons',
-        spells: 'Sorts', 'magic-items': 'Objets magiques', equipment: 'Équipement', monsters: 'Monstres', conditions: 'États' };
+        spells: 'Sorts', 'magic-items': 'Objets magiques', equipment: 'Équipement', masteries: 'Bottes d’armes', monsters: 'Monstres', conditions: 'États' };
     const UN = { classes: 'une classe', subclasses: 'une sous-classe', races: 'une race', subraces: 'une sous-race', backgrounds: 'un historique', feats: 'un don',
-        spells: 'un sort', 'magic-items': 'un objet magique', equipment: 'un objet', monsters: 'un monstre', conditions: 'un état' };
+        spells: 'un sort', 'magic-items': 'un objet magique', equipment: 'un objet', masteries: 'une botte d’arme', monsters: 'un monstre', conditions: 'un état' };
     // Ce que le site livre déjà : on peut en partir pour faire une variante.
     const MODELES = ['monsters', 'magic-items', 'equipment', 'conditions'];
 
@@ -458,7 +466,8 @@
     // Les règles changent d'une édition à l'autre : chaque création dit pour laquelle elle vaut.
     const ED_COURT = { '2014': '5e', '2024': '5.5e', '': '5e et 5.5e' };
     const ED_CHOIX = [['2014', '5e (2014)'], ['2024', '5.5e (2024)'], ['', 'Les deux']];
-    function champEdition(entry, isNew) {
+    function champEdition(entry, isNew, type) {
+        if (type === 'masteries') return '<p class="hb-note">Les bottes d’armes n’existent que dans les règles 5.5e (2024).</p>';
         const cur = entry.edition != null ? entry.edition : isNew ? window.SRD.getEdition() : '';
         return `<div class="hb-field hb-large"><span class="hb-lbl">Pour quelles règles ?</span><div class="hb-chips" role="radiogroup" aria-label="Édition des règles">`
             + ED_CHOIX.map(([v, nom]) => `<label class="hb-chip"><input type="radio" name="hb-edition" value="${v}"${v === cur ? ' checked' : ''}> ${nom}</label>`).join('') + '</div></div>';
@@ -494,7 +503,7 @@
                     <label class="hb-lbl">Nom</label>
                     <input class="hb-in" data-k="name" value="${esc(entry.name || '')}" placeholder="Son nom">
                 </div>
-                ${champEdition(entry, isNew)}
+                ${champEdition(entry, isNew, type)}
                 ${SCHEMAS[type].map(f => f.si ? `<div data-si="${f.si}">${field(f, editing.entry)}</div>` : field(f, editing.entry)).join('')}
                 <div class="hb-actions">
                     <button type="button" class="bb-btn bb-btn-plein" data-hb="save">Enregistrer</button>
@@ -565,6 +574,9 @@
                 inner = `<textarea class="hb-in hb-ta" rows="4" data-k="${f.k}" data-split="line"${ph}>${esc((v || []).join('\n'))}</textarea>`; break;
             case 'paras':
                 inner = `<textarea class="hb-in hb-ta" rows="${f.rows || 4}" data-k="${f.k}" data-split="para"${ph}>${esc((v || []).join('\n\n'))}</textarea>`; break;
+            case 'dessin':
+                inner = `<input type="hidden" data-k="${f.k}" value="${esc(v || 'ouverture')}"><div class="hb-dessins" role="radiogroup" aria-label="${esc(f.label)}">${BOTTES.map(([id, nom]) =>
+                    `<label title="${nom}"><input type="radio" name="hb-dessin" value="${id}" aria-label="${nom}"${id === (v || 'ouverture') ? ' checked' : ''}><img src="fiche/bottes/${id}.webp" alt="" width="512" height="512"></label>`).join('')}</div>`; break;
             case 'line':
                 inner = `<textarea class="hb-in hb-ta" rows="2" data-k="${f.k}"${ph}>${esc(v || '')}</textarea>`; break;
             case 'abil':
@@ -604,7 +616,7 @@
             default:
                 inner = '';
         }
-        const large = ['compo', 'lines', 'paras', 'line', 'abil', 'saves', 'scores', 'skills'].includes(f.t);
+        const large = ['compo', 'dessin', 'lines', 'paras', 'line', 'abil', 'saves', 'scores', 'skills'].includes(f.t);
         return `<div class="hb-field${large ? ' hb-large' : ''}">${lbl}${inner}</div>`;
     }
 
@@ -736,8 +748,8 @@
         return `<div class="hb-named-row">
             <div class="hb-named-head">
                 <input class="hb-in hb-named-name" data-nk="name" value="${esc(it.name || '')}" placeholder="Nom">
-                ${f.level ? `<input class="hb-in hb-num hb-named-lvl" type="number" min="1" max="20" data-nk="level"
-                    value="${it.level || ''}" placeholder="Niv." title="Niveau d'obtention">` : ''}
+                ${f.level ? `<label class="hb-au-niveau">Niveau <input class="hb-in hb-num hb-named-lvl" type="number" min="1" max="20" data-nk="level"
+                    value="${it.level || ''}" placeholder="1"></label>` : ''}
                 <button type="button" class="bb-lien" data-hb="del-named">Retirer</button>
             </div>
             <textarea class="hb-in hb-ta" rows="3" data-nk="text" placeholder="Description">${esc(text)}</textarea>
@@ -752,7 +764,30 @@
         recu.innerHTML = l.length ? `<p>La fiche s’en occupe : ${esc(l.join(' ; '))}.</p>` : '';
     }
 
+    /** Une sous-classe (ou une sous-race) lue dans le collage, pas encore enregistrée : son texte, et ce que la fiche fera seule. */
+    function montrerTrouve(la, type, r) {
+        const A = window.CapacitesAuto, compris = (r.traits || r.features).map(t => [t.name, A ? A.dire(A.lire(t.name, [t.text || []].flat(), 20), type === 'classes') : []]).filter(x => x[1].length);
+        la.innerHTML = window.SRD.renderEntry(type, r)
+            + (compris.length ? `<h4 class="rw-h">La fiche s’en occupe</h4>${compris.map(([nom, l]) => `<p><b>${esc(nom)}.</b> ${esc(l.join(' ; '))}.</p>`).join('')}` : '');
+        // Suivre un lien ferait quitter la page, et perdre le collage : ici, ce sont de simples mots.
+        la.querySelectorAll('a').forEach(a => a.replaceWith(...a.childNodes));
+    }
+
+    /** Un titre au-dessus des capacités de chaque niveau. `ranger` : après un changement de niveau, la capacité rejoint les siennes. */
+    function titrerNiveaux(liste, ranger) {
+        const boite = liste.querySelector('.hb-named-rows'), niveau = (r) => Math.min(Number(r.querySelector('[data-nk="level"]').value) || 99, 99);
+        boite.querySelectorAll('.hb-niveau').forEach(t => t.remove());
+        const rows = [...boite.children];
+        if (ranger) rows.sort((a, b) => niveau(a) - niveau(b)).forEach(r => boite.append(r));
+        rows.forEach((r, i) => { const n = niveau(r); if (!i || n !== niveau(rows[i - 1])) r.insertAdjacentHTML('beforebegin', `<h3 class="hb-niveau">${n === 99 ? 'Niveau à préciser' : 'Niveau ' + n}</h3>`); });
+    }
+
     function wireForm(box, type) {
+        box.querySelectorAll('.hb-named[data-level]').forEach(w => {
+            titrerNiveaux(w, true);
+            w.addEventListener('change', (e) => { if (e.target.dataset.nk === 'level') { titrerNiveaux(w, true); e.target.focus(); e.target.closest('.hb-named-row').scrollIntoView({ block: 'nearest' }); } });
+        });
+        box.querySelectorAll('[name="hb-dessin"]').forEach(r => r.addEventListener('change', () => { box.querySelector('[data-k="dessin"]').value = r.value; }));
         if (['races', 'subraces', 'classes', 'subclasses'].includes(type)) {
             const classe = /class/.test(type); box.querySelectorAll('.hb-named-row').forEach(r => montrerCompris(r, classe));
             box.querySelectorAll('.hb-named').forEach(w => w.addEventListener('input', (e) => { const r = e.target.closest('.hb-named-row'); if (r) montrerCompris(r, classe); }));
@@ -767,13 +802,16 @@
                 const f = SCHEMAS[type].find(x => x.k === wrap.dataset.named) || {};
                 wrap.querySelector('.hb-named-rows').insertAdjacentHTML('beforeend', namedRow(f, {}));
                 wireNamedDeletes(wrap);
+                if (f.level) titrerNiveaux(wrap);
                 wrap.querySelector('.hb-named-row:last-child .hb-named-name')?.focus();
                 refreshLevels(box, type);
                 return;
             }
             if (act === 'del-named') {
                 ev.preventDefault();
+                const w = b.closest('.hb-named');
                 b.closest('.hb-named-row').remove();
+                if (w && w.dataset.level) titrerNiveaux(w);
                 refreshLevels(box, type);
             }
         }));
@@ -816,7 +854,11 @@
         wrap.querySelectorAll('[data-hb="del-named"]').forEach(b => {
             if (b.dataset.wired) return;
             b.dataset.wired = '1';
-            b.addEventListener('click', () => { b.closest('.hb-named-row').remove(); });
+            b.addEventListener('click', () => {
+                const w = b.closest('.hb-named');               // null : le formulaire l'a déjà retirée
+                b.closest('.hb-named-row').remove();
+                if (w && w.dataset.level) { titrerNiveaux(w); refreshLevels($('hb-editor'), currentType); }
+            });
         });
     }
 
@@ -929,6 +971,7 @@
             out[k] = v.trim();
         });
         out.edition = (box.querySelector('[name="hb-edition"]:checked') || {}).value || '';
+        if (type === 'masteries') out.edition = '2024';
         if (!out.edition) delete out.edition;
         box.querySelectorAll('[data-compo]').forEach(b => { out[b.dataset.compo] = ecrireCompo(b); });
         box.querySelectorAll('[data-abil]').forEach(el => {
@@ -1127,6 +1170,9 @@
         'equipment': { titre: 'Coller le texte d’un objet', lire: 'lireEquipement', repere: [],
             aide: 'Copie une arme, une armure ou un objet : sa fiche, ou sa ligne dans un tableau. Puis colle-le ici.',
             refus: 'Je ne trouve ni prix, ni poids, ni dégâts, ni description. Copie la ligne entière de l’objet.' },
+        'masteries': { titre: 'Coller le texte d’une botte d’arme', lire: 'lireBotte', repere: ['desc'],
+            aide: 'Copie une botte, de son nom jusqu’à la fin de son effet, puis colle-la ici.',
+            refus: 'Il me faut le nom de la botte, puis son effet à la ligne.' },
         'conditions': { titre: 'Coller le texte d’un état', lire: 'lireEtat', repere: ['desc'],
             aide: 'Copie un état, de son nom jusqu’à son dernier effet, puis colle-le ici.',
             refus: 'Il me faut le nom de l’état, puis ses effets à la ligne.' }
@@ -1165,7 +1211,11 @@
             const form = box.querySelector('.hb-form');
             form.querySelector('h2').insertAdjacentHTML('afterend', `<p class="hb-colle-bilan">${manque.length
                 ? `Cases remplies. Je n’ai pas trouvé ${esc(manque.map(m => m.nom).join(', '))} : regarde les cases entourées.`
-                : 'Toutes les cases sont remplies.'} ${note ? esc(note) + ' ' : ''}Relis avant d’enregistrer.</p>${sousRaces.length ? `<div class="hb-field"><p class="hb-lbl">J’ai aussi trouvé, et j’enregistrerai en même temps :</p>${sousRaces.map(r => `<label class="hb-check hb-check--large"><input type="checkbox" data-sous-race="${esc(JSON.stringify(r))}" checked> <span>${esc(r.name)}${r.speed ? ' (une race à part)' : ''}<span class="hb-note">${esc((r.traits || r.features).map(t => t.name).filter(n => !/^augmentation de/i.test(n)).join(', '))}</span></span></label>`).join('')}</div>` : ''}`);
+                : 'Toutes les cases sont remplies.'} ${note ? esc(note) + ' ' : ''}Relis avant d’enregistrer.</p>${sousRaces.length ? `<div class="hb-field hb-large"><p class="hb-lbl">J’ai aussi trouvé, et j’enregistrerai en même temps :</p>${sousRaces.map((r, i) => `<div class="hb-trouve"><label class="hb-check hb-check--large"><input type="checkbox" data-sous-race="${esc(JSON.stringify(r))}" checked> <span>${esc(r.name)}${r.speed ? ' (une race à part)' : ''}<span class="hb-note">${esc((r.traits || r.features).map(t => t.name).filter(n => !/^augmentation de/i.test(n)).join(', '))}</span></span></label><details data-trouve="${i}"><summary>Tout lire</summary><div class="rg-detail"></div></details></div>`).join('')}</div>` : ''}`);
+            // « Tout lire » : la fiche entière, telle qu'elle sera dans les règles, avant même d'enregistrer.
+            form.querySelectorAll('[data-trouve]').forEach(d => d.addEventListener('toggle', () => {
+                const la = d.lastElementChild; if (d.open && !la.innerHTML) montrerTrouve(la, type, sousRaces[d.dataset.trouve]);
+            }));
             manque.forEach(({ k }) => {
                 const cases = { saves: '[data-save]', skills: '[data-skill]' }[k];
                 const c = form.querySelector(`[data-k="${k}"], [data-compo="${k}"], [data-abil="${k}"], [data-named="${k}"] .hb-add`)
@@ -1272,7 +1322,7 @@
             // Une arme de corps à corps « lancer » garde son allonge ; sa portée est celle du jet.
             if (portee && props.includes('thrown') && o.weapon_range === 'Melee') { o.range_m = { normal: 1.5 }; o.throw_range_m = portee; }
             else if (portee) o.range_m = portee;
-            const botte = SCHEMAS.equipment.find(f => f.k === 'mastery').opts.find(x => x[0] && x[0] === o.mastery);
+            const botte = [...BOTTES, ...HB().list('masteries').map(b => [b.id, b.name])].find(x => x[0] === o.mastery);
             if (botte) o.mastery_name = botte[1]; else delete o.mastery;
         } else ['weapon_category', 'weapon_range', 'versatile_damage', 'properties', 'mastery'].forEach(k => delete o[k]);
         if (armure) {

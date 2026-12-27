@@ -27,11 +27,16 @@ html:has(#rules-screen:not(.hidden)) { scrollbar-gutter: stable; }          /* u
 .rg-bascule button + button { border-left: 1.5px solid var(--trait); }
 .rg-edition [aria-pressed="true"], .rg-bascule [aria-pressed="true"] { background: var(--or); color: var(--sur-or); }
 
-.rg-cherche { max-width: 44rem; margin: 1rem auto 0; }
-.rg-cherche label { display: block; font: 1.7rem/1.2 var(--bb-capitales); margin-bottom: .4rem; }
+/* En descendant, la recherche et les deux parties restent en haut (le titre « Que cherches-tu ? », lui, passe au-dessus).
+   --rg-barre : la hauteur qu'elles prennent, pour que le menu de gauche se cale dessous. */
+.rg { --rg-barre: 1rem; } #rg { --rg-barre: 8.4rem; }
+html:has(#rules-screen:not(.hidden)) { scroll-padding-top: 8.4rem; }
+.rg-cherche { position: sticky; top: -3.19rem; z-index: 6; margin: 0 -1.25rem; padding: 1rem max(1.25rem, calc((100% - 44rem) / 2)) .5rem; background: var(--fond); }
+.rg-cherche label { display: block; font: 1.7rem/1.2 var(--bb-capitales); margin-bottom: .6rem; }
 .bb.rg #rules-search { width: 100%; min-height: 3.2rem; font-size: 1.2rem; padding: .5rem 1rem; }
 
-.rg-parties { display: flex; justify-content: center; flex-wrap: wrap; gap: 0 2.2rem; margin: 1rem 0 1.8rem; }
+.rg-parties { position: sticky; top: 4.15rem; z-index: 5; display: flex; justify-content: center; flex-wrap: wrap; gap: 0 2.2rem; margin: 0 -1.25rem 1.8rem; padding-top: .3rem; background: var(--fond); border-bottom: 1px solid transparent; }
+.rg-descendu .rg-parties { border-bottom-color: var(--trait); }
 .rg-parties a { padding: .6rem .2rem; font: 1.2rem var(--bb-capitales); text-decoration: none; border-bottom: 3px solid transparent; }
 .rg-parties a[aria-current] { color: var(--or); border-bottom-color: var(--or); border-radius: 0 0 40% 60% / 0 0 3px 2px; }
 
@@ -61,7 +66,7 @@ html:has(#rules-screen:not(.hidden)) { scrollbar-gutter: stable; }          /* u
 
 /* --- Lire --- */
 .rg-lire { display: grid; grid-template-columns: 15rem minmax(0, 42rem); gap: 0 3.5rem; justify-content: center; align-items: start; }
-.rg-cote { position: sticky; top: 1rem; max-height: calc(100vh - 2rem); overflow-y: auto; }
+.rg-cote { position: sticky; top: var(--rg-barre); max-height: calc(100vh - var(--rg-barre) - 1rem); overflow-y: auto; }
 .rg-cote summary { list-style: none; font: 1.25rem var(--bb-capitales); color: var(--or); padding: .3rem 0 .6rem; }
 .rg-cote summary::-webkit-details-marker { display: none; }
 .rg-cote ul { list-style: none; margin: 0; padding: 0; }
@@ -102,7 +107,7 @@ html:has(#rules-screen:not(.hidden)) { scrollbar-gutter: stable; }          /* u
 
 /* --- Les contenus de la table --- */
 .rg-rayons { display: grid; grid-template-columns: 17rem minmax(0, 1fr); gap: 0 3.5rem; align-items: start; }
-.rg-rayons nav { display: flex; flex-direction: column; position: sticky; top: 1rem; }
+.rg-rayons nav { display: flex; flex-direction: column; position: sticky; top: var(--rg-barre); max-height: calc(100vh - var(--rg-barre) - 1rem); overflow-y: auto; }
 .rg-rayon { display: flex; align-items: center; border-left: 2px solid var(--trait); }
 .rg-rayon a { flex: 1; display: flex; justify-content: space-between; padding: .55rem .6rem .55rem .9rem; text-decoration: none; font-size: 1.12rem; }
 .rg-rayon.is-on { border-left: 4px solid var(--or); color: var(--or); }
@@ -168,6 +173,16 @@ body.theme-dark .ico-courant { color: #b9b1a2; } body.theme-dark .ico-peu { colo
 .rg .rg-detail { font-size: 1.08rem; line-height: 1.5; }
 .rg .rg-detail p { margin: 0 0 .6rem; }
 .rg .rg-detail .rw-h, .rg .rg-detail h3, .rg .rg-detail h4 { margin: 1.1rem 0 .3rem; font: 400 1.35rem var(--bb-capitales); color: var(--or); }
+/* Les capacités rangées par niveau : un grand titre, puis le nom de chacune. */
+.rg .rg-detail .rw-niveau { margin: 1.8rem 0 .7rem; padding-bottom: .15rem; border-bottom: 2px solid var(--trait); font-size: 1.6rem; }
+.rg .rw-h + .rw-niveau { margin-top: .4rem; }
+.rg .rw-apt { margin-bottom: 1.1rem; }
+.rg .rw-apt h5 { margin: 0 0 .2rem; font: 700 1.2rem/1.3 var(--bb-texte); color: var(--encre); }
+/* Une botte d'arme : son dessin peint à côté de son effet. */
+.rg .rw-botte { display: flex; gap: 1.2rem; align-items: flex-start; padding-top: .4rem; }
+.rg .rw-botte img { flex: none; width: 8rem; height: 8rem; }
+.rg-livres .rg-vignette { grid-row: 1 / 3; width: 3rem; height: 3rem; }
+@media (max-width: 560px) { .rg .rw-botte { flex-direction: column; align-items: center; gap: .6rem; } }
 .rg .rw-sep { border: 0; border-top: 1px solid var(--trait); margin: .8rem 0; }
 .rg .rw-abs { display: grid; grid-template-columns: repeat(auto-fit, minmax(5.4rem, 1fr)); gap: .5rem; margin: .8rem 0; }
 .rg .rw-ab { padding: .4rem .3rem; text-align: center; background: none; border: 1.5px solid var(--trait); border-radius: 12px 4px 11px 5px / 5px 11px 4px 12px; font: 1.05rem var(--bb-texte); color: inherit; }
@@ -201,13 +216,18 @@ body.theme-dark .ico-courant { color: #b9b1a2; } body.theme-dark .ico-peu { colo
     .rg-sommaire { columns: 1; }
     .rg-etats { padding: 1.1rem 1.2rem; }
     .rg-lire, .rg-rayons { grid-template-columns: minmax(0, 1fr); }
+    html:has(#rules-screen:not(.hidden)) { scroll-padding-top: 5rem; }
+    .rg-cherche { margin: 0 -1rem; padding-inline: 1rem; border-bottom: 1px solid transparent; }
+    .rg-descendu .rg-cherche { border-bottom-color: var(--trait); }
+    body:not(.est-visiteur) .rg-descendu .rg-cherche { padding-left: 4rem; }          /* le bouton du menu est là */
+    .rg-parties { position: static; margin: 0 0 1.8rem; }
     .rg-cote { position: static; max-height: none; margin-bottom: 1.2rem; border: 1.5px solid var(--trait); border-radius: 12px 4px 11px 5px / 5px 11px 4px 12px; }
     .rg-cote summary { padding: .7rem 1rem; cursor: pointer; }
     .rg-cote summary::after { content: ' (toucher pour ouvrir)'; font: italic .95rem var(--bb-texte); color: var(--encre); }
     .rg-cote[open] summary::after { content: ''; }
     .rg-cote ul { padding: 0 1rem .8rem; }
     .rg-cote a { min-height: 2.6rem; }
-    .rg-rayons nav { position: static; flex-direction: row; overflow-x: auto; scrollbar-width: none; margin: 0 -1rem 1.2rem; padding: 0 1rem; }
+    .rg-rayons nav { position: static; max-height: none; overflow-y: hidden; flex-direction: row; overflow-x: auto; scrollbar-width: none; margin: 0 -1rem 1.2rem; padding: 0 1rem; }
     .rg-rayon, .rg-rayon.is-on { flex: none; border-left: 0; border-bottom: 3px solid transparent; }
     .rg-rayon.is-on { border-bottom-color: var(--or); }
     .rg-rayon a { gap: .5rem; padding: .6rem .5rem; }
@@ -219,6 +239,8 @@ body.theme-dark .ico-courant { color: #b9b1a2; } body.theme-dark .ico-peu { colo
     .rg-livres :where(li) > button { gap: 0 .7rem; padding: .7rem 0; }
     .rg h1.rg-titre { font-size: 2.05rem; }
 }
+/* Un écran très bas (téléphone couché) : toute la place est pour le texte. */
+@media (max-height: 520px) { .rg-cherche, .rg-parties { position: static; } #rg { --rg-barre: 1rem; } html:has(#rules-screen:not(.hidden)) { scroll-padding-top: 1rem; } }
 @media (prefers-reduced-motion: reduce) { .rg-vise { animation: none; } .bb .rg-plus:hover { transform: none; } }
 
 /* Un visiteur lit tout, mais ne crée rien. */

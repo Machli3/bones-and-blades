@@ -156,6 +156,8 @@
             lireEnEdition(r.ed);
             if (RAYONS[r.cat]) aller({ v: 'rayon', cat: r.cat }); else afficher(vue, true);
         });
+        // En descendant, la recherche reste en haut : la feuille de style veut savoir quand on a quitté l'en-tête.
+        new IntersectionObserver(([x]) => $('rg').classList.toggle('rg-descendu', !x.isIntersecting && x.boundingClientRect.top < 0)).observe(scr.querySelector('.rg-haut'));
         scr.addEventListener('click', clic);
         scr.addEventListener('keydown', (e) => { if (e.key === 'Escape') fermerMemo(); });
 
@@ -389,17 +391,19 @@
     const valeurs = (f, e) => [].concat(f.get(e)).filter(v => v !== '' && v != null);
 
     async function rayon(v) {
-        const cat = dernierRayon = RAYONS[v.cat] ? v.cat : 'monsters', R = RAYONS[cat], visiteur = document.body.classList.contains('est-visiteur');
+        // Un rayon propre à une édition (les bottes d'armes) n'existe pas dans l'autre.
+        const la = (c) => RAYONS[c] && (!RAYONS[c].edition || RAYONS[c].edition === window.SRD.getEdition());
+        const cat = dernierRayon = la(v.cat) ? v.cat : v.cat === 'masteries' ? 'equipment' : 'monsters', R = RAYONS[cat], visiteur = document.body.classList.contains('est-visiteur');
         v.cat = cat;
         fiches = await window.SRD.category(cat);
         nombres = {};
-        (await window.SRD.index()).forEach(e => { nombres[e.c] = (nombres[e.c] || 0) + 1; });
+        (await window.SRD.index()).forEach(e => { if (!e.sous) nombres[e.c] = (nombres[e.c] || 0) + 1; });      // une sous-classe n'est pas une classe de plus
         raccourci = R.perso ? R.perso(fiches) : null;
         const creer = `<div class="rg-actions rg-creer"><button type="button" class="bb-btn bb-btn-plein" data-creer="${cat}">Créer ${R.un}</button><button type="button" class="bb-lien" data-creer="${cat}" data-action="coller">Coller un texte</button>
             ${R.aussi ? `<button type="button" class="bb-lien" data-creer="${R.aussi[0]}">Créer ${R.aussi[1]}</button>` : ''}</div>`;
         const vide = `<section class="rg-vide"><h2>Le rayon est vide</h2><p>${visiteur ? 'Ce rayon se remplit avec ce que chaque table apporte : connecte-toi pour créer ou importer tes contenus.'
             : `Ici, c’est ta table qui apporte ses livres : crée ${R.un}, colle un texte que tu as, ou importe le pack d’un ami (en haut à droite).`}</p>${creer}</section>`;
-        return `<div class="rg-rayons"><nav aria-label="Rayons">${ORDRE.map(c => `<div class="rg-rayon${c === cat ? ' is-on' : ''}">${va({ v: 'rayon', cat: c }, `${esc(nomRayon(c))}<span>${nombres[c] || ''}</span>`, c === cat ? ' aria-current="page"' : '')}<button type="button" class="rg-plus rg-creer" data-creer="${c}" aria-label="Créer ${RAYONS[c].un}" title="Créer ${RAYONS[c].un}">+</button></div>`).join('')}</nav>
+        return `<div class="rg-rayons"><nav aria-label="Rayons">${ORDRE.filter(la).map(c => `<div class="rg-rayon${c === cat ? ' is-on' : ''}">${va({ v: 'rayon', cat: c }, `${esc(nomRayon(c))}<span>${nombres[c] || ''}</span>`, c === cat ? ' aria-current="page"' : '')}<button type="button" class="rg-plus rg-creer" data-creer="${c}" aria-label="Créer ${RAYONS[c].un}" title="Créer ${RAYONS[c].un}">+</button></div>`).join('')}</nav>
             <section><div class="rg-tete"><h1 class="rg-titre">${esc(nomRayon(cat))}</h1>${fiches.length ? creer : ''}</div>${fiches.length ? `<div id="rg-tri"><input type="search" id="rg-mot" placeholder="Un mot du nom" aria-label="Chercher dans ce rayon" autocomplete="off"><div id="rg-facettes"></div></div><div id="rg-livres"></div>` : vide}</section></div>`;
     }
     /** Dans une même ligne, les choix s'ajoutent (niveau 1 OU 2) ; d'une ligne à l'autre, ils se combinent (ET). */
@@ -435,7 +439,7 @@
         const groupes = [];
         l.forEach(({ e }) => { const g = rg.titre ? rg.titre(e) : ''; if (!groupes.length || groupes[groupes.length - 1].g !== g) groupes.push({ g, l: [] }); groupes[groupes.length - 1].l.push(e); });
         $('rg-livres').innerHTML = groupes.map(({ g, l }) => `${g ? `<h2 class="rg-groupe">${esc(g)}</h2>` : ''}<ul class="rg-livres">${l.map(e =>
-            `<li><button type="button" aria-expanded="false" data-id="${esc(e.id)}">${R.icone ? window.Icones.svg(...R.icone(e)) || '<i></i>' : ''}<strong>${esc(e.name)}</strong><span>${e.source === 'perso' ? '<em>créé par toi</em> ' : ''}${esc(R.resume(e).filter(Boolean).join(', '))}</span></button><div class="rg-detail" hidden></div></li>`).join('')}</ul>`).join('')
+            `<li><button type="button" aria-expanded="false" data-id="${esc(e.id)}">${R.vignette ? R.vignette(e) : R.icone ? window.Icones.svg(...R.icone(e)) || '<i></i>' : ''}<strong>${esc(e.name)}</strong><span>${e.source === 'perso' ? '<em>créé par toi</em> ' : ''}${esc(R.resume(e).filter(Boolean).join(', '))}</span></button><div class="rg-detail" hidden></div></li>`).join('')}</ul>`).join('')
             || '<p class="rg-vide">Rien ne correspond. <button type="button" class="bb-lien" data-tri="effacer">Tout effacer</button></p>';
         if (cle) { const b = $('rg-facettes').querySelector(`[data-f="${cle[0]}"][data-i="${cle[1]}"]`); if (b) b.focus({ preventScroll: true }); }
     }

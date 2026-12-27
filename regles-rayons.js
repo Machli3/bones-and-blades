@@ -104,12 +104,17 @@
             facettes: [
                 { k: 'genre', nom: 'Genre', forme: 'mots', ordre: Object.values(EQUIP), get: e => EQUIP[e.category] || maj(e.type || e.category) },
                 { k: 'prix', nom: 'Prix', forme: 'mots', ordre: PRIX, get: tranche },
+                { k: 'botte', nom: 'Botte', forme: 'mots', plus: true, get: e => e.category === 'weapon' && e.mastery_name || [] },
                 { k: 'arme', nom: 'Pour les armes', forme: 'mots', plus: true, get: e => e.category !== 'weapon' ? [] : [e.weapon_category === 'Martial' ? 'De guerre' : 'Courante', e.weapon_range === 'Ranged' ? 'À distance' : 'Corps à corps'] }],
             ranger: [{ nom: 'genre', val: e => { const i = Object.keys(EQUIP).indexOf(e.category); return i < 0 ? 9 : i; }, titre: e => EQUIP[e.category] || maj(e.type) || 'Autres' }, parNom,
                 { nom: 'prix', val: e => { const p = enPo(e.cost); return p == null ? 1e9 : p; }, titre: e => tranche(e).length ? tranche(e) : 'Prix non précisé' }],
             icone: e => [EQUIP[e.category]],
             resume: e => [degats(e), e.cost]
         },
+        masteries: { un: 'une botte', plusieurs: 'bottes', edition: '2024',
+            vignette: e => `<img class="rg-vignette" src="fiche/bottes/${window.SRD.dessinBotte(e)}.webp" alt="" width="512" height="512">`,
+            facettes: [{ k: 'quand', nom: 'Elle sert', forme: 'mots', get: e => ({ rate: 'Quand tu rates', toujours: 'À chaque attaque' })[e.quand] || 'Quand tu touches' }],
+            resume: e => [(e.weapons || []).join(', ')] },
         spells: {
             un: 'un sort', plusieurs: 'sorts',
             facettes: [
@@ -165,5 +170,5 @@
         } catch (e) { return null; }
     }
 
-    window.ReglesRayons = { RAYONS, ORDRE: ['monsters', 'magic-items', 'equipment', 'spells', 'classes', 'races', 'backgrounds', 'feats'], fraction };
+    window.ReglesRayons = { RAYONS, ORDRE: ['monsters', 'magic-items', 'equipment', 'masteries', 'spells', 'classes', 'races', 'backgrounds', 'feats'], fraction };
 })();

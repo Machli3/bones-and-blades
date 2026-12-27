@@ -59,6 +59,14 @@
         });
         return { entree: e, manque: nommer(e, { name: 'le nom', desc: 'la description' }) };
     }
+    /** Une botte d'arme : son nom, son effet, et le moment où elle sert, lu dans l'effet. */
+    function lireBotte(texte) {
+        const { entree: e } = lireEtat(texte), t = plat((e.desc || []).join(' '));
+        const armes = (e.desc || []).findIndex(l => /^armes? ?:/.test(plat(l)));
+        if (armes >= 0) e.weapons = e.desc.splice(armes, 1)[0].replace(/^[^:]*:/, '').replace(/\.$/, '').split(/,| et /).map(x => x.trim()).filter(Boolean);
+        e.quand = /\b(?:rate[rz]?|manque[rz]?) (?:une creature|la cible|sa cible|votre cible)|(?:attaque|coup)\b[^.]{0,40}\b(?:rate|manque|echoue)\b/.test(t) ? 'rate' : /\b(?:touche[rz]?|blesse[rz]?)\b/.test(t) || !t ? 'touche' : 'toujours';
+        return { entree: e, manque: nommer(e, { name: 'le nom', desc: 'son effet' }) };
+    }
     function lireEtat(texte) {
         const [nom, ...reste] = lignesDe(texte);
         const e = { name: titre(nom || ''), desc: reste.filter((l, i) => i > 1 || !/^\[.*\]$/.test(l)) };
@@ -125,6 +133,7 @@
             const portee = d.match(/(\d+(?:[.,]\d+)?) ?m? ?\/ ?(\d+(?:[.,]\d+)?) ?m?\b/);
             if (portee) { e.range_normal = nombre(portee[1]); e.range_long = nombre(portee[2]); }
             const botte = BOTTES.find(([, mot]) => new RegExp(`\\b${mot}\\b`).test(d)); if (botte) e.mastery = botte[0];
+            else { const b = window.SRD.homebrew.list('masteries').find(x => d.includes(plat(x.name))); if (b) e.mastery = b.id; }
             e.weapon_range = /\ba distance\b/.test(tout) || (props.includes('munitions')) ? 'Ranged' : 'Melee';
             if (/\bde guerre\b/.test(tout)) e.weapon_category = 'Martial'; else if (/\bcourantes?\b/.test(tout)) e.weapon_category = 'Simple';
         } else if ((m = d.match(/(?:\bca\b|classe d'armure)[ :.|]*\+? ?(\d{1,2})|\b(1\d) ?\+ ?(?:mod[a-z.]*\.? ?(?:de )?)?dex|\| ?(1\d) ?\| ?(?:for|str|[—–-])|\|? ?\+ ?(2)\b(?=[ |]|$)/)) && (m[1] || m[2] || m[3] || /bouclier/.test(tout))) {
@@ -306,10 +315,11 @@
         let cible = null;                                            // « Options de métamagie » : la suite complète l'aptitude « Métamagie »
         for (let i = 0; i < lignes.length; i++) {
             const l = lignes[i], suivante = lignes[i + 1], num = l.length < 80 && l.match(TITRE_NIVEAU), k = cleNom(l);
-            const seul = l.length <= 70 && !/[.!?:;,]$/.test(l) && !l.startsWith('•') && !l.includes('|');
+            const phrase = /^(?:vous|tu) (?:\S+ )?\S+(?:ez|es|as)\b/.test(plat(l));          // « Vous gagnez l'immunité… » : une phrase sans point, pas un titre
+            const seul = !phrase && l.length <= 70 && !/[.!?:;,]$/.test(l) && !l.startsWith('•') && !l.includes('|');
             let nom = null, niveau;
             if (num) { nom = num[2]; niveau = Number(num[1]); }
-            else if (!numerotes && table.size ? seul && (table.has(k) || (estTitre(l, suivante) && proche(k))) : !numerotes && (estTitre(l, suivante) || (/^sorts d(?:e|u|es)? /.test(k) && suivante?.includes('|')))) { nom = l; niveau = table.get(k) ?? table.get(proche(k)); }
+            else if (!numerotes && table.size ? seul && (table.has(k) || (estTitre(l, suivante) && proche(k))) : !numerotes && ((!phrase && estTitre(l, suivante)) || (/^sorts d(?:e|u|es)? /.test(k) && suivante?.includes('|')))) { nom = l; niveau = table.get(k) ?? table.get(proche(k)); }
             // Après les aptitudes viennent les sous-classes : elles se collent à part.
             else if ((connus.length || /^sous classes d/.test(k)) && out.length > 2 && seul && FAMILLES.test(k) && estTitre(l, suivante) && (PLURIEL.test(k) || out.some(a => a.level >= 9))) { reste = l; apres = lignes.slice(PLURIEL.test(k) ? i + 1 : i); break; }
             const dite = !nom && seul && k.match(/^options d(?:e|u|es) (.+)$/), suite = dite && out.find(a => cleNom(a.name) === dite[1]);
@@ -424,7 +434,7 @@
     }
 
     Object.assign(window.CollerTexte, {
-        lireDon, lireEtat, lireObjetMagique, lireEquipement, lireHistorique,
+        lireDon, lireEtat, lireBotte, lireObjetMagique, lireEquipement, lireHistorique,
         lireRace: (t) => lireRace(t, false), lireSousRace: (t) => lireRace(t, true), lireClasse, lireSousClasse
     });
 })();

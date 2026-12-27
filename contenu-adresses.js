@@ -13,7 +13,7 @@
 (function () {
     'use strict';
     const NOMS = { classes: 'classes', subclasses: 'sous-classes', races: 'races', subraces: 'sous-races', backgrounds: 'historiques', feats: 'dons',
-        spells: 'sorts', 'magic-items': 'objets-magiques', equipment: 'equipement', monsters: 'monstres', conditions: 'etats' };
+        spells: 'sorts', 'magic-items': 'objets-magiques', equipment: 'equipement', masteries: 'bottes', monsters: 'monstres', conditions: 'etats' };
     const ici = () => (history.state && history.state.contenu) || null;
     let muet = null;                      // un retour voulu par le site : rien à redessiner
 

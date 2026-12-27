@@ -31,6 +31,9 @@
 .hb-check--large { display: flex; align-items: flex-start; padding: .35rem 0; }
 .hb-check--large input { flex: none; margin-top: .15rem; }
 .hb-check--large .hb-note { display: block; margin: 0; }
+.hb-trouve { padding-bottom: .4rem; border-bottom: 1px solid color-mix(in srgb, var(--trait) 50%, transparent); }
+.hb-trouve summary { width: fit-content; min-height: 2.6rem; line-height: 2.6rem; margin-left: 1.9rem; color: var(--or); cursor: pointer; }
+.hb-trouve .rg-detail { max-width: 42rem; margin: .2rem 0 .6rem .4rem; padding-left: 1.5rem; border-left: 3px solid var(--trait); }
 .hb-note { margin: 0; font-style: italic; opacity: .85; }
 .hb-abil { display: grid; grid-template-columns: repeat(auto-fit, minmax(6.4rem, 1fr)); gap: .6rem; }
 .hb-abil label { display: block; text-align: center; font-size: .98rem; }
@@ -39,6 +42,18 @@
 .hb-chip { display: inline-flex; align-items: center; gap: .6rem; min-height: 2.75rem; padding: .3rem .9rem; background: var(--creux); border: 1.5px solid var(--trait); border-radius: 12px 4px 11px 5px / 5px 11px 4px 12px; cursor: pointer; }
 .hb-chip:hover, .hb-chip:has(:checked) { border-color: var(--or); }
 .hb-compo { display: grid; gap: .6rem; }
+/* Les capacités d'une classe, rangées par niveau. */
+.hb-niveau { margin: 1.6rem 0 .9rem; padding-bottom: .15rem; border-bottom: 2px solid var(--trait); font: 400 1.6rem/1.2 var(--bb-capitales); color: var(--or); }
+.hb-niveau:first-child { margin-top: .4rem; }
+.hb-au-niveau { display: flex; flex: none; align-items: center; gap: .4rem; }
+.bb .hb-named[data-level] .hb-named-name { font-size: 1.25rem; }
+@media (max-width: 560px) { .hb-named[data-level] .hb-named-head { flex-wrap: wrap; } .hb-named[data-level] .hb-named-name { flex-basis: 100%; } }
+/* Le dessin d'une botte d'arme. */
+.hb-dessins { display: grid; grid-template-columns: repeat(auto-fill, minmax(5.5rem, 1fr)); gap: .6rem; }
+.hb-dessins label { position: relative; display: grid; place-items: center; padding: .4rem; border: 1.5px solid transparent; border-radius: 12px 4px 11px 5px / 5px 11px 4px 12px; cursor: pointer; }
+.hb-dessins label:hover, .hb-dessins label:has(:checked) { border-color: var(--or); background: var(--creux); }
+.hb-dessins label:has(:focus-visible) { outline: 2px solid var(--or); outline-offset: 2px; }
+.hb-dessins input { position: absolute; opacity: 0; } .hb-dessins img { width: 100%; height: auto; }
 .hb-named-row { padding: .3rem 0 1rem 1rem; margin-bottom: .6rem; border-left: 3px solid var(--trait); }
 .hb-named-head { display: flex; align-items: center; gap: .6rem; margin-bottom: .5rem; }
 .hb-named-name { flex: 1; min-width: 0; }
