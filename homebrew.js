@@ -746,16 +746,16 @@
     }
 
     /** Sous chaque trait : ce que la fiche fera toute seule d'après son texte. Relu à chaque frappe. */
-    function montrerCompris(row) {
+    function montrerCompris(row, classe) {
         const recu = row.querySelector('.hb-recu'); if (!recu || !window.CapacitesAuto) return;
-        const val = (k) => row.querySelector(`[data-nk="${k}"]`).value, A = window.CapacitesAuto, l = A.dire(A.lire(val('name'), val('text').split('\n'), 20));
+        const val = (k) => row.querySelector(`[data-nk="${k}"]`).value, A = window.CapacitesAuto, l = A.dire(A.lire(val('name'), val('text').split('\n'), 20), classe);
         recu.innerHTML = l.length ? `<p>La fiche s’en occupe : ${esc(l.join(' ; '))}.</p>` : '';
     }
 
     function wireForm(box, type) {
         if (['races', 'subraces', 'classes', 'subclasses'].includes(type)) {
-            box.querySelectorAll('.hb-named-row').forEach(montrerCompris);
-            box.querySelectorAll('.hb-named').forEach(w => w.addEventListener('input', (e) => { const r = e.target.closest('.hb-named-row'); if (r) montrerCompris(r); }));
+            const classe = /class/.test(type); box.querySelectorAll('.hb-named-row').forEach(r => montrerCompris(r, classe));
+            box.querySelectorAll('.hb-named').forEach(w => w.addEventListener('input', (e) => { const r = e.target.closest('.hb-named-row'); if (r) montrerCompris(r, classe); }));
         }
         box.querySelectorAll('[data-hb]').forEach(b => b.addEventListener('click', (ev) => {
             const act = b.dataset.hb;

@@ -24,7 +24,7 @@
 
     // ---------- Se transformer ----------
     // Le niveau de druide, qu'il soit écrit (« Druide 4 / Clerc 1 ») ou non (« Druide », niveau 4).
-    const niveauDruide = (P) => !/druide/i.test(P.classe) ? 0 : +(P.classe.match(/druide\D*?(\d+)/i) || [])[1] || (/\d/.test(P.classe) ? 0 : P.niveau);
+    const niveauDruide = (P) => !/druide/i.test(P.classe) ? 0 : +(P.classe.match(/druide(?: 20[12]4)?\D*?\b(\d{1,2})\b/i) || [])[1] || (/\b\d{1,2}\b/.test(P.classe) ? 0 : P.niveau);
     const estLune = () => !!document.querySelector('#fenetre [name=lune]')?.checked;
     /** Les utilisations de Forme sauvage. Un druide qui n'a pas encore son compteur le reçoit : 2, puis en 5.5e 3 au niveau 6 et 4 au niveau 17. */
     const compteur = () => M.P.capacites.find(c => /^formes? sauvages?\s*(\(.*)?$/i.test(c.nom));

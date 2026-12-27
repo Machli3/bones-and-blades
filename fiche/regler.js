@@ -4,17 +4,33 @@
 (function () {
     const { esc, V } = M, A = window.CapacitesAuto, F = window.FICHE, cle = (t) => String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
     const edition = () => (M.edition === '5.5e' ? '2024' : '2014'), mod = (k) => Math.floor((M.P.scores[k] - 10) / 2), pb = () => 2 + Math.floor((M.P.niveau - 1) / 4);
-    const miens = () => { try { return (JSON.parse(localStorage.getItem('dnd-homebrew')) || {}).spells || []; } catch { return []; } };
+    const perso = (quoi) => { try { return (JSON.parse(localStorage.getItem('dnd-homebrew')) || {})[quoi] || []; } catch { return []; } }, miens = () => perso('spells');
+
+    // ---------- La classe dont vient une capacité : son niveau et sa table ----------
+    /** « Barbare 5 / Moine 2 » → [{ nom: 'barbare', niveau: 5 }, …] ; « Barbare » seul prend le niveau du personnage. */
+    const mesClasses = () => { const l = String(M.P.classe || '').split(/[\/,+]/).map(x => x.trim()).filter(Boolean); return l.map(x => ({ nom: cle(x.replace(/\(.*?\)|\d+/g, '')), niveau: +(x.match(/\b\d{1,2}\b/) || [])[0] || (l.length === 1 ? M.P.niveau : 1) })); };
+    function classeDe(c) {
+        if (c.type === 'espece' || c.type === 'race') return null; const l = mesClasses(), n = cle(c.nom).replace(/ *\(.*/, '');
+        const a = (e) => (e.features || []).some(f => cle(f.name).replace(/ *\(.*/, '') === n), bonne = (e) => !e.edition || e.edition === edition(), classes = perso('classes').filter(bonne);
+        for (const x of l) { const e = classes.find(y => { const m = cle(String(y.name).replace(/ \(?20(?:14|24)\)?$/, '')); return m === x.nom || x.nom.startsWith(m + ' '); }); if (e && (a(e) || perso('subclasses').some(s => bonne(s) && [e.id, e.name].includes(s.parent) && a(s)))) return { e, niveau: x.niveau }; }
+        return null;
+    }
+    const niveauDe = (c) => classeDe(c)?.niveau || M.P.niveau;
+    /** Le nombre écrit dans la colonne de la table, au niveau atteint. Infinity : « illimitées ». */
+    function colonne(c, nom, exact) {
+        const x = classeDe(c), col = x && (x.e.level_columns || []).find(y => { const l = cle(y.label); return l === nom || (!exact && l.length > 2 && (nom.includes(l) || l.includes(nom))); }); if (!col) return 0;
+        let v = ''; (x.e.levels || []).filter(r => +r.level <= x.niveau).sort((a, b) => a.level - b.level).forEach(r => { v = r.class_specific?.[col.key] ?? v; }); return /illimit/i.test(v) ? Infinity : parseInt(v, 10) || 0;
+    }
 
     // ---------- Lire, une seule fois par texte ----------
     const lus = new Map();
-    const lire = M.lireCapacite = (c) => { const o = c.src?.auto?.option || '', k = [c.nom, M.P.niveau, o, c.desc].join('\u0000'); if (!lus.has(k)) { if (lus.size > 400) lus.clear(); lus.set(k, A.lire(c.nom, c.desc, M.P.niveau, o)); } return lus.get(k); };
+    const lire = M.lireCapacite = (c) => { const o = c.src?.auto?.option || '', n = niveauDe(c), k = [c.nom, n, o, c.desc].join('\u0000'); if (!lus.has(k)) { if (lus.size > 400) lus.clear(); lus.set(k, A.lire(c.nom, c.desc, n, o)); } return lus.get(k); };
     /** Le choix (le dragon…) dont dépend cette capacité : le sien, celui du trait qu'elle cite, ou le seul qui existe. */
     function option(c) {
         if (lire(c).option) return lire(c); const l = M.P.capacites.filter(x => x !== c && x.src?.auto?.option && lire(x).option?.type);
-        const x = l.find(y => cle(c.desc).includes(cle(y.nom))) || (l.length === 1 ? l[0] : null); return x ? lire(x) : null;
+        const x = l.find(y => cle(c.desc).includes(cle(y.nom))) || (l.length === 1 && c.type === 'espece' ? l[0] : null); return x ? lire(x) : null;
     }
-    const combien = (f) => f.n || Math.max(1, f.pb ? pb() : mod(f.mod));
+    const combien = (f, c) => (f.colonne ? colonne(c, f.colonne) : f.n && colonne(c, cle(c.nom), true)) || (f.parNiveau ? f.parNiveau * niveauDe(c) + (f.plus || 0) : f.colonne ? f.n : f.n || Math.max(1, f.pb ? pb() : mod(f.mod) + (f.plus || 0)));
 
     // ---------- Ce qu'une capacité donne : ajouter (vrai si ça manquait), retirer ----------
     const liste = (t) => String(t || '').split(/[,;]/).map(x => x.trim()).filter(Boolean);
@@ -43,8 +59,10 @@
     /** Une capacité, remise d'accord avec son texte. Rend ce qui a changé, en mots. */
     function suivre(c) {
         const r = lire(c), dit = [], a = c.src.auto || (c.src.auto = { mis: {} }), P = M.P; a.mis = a.mis || {};
-        const max = r.fois ? combien(r.fois) : 0;
-        if (max && a.max !== max) {
+        const max = r.fois ? combien(r.fois, c) : 0;
+        // Plus de limite à ce niveau (« illimitées »), ou un nombre qu'on avait mal compris : le compteur s'en va.
+        if ((max === Infinity || !r.fois) && a.max) { if (+c.max === a.max) { c.max = 0; c.actuel = 0; if (max === Infinity) dit.push('utilisations illimitées'); } a.max = 0; }
+        else if (max && max !== Infinity && a.max !== max) {
             if (a.max == null ? !+c.max : +c.max === a.max) {
                 const avant = +c.max || 0; c.actuel = avant ? Math.max(0, Math.min(max, +c.actuel + max - avant)) : max; c.max = max; dit.push(`${max} utilisation${max > 1 ? 's' : ''}${avant ? '' : ', repos ' + r.repos}`);
                 if (!avant) { c.repos = r.repos; if (r.courtRend) a.courtRend = r.courtRend; }
