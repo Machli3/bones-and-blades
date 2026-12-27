@@ -7,9 +7,16 @@
 /* --- Une fenêtre du reste du site, ouverte par-dessus la fiche (atelier.js) --- */
 
 /* Le temps que la fiche se charge */
-#fiche > .attente { position: fixed; inset: 38vh 0 auto; margin: 0; text-align: center; font: 1.4rem var(--bb-capitales, Georgia, serif); opacity: .75; }
+#fiche > .attente { position: fixed; inset: 0; display: grid; align-content: center; justify-items: center; gap: 1.1rem; margin: 0; text-align: center; font: italic 1.35rem/1.3 var(--bb-texte, Georgia, serif); }
+#fiche > .attente span { display: grid; place-items: center; box-sizing: border-box; width: 8rem; height: 8rem; padding-top: .3rem; background: url("gravures/aquarelle-d20-or.webp") center / contain no-repeat; font: normal 2rem/1 var(--bb-capitales, Georgia, serif); color: #2b1a0c; animation: attente-roule 2.2s cubic-bezier(.45,.05,.3,1) infinite; }
+@keyframes attente-roule { 0% { transform: rotate(0deg) scale(1); } 45% { transform: rotate(250deg) scale(.88); } 62% { transform: rotate(372deg) scale(1.06); } 72%, 100% { transform: rotate(360deg) scale(1); } }
 
 /* ---------- Police pour la dyslexie (menu, Affichage) : jamais à l'impression ---------- */
 @font-face { font-family: 'OpenDyslexic'; src: url('../fonts/OpenDyslexic-Regular.woff2') format('woff2'); font-weight: 400; font-display: swap; }
 @font-face { font-family: 'OpenDyslexic'; src: url('../fonts/OpenDyslexic-Bold.woff2') format('woff2'); font-weight: 700; font-display: swap; }
 @media screen { html.police-dyslexie body, html.police-dyslexie body :where(:not(svg, svg *, canvas)) { font-family: 'OpenDyslexic', Verdana, sans-serif !important; } }
+
+/* Le papier ou le cuir, dès l'attente (ecran.js pose ensuite le fond choisi). */
+#fiche:has(> .attente) { background: none; }
+body:has(> #fiche > .attente) { background: radial-gradient(ellipse at center, rgba(146,104,52,.24) 40%, rgba(94,58,22,.42) 100%), url("fonds/velin.webp"), #cfb381; }
+body.theme-dark:has(> #fiche > .attente) { background: radial-gradient(ellipse at center, transparent 50%, rgba(0,0,0,.3) 100%), url("fonds/cuir.webp"), #1c140f; }

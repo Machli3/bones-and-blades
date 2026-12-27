@@ -85,12 +85,8 @@ window.SupaAuth = {
     currentUser: null,
 
     async getUser() {
-        const { data: { user } } = await _supabase.auth.getUser();
-        if (user) { this.currentUser = user; return user; }
-        // `getUser` interroge le serveur : hors ligne, il ne répond rien. La
-        // session déjà gardée par supabase-js fait alors foi, sinon recharger
-        // la page sans réseau renverrait le joueur à l'écran de connexion — et
-        // ses modifications en attente seraient hors de portée.
+        // La session gardée sur l'appareil suffit pour afficher la page tout de
+        // suite, même hors ligne. C'est la base qui vérifie ensuite chaque demande.
         try {
             const { data: { session } } = await _supabase.auth.getSession();
             this.currentUser = (session && session.user) || null;

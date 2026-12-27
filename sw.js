@@ -1,9 +1,13 @@
 // =====================================================
-// Service worker — stratégie RÉSEAU D'ABORD, avec repli sur le cache :
-//   • en ligne : toujours la version fraîche (et on met le cache à jour) ;
-//   • réseau muet plus de 2,5 s : on sert la version en cache sans attendre
-//     (la réponse du réseau, quand elle arrive, rafraîchit quand même le cache) ;
-//   • hors ligne : la dernière version en cache.
+// Service worker : LA MÉMOIRE D'ABORD.
+//   • ce qui est dans le cache de cette version s'affiche tout de suite, sans
+//     attendre le réseau : la fiche compte plus de 80 fichiers ;
+//   • ce qui n'y est pas encore vient du réseau, puis y est rangé ;
+//   • sur l'ordinateur de travail (localhost), réseau d'abord : on voit
+//     toujours ses dernières modifications.
+//
+// Conséquence : CHANGER `VERSION` À CHAQUE PUBLICATION, sinon les joueurs
+// gardent l'ancienne.
 //
 // À l'installation, l'essentiel est mis en cache : une fiche s'ouvre hors
 // ligne dès la première visite, même si le joueur n'a pas tout parcouru.
@@ -15,7 +19,7 @@
 // `srd-data-v3` appartient à srd-data.js (les règles hors connexion) : on n'y
 // touche jamais, ni pour écrire ni pour purger.
 // =====================================================
-const VERSION = 'v37';
+const VERSION = 'v38';
 const CACHE = 'dnd-companion-' + VERSION;
 const DELAI_RESEAU = 2500;
 // Le seul fichier d'ailleurs qu'on garde : sans lui, un joueur connecté ne retrouve pas ses personnages hors ligne.
@@ -29,7 +33,7 @@ const CONNEXION = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
 const ESSENTIEL = [
     './', './index.html',
     './style.css', './themes.css', './style-modele.css', './style-menu.css', './style-decor.css', './style-vitrine.css', './style-connexion.css', './fiche/traits.css', './style-accueil.css', './accueil-persos.js', './fiche/index.html',
-    './toasts.js', './charger.js', './dialogues.js', './auth.js', './effets.js',
+    './toasts.js', './charger.js', './dialogues.js', './arrivees.js', './auth.js', './effets.js',
     './srd-data.js', './contenu-compte.js', './edition.js', './srd-autocomplete.js', './calcul.js', './script.js', './jets.js',
     './armor.js', './etats.js', './menu-imprimer.js', './menu.js', './cosmetics.js', 
     './multiclasse.js', './lancer-sort.js', './effets-actifs.js', './formes.js', './stats-des.js',
@@ -45,14 +49,14 @@ const ESSENTIEL = [
     './style-imprimer.css', './style-fiche.css',
     // La fiche elle-même (dossier fiche/). Les dés 3D, trop lourds, entrent dans le cache quand ils servent.
     './fiche/encre.js', './fiche/dessins.js', './fiche/betes-donnees.js', './fiche/objets-donnees.js', './fiche/calculs.js', './fiche/nettoyer.js', './fiche/donnees.js', './fiche/contenu.js',
-    './fiche/ecran.js', './fiche/table.js', './fiche/etats.js', './fiche/livre-anime.js', './fiche/livre.js', './fiche/recherche.js', './fiche/reserves.js', './fiche/preparer.js',
+    './fiche/lien.js', './fiche/invite.js', './fiche/ecran.js', './fiche/table.js', './fiche/etats.js', './fiche/livre-anime.js', './fiche/livre.js', './fiche/recherche.js', './fiche/reserves.js', './fiche/preparer.js',
     './fiche/cartes.js', './fiche/betes.js', './fiche/ligne.js', './fiche/ligne-mj.js', './fiche/ligne-joueur.js', './fiche/groupe.js', './fiche/glisser.js', './fiche/pieces.js',
     './fiche/seance.js', './fiche/butin.js', './fiche/mj.js', './fiche/mj-tables.js', './fiche/mj-combat.js', './fiche/mj-banque.js', './fiche/monstres.js', './fiche/rencontres.js',
     './fiche/sac.js', './fiche/arranger.js', './fiche/complements.js', './fiche/menu.js', './fiche/atelier.js', './fiche/personnage.js', './fiche/carte-image.js', './fiche/arcanes.js',
     './fiche/lecture.js', './fiche/notifs.js', './fiche/mouvement.js', './fiche/trajet.js', './fiche/des-3d.js', './fiche/historique.js', './fiche/deplacer.js', './fiche/resultat.js',
     './fiche/trophees.js', './fiche/gestes.js', './fiche/style-modele.css', './fiche/ecran.css', './fiche/livre.css', './fiche/groupe.css', './fiche/mj.css', './fiche/persos.css',
     './fiche/clair.css', './fiche/mouvement.css', './fiche/des-3d.css', './fiche/resultat.css', './fiche/fiche.css', './fiche/personnage.css', './fiche/trophees.css', './fiche/menu.css',
-    './fiche/gravures/sceau.webp', './fiche/gravures/sceau-or.webp', './fiche/gravures/soleil.webp', './fiche/fonds/cuir.webp',
+    './fiche/gravures/aquarelle-d20-or.webp', './fiche/gravures/sceau.webp', './fiche/gravures/sceau-or.webp', './fiche/gravures/soleil.webp', './fiche/fonds/cuir.webp',
     './manifest.webmanifest', './IMG/logo-192.png', './IMG/fonds/cuir.webp', './IMG/fonds/velin.webp', './fiche/partage/favicon.ico', './fiche/partage/icone-192.png',
     './fonts/OpenDyslexic-Regular.woff2', './fonts/OpenDyslexic-Bold.woff2'
 ];
@@ -80,6 +84,13 @@ self.addEventListener('message', (e) => {
 
 /** Dans le cache. Une page y est rangée une fois : « ?perso=… » ne change que ce qu'elle affiche. */
 const enCache = (req) => caches.match(req).then(hit => hit || (req.mode === 'navigate' ? caches.match(req, { ignoreSearch: true }) : undefined));
+
+/** La mémoire de CETTE version d'abord : jamais un mélange de deux versions. */
+async function memoireDAbord(req) {
+    const c = await caches.open(CACHE);
+    const hit = await c.match(req, { ignoreSearch: req.mode === 'navigate' });
+    return hit || reseauDAbord(req);
+}
 
 /** Réseau d'abord ; le cache prend le relais au bout de DELAI_RESEAU ou en cas d'échec. */
 function reseauDAbord(req) {
@@ -114,5 +125,6 @@ self.addEventListener('fetch', (e) => {
     if (req.method !== 'GET') return;
     const url = new URL(req.url);
     if (url.origin !== self.location.origin && req.url !== CONNEXION) return;          // CDN / Supabase : laisser passer
-    e.respondWith(reseauDAbord(req));
+    const chezMoi = ['localhost', '127.0.0.1'].includes(self.location.hostname);
+    e.respondWith(chezMoi ? reseauDAbord(req) : memoireDAbord(req));
 });

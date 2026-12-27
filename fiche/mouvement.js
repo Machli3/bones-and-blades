@@ -43,7 +43,7 @@
         const b = f.querySelector('.bandeau'); if (b) poser(b, 0, { transform: 'translateY(-1.6rem)' }, 520);
         const m = f.querySelector('.medaillon'); if (m) poser(m, 180, { transform: 'scale(.6) rotate(-14deg)' }, 620);
         const v = f.querySelector('.vie'); if (v) { const i = v.querySelector('.barre i'), s = v.querySelector('strong')?.firstChild; i?.animate([{ width: 0 }, { width: i.style.width }], { duration: 900, delay: 260, easing: 'ease-out', fill: 'backwards' }); if (s?.nodeType === 3) rouler({ n: s, t: s.data }, s.data.replace(/\d/g, '0')); }
-        const posables = [...f.querySelectorAll('.moment > *, .scores > div > *, .mesures.petit, .onglets, .tete-groupe, .bloc')].filter(x => { const r = x.getBoundingClientRect(); return r.width && r.top < innerHeight && !x.parentElement.closest('.bloc'); });
+        const posables = [...f.querySelectorAll('.moment > *, .scores > div > *, .mesures.petit, .onglets, .tete-groupe, .bloc, .mes-tables > :not(.grille-tables), .grille-tables > *')].filter(x => { const r = x.getBoundingClientRect(); return r.width && r.top < innerHeight && !x.parentElement.closest('.bloc'); });
         posables.forEach(x => { const r = x.getBoundingClientRect(); poser(x, 160 + Math.max(0, r.top) / innerHeight * 520 + Math.max(0, r.left) / innerWidth * 300, { transform: 'translateY(1.3rem)' }); });
         // À l'accueil : l'enseigne arrive par la gauche, les boutons par le haut, puis les héros un par un, comme des cartes qu'on pose.
         f.querySelectorAll('.enseigne > *').forEach((x, i) => poser(x, i * 70, { transform: x.tagName === 'NAV' ? 'translateY(-1rem)' : 'translateX(-1.2rem)' }));

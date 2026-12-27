@@ -115,9 +115,9 @@
         bouton.onclick = async () => { if (occupe) return; occupe = true; bouton.disabled = true; const r = await rouler([20, 6], lu()); occupe = false; if (bouton.isConnected) { voir(); if (!r) document.getElementById('dit-qualite').textContent = 'Les dés 3D ne marchent pas sur cet appareil. Les jets se feront sans eux.'; } };
     };
     document.addEventListener('click', (e) => { if (e.target.closest('[data-mes-des]')) M.choisirDes(); });
-    /** Le moteur se charge tranquillement dès qu'on ouvre une fiche, pour que le premier jet parte vite. */
+    /** Le moteur se charge une fois la fiche en place : il occupe la page un instant, et cacherait les animations d'ouverture. */
     let prevu = false;
-    M.chaufferDes = () => { if (prevu || V.ecran === 'accueil' || qualite() === 'sans') return; prevu = true; (window.requestIdleCallback || setTimeout)(() => preparer().catch(() => {}), { timeout: 3000 }); };
+    M.chaufferDes = () => { if (prevu || V.ecran === 'accueil' || qualite() === 'sans') return; prevu = true; setTimeout(() => (window.requestIdleCallback || setTimeout)(() => preparer().catch(() => {}), { timeout: 3000 }), 2200); };
     const dessiner = M.dessiner; M.dessiner = () => { dessiner(); M.chaufferDes(); };
     M.rouler = (faces) => rouler(faces);
     M.etatDes = () => ({ choix, qualite: qualite(), panne, version });

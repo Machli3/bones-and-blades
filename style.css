@@ -7000,50 +7000,33 @@ body.theme-dark .search-commande { background: linear-gradient(120deg, rgba(196,
     html.police-dyslexie body :where(:not(svg, svg *, canvas)) { font-family: 'OpenDyslexic', 'Comic Sans MS', Verdana, sans-serif !important; }
 }
 
-/* --- Écran de chargement : un d20 qui roule, une phrase au hasard --- */
-.chargement-carte { position: relative; overflow: hidden; width: min(340px, calc(100vw - 32px)); text-align: center; perspective: 1400px; }
-.chargement-d20 { display: block; width: 88px; height: 88px; margin: 2px auto 12px; color: var(--primary-color); transform-origin: 50% 52%; animation: chargementRoule 2.8s cubic-bezier(.45,.05,.3,1) infinite; }
-.chargement-d20 .d20-face { fill: rgba(196,155,53,.14); stroke: currentColor; stroke-width: 3.2; stroke-linejoin: round; }
-.chargement-d20 .d20-arete { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; opacity: .6; }
-.chargement-d20 text { font-family: 'Cinzel', Georgia, serif; font-weight: 700; font-size: 19px; fill: currentColor; }
-.chargement-titre { margin: 0 0 6px; font-family: 'Cinzel', Georgia, serif; font-size: 1.2rem; letter-spacing: .04em; color: var(--primary-color); }
-.chargement-phrase { margin: 0; min-height: 2.9em; font-style: italic; font-size: .95rem; line-height: 1.45; color: #5d4a38; }
-body.theme-dark .chargement-d20, body.theme-dark .chargement-titre { color: var(--accent-color); }
-body.theme-dark .chargement-phrase { color: #cdbb9c; }
+/* --- Écran de chargement : le dé doré des jets roule sur la page assombrie, une phrase au hasard --- */
+#loading-screen { background: rgba(16,10,6,.82); backdrop-filter: none; animation: chargementFondu .25s .15s ease-out backwards; }
+body:not(.theme-dark) #loading-screen { background: rgba(236,225,199,.9); }
+.chargement-carte { display: grid; justify-items: center; gap: 1.1rem; width: min(24rem, calc(100vw - 2rem)); text-align: center; }
+.chargement-de { display: grid; place-items: center; width: 8rem; height: 8rem; padding-top: .3rem; box-sizing: border-box; background: url("fiche/gravures/aquarelle-d20-or.webp") center / contain no-repeat; font: 2rem/1 'IM Fell English SC', Georgia, serif; color: #2b1a0c; animation: chargementRoule 2.2s cubic-bezier(.45,.05,.3,1) infinite; }
+.chargement-phrase { margin: 0; min-height: 2.6em; font: italic 1.35rem/1.3 'IM Fell English', Georgia, serif; color: #f1e4c4; }
+body:not(.theme-dark) .chargement-phrase { color: #3a2413; }
 @keyframes chargementRoule {
     0% { transform: rotate(0deg) scale(1); }
-    45% { transform: rotate(250deg) scale(.9); }
-    62% { transform: rotate(372deg) scale(1.05); }
+    45% { transform: rotate(250deg) scale(.88); }
+    62% { transform: rotate(372deg) scale(1.06); }
     72%, 100% { transform: rotate(360deg) scale(1); }
 }
 
-/* --- Le livre : ouvrir un personnage, revenir à l'accueil --- */
-.chargement-carte::before {
-    content: ''; position: absolute; inset: 0; z-index: 3; pointer-events: none; border-radius: inherit;
-    background: radial-gradient(circle at 50% 42%, rgba(196,155,53,.3) 0 13%, transparent 14%),
-                linear-gradient(135deg, var(--primary-hover, #9c3333), var(--primary-color, #7A2828) 58%, #3e1313);
-    box-shadow: inset 0 0 0 3px rgba(196,155,53,.6), inset 0 0 0 9px rgba(0,0,0,.22);
-    transform-origin: 0 50%; backface-visibility: hidden; opacity: 0;
-}
+/* --- D'une page à l'autre --- */
 /* Personnage tout neuf : l'attente couvre l'ancienne fiche jusqu'à l'assistant (index.html). */
 html.creation #loading-screen { display: flex !important; z-index: 99990; background: #e9ddc3; } html.creation body.theme-dark #loading-screen { background: #1b130e; }
 #loading-screen.est-transition { z-index: 99990; animation: chargementFondu .22s ease-out both; }
-#loading-screen.est-ouverture .chargement-carte::before,
-html.arrivee-ferme #loading-screen .chargement-carte::before { animation: livreOuvre .55s cubic-bezier(.3,.7,.2,1) .05s both; }
-#loading-screen.est-fermeture .chargement-carte::before { animation: livreFerme .4s cubic-bezier(.5,0,.6,1) both; }
 @keyframes chargementFondu { from { opacity: 0; } }
-@keyframes livreOuvre { 0% { opacity: 1; transform: rotateY(0deg); } 99% { opacity: 1; } 100% { opacity: 0; transform: rotateY(-172deg); } }
-@keyframes livreFerme { 0% { opacity: 1; transform: rotateY(-172deg); } 100% { opacity: 1; transform: rotateY(0deg); } }
 /* À l'arrivée, l'écran se dévoile en fondu — l'opacité seule : un transform
    ferait dériver les boutons fixes de la fiche pendant l'animation. */
-html.arrivee-ouvre #app-screen:not(.hidden), html.arrivee-ferme #home-screen:not(.hidden) { animation: chargementFondu .3s ease-out both; }
+html.arrivee-ouvre #app-screen:not(.hidden) { animation: chargementFondu .3s ease-out both; }
 /* Navigateurs qui savent enchaîner deux pages : un fondu plutôt qu'un blanc. */
 @view-transition { navigation: auto; }
 @media (prefers-reduced-motion: reduce) {
     @view-transition { navigation: none; }
-    .chargement-d20, #loading-screen.est-transition, .chargement-carte::before,
-    html.arrivee-ouvre #app-screen, html.arrivee-ferme #home-screen { animation: none !important; }
-    .chargement-carte::before { opacity: 0 !important; }
+    .chargement-de, #loading-screen, html.arrivee-ouvre #app-screen { animation: none !important; }
 }
 
 /* --- Corbeille des personnages (LOT 6.1) --- */

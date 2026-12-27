@@ -28,7 +28,8 @@
     <link rel="stylesheet" href="menu.css">
 </head>
 <body class="theme-dark">
-<div class="bb" id="fiche"><p class="attente" role="status">La fiche s’ouvre…</p></div>
+<script>/* Le bon thème dès l'attente ; menu.js le reprend ensuite. */ try { const t = localStorage.getItem('dnd-theme-mode') || (localStorage.getItem('dnd-theme-darkmode') === 'true' ? 'sombre' : 'clair'); document.body.classList.toggle('theme-dark', t === 'sombre' || (t === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches)); } catch (e) {}</script>
+<div class="bb" id="fiche"><p class="attente" role="status"><span aria-hidden="true">20</span>Un instant…</p></div>
 <dialog class="bb" id="fenetre"></dialog>
 <dialog class="bb" id="livre" aria-label="Mon livre"></dialog>
 <!-- « defer » : tous les fichiers arrivent ensemble, puis s'exécutent dans cet ordre. -->
