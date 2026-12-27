@@ -4591,63 +4591,6 @@ body.theme-dark .atk-picker-item em { color: #b6a484; }
    fausse information. La page s'imprime proprement, sans la
    navigation, dans les deux thèmes.
    ============================================================ */
-/* Même cadre parchemin que l'accueil et les Règles : sans fond opaque, le
-   texte flotterait sur l'image de fond et deviendrait illisible. */
-#legal-screen { padding: 18px 14px 40px; overflow-y: auto; }
-.legal-wrap {
-    max-width: 860px; margin: 0 auto; padding: 26px 26px 30px;
-    color: var(--text-color);
-    background: linear-gradient(158deg, rgba(255,253,244,0.98) 0%, rgba(242,232,206,0.97) 100%);
-    border: 1.5px solid rgba(122,40,40,0.35);
-    border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-lg), inset 0 0 0 1px rgba(196,155,53,0.25);
-}
-body.theme-dark .legal-wrap {
-    background: linear-gradient(158deg, #261e18 0%, #1d1712 100%);
-    border-color: rgba(196,155,53,0.3);
-}
-.legal-back {
-    font-family: 'Cinzel', serif; font-size: 0.8rem;
-    padding: 7px 14px; border-radius: var(--radius-sm); cursor: pointer;
-    border: 1px solid var(--soft-border);
-    background: var(--widget-bg); color: var(--text-color);
-    transition: var(--transition-smooth);
-}
-.legal-back:hover { border-color: var(--accent-color); }
-.legal-tab {
-    font-family: 'Cinzel', serif; font-size: 0.78rem;
-    padding: 7px 14px; border-radius: 999px; cursor: pointer;
-    border: 1px solid var(--soft-border);
-    background: var(--widget-bg); color: var(--text-color);
-    transition: var(--transition-smooth);
-}
-
-/* --- Le document, à même le parchemin --- */
-body.theme-dark .legal-title { color: var(--accent-color); }
-.legal-intro { margin: 0 0 4px; font-style: italic; opacity: 0.8; }
-.legal-maj {
-    margin: 0 0 20px; font-family: 'Cinzel', serif; font-size: 0.7rem;
-    letter-spacing: 0.08em; opacity: 0.6;
-}
-body.theme-dark .legal-h { color: var(--accent-color); }
-
-/* Ce qui reste à remplir : visible, y compris sur papier. */
-.legal-todo {
-    background: rgba(192,57,43,0.14); color: #a53024;
-    border: 1px dashed rgba(192,57,43,0.55); border-radius: 4px;
-    padding: 0 5px; font-family: 'Cinzel', serif; font-size: 0.78rem;
-    font-style: normal;
-}
-body.theme-dark .legal-todo { color: #ff9c8f; background: rgba(192,57,43,0.2); }
-.legal-btn {
-    font-family: 'Cinzel', serif; font-size: 0.82rem; font-weight: 600;
-    padding: 9px 16px; border-radius: var(--radius-sm); cursor: pointer;
-    border: 1px solid transparent; transition: var(--transition-smooth);
-    background: linear-gradient(160deg, #e8c25a, #b8862a); color: #2a1c08;
-    box-shadow: 0 3px 12px rgba(0,0,0,0.2);
-}
-.legal-action-note { flex: 1 1 220px; font-size: 0.76rem; opacity: 0.75; }
-
 /* --- Le pied de page, sur l'accueil et l'écran de connexion --- */
 .legal-foot-link {
     background: none; border: none; cursor: pointer; padding: 2px 4px;
@@ -4656,25 +4599,6 @@ body.theme-dark .legal-todo { color: #ff9c8f; background: rgba(192,57,43,0.2); }
     text-underline-offset: 2px; transition: var(--transition-smooth);
 }
 .legal-foot-sep { opacity: 0.35; font-size: 0.74rem; }
-
-@media (max-width: 620px) {
-    #legal-screen { padding: 10px 8px 30px; }
-}
-
-/* --- Impression : le document seul, sur du papier blanc --- */
-@media print {
-    /* La feuille d'impression générale force `#app-screen` à s'afficher pour
-       que l'export PDF de la fiche marche de partout. Depuis les pages
-       légales, c'est le document qu'on veut sur le papier, pas le personnage. */
-    body.legal-active #app-screen,
-    body.legal-active #rules-screen,
-    body.legal-active #homebrew-screen { display: none !important; }
-    #legal-screen { position: static; overflow: visible; background: none; padding: 0; }
-    .legal-wrap {
-        max-width: none; padding: 0; border: none; box-shadow: none;
-        background: none; color: #000;
-    }
-}
 
 /* ============================================================
    Page tarifs (pricing.js)

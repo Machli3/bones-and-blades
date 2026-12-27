@@ -320,17 +320,19 @@
     // Rendu
     // =====================================================
 
+    const ancre = (i) => 'legal-partie-' + i;       // l'endroit visé par le sommaire
+
     function renderBlocks(blocks) {
-        return blocks.map(b => {
-            if (b.h) return `<h2 class="legal-h">${txt(b.h)}</h2>`;
+        return blocks.map((b, i) => {
+            if (b.h) return `<h2 class="legal-h" id="${ancre(i)}">${txt(b.h)}</h2>`;
             if (b.p) return `<p>${txt(b.p)}</p>`;
             if (b.ul) return `<ul class="legal-ul">${b.ul.map(li => `<li>${txt(li)}</li>`).join('')}</ul>`;
-            if (b.note) return `<div class="legal-note">${txt(b.note)}</div>`;
+            if (b.note) return `<div class="legal-note bb-cadre">${txt(b.note)}</div>`;
             if (b.dl) return `<dl class="legal-dl">${b.dl.map(([k, v]) =>
                 `<div><dt>${txt(k)}</dt><dd>${txt(v)}</dd></div>`).join('')}</dl>`;
             if (b.action === 'export') return `
-                <div class="legal-action no-print">
-                    <button type="button" class="legal-btn" data-legal-act="export">
+                <div class="legal-action bb-cadre no-print">
+                    <button type="button" class="bb-btn bb-btn-plein" data-legal-act="export">
                         Exporter toutes mes données</button>
                     <span class="legal-action-note">Un fichier JSON, lisible par une machine comme par
                         vous : tous vos personnages, votre contenu personnel et vos réglages.</span>
@@ -348,6 +350,40 @@
             ${renderBlocks(d.blocks)}`;
     }
 
+    /** Le sommaire de côté : les parties du document affiché. */
+    function renderSommaire(id) {
+        return (BY_ID[id] || DOCS[0]).blocks.map((b, i) => b.h
+            ? `<li><button type="button" data-partie="${ancre(i)}">${txt(b.h)}</button></li>` : '').join('');
+    }
+
+    // =====================================================
+    // L'adresse et le retour
+    // La page s'ouvre par UNE étape dans l'historique : la flèche du navigateur,
+    // le geste du téléphone et notre bouton « Retour » font donc la même chose.
+    // Passer d'un document à l'autre n'ajoute pas d'étape.
+    // =====================================================
+
+    const docDeLAdresse = () => { const m = /^#legal-([a-z]+)$/.exec(location.hash); return m && BY_ID[m[1]] ? m[1] : null; };
+    const adresseSans = () => location.pathname + location.search;
+    const affichee = () => { const el = document.getElementById('legal-screen'); return !!el && !el.classList.contains('hidden'); };
+
+    function noter(id, nouvelle) {
+        // `parNous` : il y a, juste avant dans l'historique, une page du site où revenir.
+        const parNous = nouvelle || !!(history.state && history.state.legal && history.state.legal.parNous);
+        history[nouvelle ? 'pushState' : 'replaceState']({ legal: { parNous } }, '', adresseSans() + '#legal-' + id);
+    }
+
+    function quitter() {
+        if (history.state && history.state.legal && history.state.legal.parNous) { history.back(); return; }
+        window.navTo(lastScreen);                       // arrivée par un lien direct : rien derrière
+    }
+
+    window.addEventListener('popstate', () => {
+        const id = docDeLAdresse();
+        if (id) { build(); if (!affichee()) retenirEcran(); show(id); window.navTo('legal-screen'); }
+        else if (affichee()) { window.navTo(lastScreen); window.scrollTo(0, hauteur); }
+    });
+
     // =====================================================
     // L'écran
     // =====================================================
@@ -355,6 +391,7 @@
     let built = false;
     let lastScreen = 'home-screen';
     let current = 'mentions';
+    let hauteur = 0;                        // où en était la page qu'on quitte
 
     function build() {
         if (built) return;
@@ -363,36 +400,51 @@
         scr.id = 'legal-screen';
         scr.className = 'screen-view hidden';
         scr.innerHTML = `
-            <div class="legal-wrap">
+            <div class="bb legal-wrap">
                 <header class="legal-top no-print">
-                    <button type="button" class="legal-back" data-legal-act="back">← Retour</button>
-                    <h1>Informations légales</h1>
+                    <button type="button" class="bb-lien" data-legal-act="back">Retour</button>
+                    <nav class="legal-tabs" aria-label="Documents légaux">
+                        ${DOCS.map(d => `<button type="button" class="legal-tab" data-doc="${d.id}">${txt(d.tab)}</button>`).join('')}
+                    </nav>
                 </header>
-                <nav class="legal-tabs no-print" aria-label="Documents légaux">
-                    ${DOCS.map(d => `<button type="button" class="legal-tab" data-doc="${d.id}">${txt(d.tab)}</button>`).join('')}
-                </nav>
-                <article class="legal-doc" id="legal-doc"></article>
+                <div class="legal-lire">
+                    <details class="legal-cote no-print"><summary>Dans cette page</summary><ul id="legal-sommaire"></ul></details>
+                    <article class="legal-doc" id="legal-doc"></article>
+                </div>
             </div>`;
         document.body.appendChild(scr);
 
         scr.addEventListener('click', async (e) => {
             const tab = e.target.closest('.legal-tab');
-            if (tab) { show(tab.dataset.doc); return; }
+            if (tab) { show(tab.dataset.doc); noter(current); return; }
+            const partie = e.target.closest('[data-partie]');
+            if (partie) {
+                const but = document.getElementById(partie.dataset.partie), cote = partie.closest('details');
+                if (cote && !grandEcran.matches) cote.open = false;
+                const doux = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                if (but) but.scrollIntoView({ behavior: doux ? 'smooth' : 'auto', block: 'start' });
+                return;
+            }
             const act = e.target.closest('[data-legal-act]')?.dataset.legalAct;
-            if (act === 'back') { window.navTo(lastScreen); return; }
+            if (act === 'back') { quitter(); return; }
             if (act === 'export') { await exportAll(e.target.closest('.legal-action')); return; }
         });
     }
 
+    // Le sommaire est toujours ouvert à côté du texte ; sur téléphone, il se déplie.
+    const grandEcran = window.matchMedia('(min-width: 861px)');
+    const reglerSommaire = () => { const c = document.querySelector('#legal-screen .legal-cote'); if (c) c.open = grandEcran.matches; };
+    grandEcran.addEventListener('change', reglerSommaire);
+
     function show(id) {
         current = BY_ID[id] ? id : 'mentions';
-        const doc = document.getElementById('legal-doc');
-        if (doc) { doc.innerHTML = renderDoc(current); doc.scrollTop = 0; }
-        document.querySelectorAll('#legal-screen .legal-tab').forEach(t =>
-            t.classList.toggle('is-on', t.dataset.doc === current));
-        const wrap = document.querySelector('#legal-screen .legal-wrap');
-        if (wrap) wrap.scrollTop = 0;
-        try { location.hash = 'legal-' + current; } catch (e) {}
+        document.getElementById('legal-doc').innerHTML = renderDoc(current);
+        document.getElementById('legal-sommaire').innerHTML = renderSommaire(current);
+        document.querySelectorAll('#legal-screen .legal-tab').forEach(t => {
+            if (t.dataset.doc === current) t.setAttribute('aria-current', 'page'); else t.removeAttribute('aria-current');
+        });
+        reglerSommaire();
+        window.scrollTo(0, 0);
     }
 
     /** Le droit à la portabilité, en un bouton. */
@@ -450,15 +502,22 @@
         });
     }
 
+    /** Retient l'écran affiché, pour y revenir. */
+    function retenirEcran(from) {
+        const visible = ['home-screen', 'app-screen', 'rules-screen', 'homebrew-screen', 'login-screen', 'vitrine-screen']
+            .find(id => { const el = document.getElementById(id); return el && el.getClientRects().length; });     // vraiment à l'écran
+        lastScreen = from || visible || 'home-screen';
+        hauteur = window.scrollY;
+    }
+
     /** Ouvre la page depuis n'importe où. */
     function open(docId, from) {
         build();
-        const visible = ['home-screen', 'app-screen', 'rules-screen', 'homebrew-screen', 'login-screen', 'vitrine-screen']
-            .find(id => { const el = document.getElementById(id); return el && !el.classList.contains('hidden'); });
-        lastScreen = from || (visible && visible !== 'legal-screen' ? visible : 'home-screen');
+        const deja = affichee(), direct = !!docDeLAdresse();
+        if (!deja) retenirEcran(from);
+        // Noter d'abord : le navigateur retient la hauteur de la page au moment où on la quitte.
+        noter(BY_ID[docId] ? docId : current, !deja && !direct);
         show(docId || current);
-        // La page se lit aussi avant d'avoir un compte : sur l'écran de
-        // connexion, `navTo` doit pouvoir revenir en arrière.
         window.navTo('legal-screen');
     }
 
@@ -475,7 +534,11 @@
     // (#app-screen), pour que « Enregistrer en PDF » marche depuis n'importe où.
     // Sans ce marqueur, imprimer les mentions légales sortirait le personnage.
     document.addEventListener('screen:change', (e) => {
-        document.body.classList.toggle('legal-active', e.detail && e.detail.id === 'legal-screen');
+        const ici = !!(e.detail && e.detail.id === 'legal-screen');
+        // On s'en va (menu, connexion…) : l'adresse ne doit plus parler d'ici, sinon
+        // recharger la page ramènerait aux mentions légales.
+        if (!ici && document.body.classList.contains('legal-active') && docDeLAdresse()) history.replaceState(null, '', adresseSans());
+        document.body.classList.toggle('legal-active', ici);
     });
 
     function init() {
@@ -489,11 +552,11 @@
         build();
         mountFooters();
         // Lien direct : /#legal-cgu ouvre les CGU.
-        const m = /^#legal-([a-z]+)$/.exec(location.hash || '');
+        const demande = docDeLAdresse();
         // Un visiteur (vitrine, LOT 9.3) revient là d'où il vient, pas sur un accueil vide.
         const retour = (document.body.classList.contains('est-visiteur') && window.Demarrage && window.Demarrage.ecranVisiteur)
             ? window.Demarrage.ecranVisiteur() : 'home-screen';
-        if (m && BY_ID[m[1]]) setTimeout(() => open(m[1], retour), 0);
+        if (demande) setTimeout(() => open(demande, retour), 0);
     }
 
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
