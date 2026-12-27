@@ -347,9 +347,10 @@
         window.scrollTo(0, 0);
         setTimeout(() => window.Arrivees.page($(formulaire ? 'hb-editor' : 'hb-liste')));      // une fois rempli
     }
-    const PLURIEL = { classes: 'Classes', subclasses: 'Sous-classes', races: 'Races', subraces: 'Sous-races', backgrounds: 'Historiques', feats: 'Dons',
+    const dite = (avant, apres) => window.SRD.getEdition() === '2024' ? apres : avant;      // la 5.5e dit « espèce »
+    const PLURIEL = { classes: 'Classes', subclasses: 'Sous-classes', get races() { return dite('Races', 'Espèces'); }, get subraces() { return dite('Sous-races', 'Sous-espèces'); }, backgrounds: 'Historiques', feats: 'Dons',
         spells: 'Sorts', 'magic-items': 'Objets magiques', equipment: 'Équipement', masteries: 'Bottes d’armes', monsters: 'Monstres', conditions: 'États' };
-    const UN = { classes: 'une classe', subclasses: 'une sous-classe', races: 'une race', subraces: 'une sous-race', backgrounds: 'un historique', feats: 'un don',
+    const UN = { classes: 'une classe', subclasses: 'une sous-classe', get races() { return dite('une race', 'une espèce'); }, get subraces() { return dite('une sous-race', 'une sous-espèce'); }, backgrounds: 'un historique', feats: 'un don',
         spells: 'un sort', 'magic-items': 'un objet magique', equipment: 'un objet', masteries: 'une botte d’arme', monsters: 'un monstre', conditions: 'un état' };
     // Ce que le site livre déjà : on peut en partir pour faire une variante.
     const MODELES = ['monsters', 'magic-items', 'equipment', 'conditions'];
@@ -436,7 +437,14 @@
         return HB().list(type).map((e, i) => [e, t.de(e, i)]).filter(([e]) => mots.every(m => texteDe(type, e).includes(m)))
             .sort((a, b) => devant(a[0]) - devant(b[0]) || a[1] - b[1] || francais(a[0].name, b[0].name)).map(x => x[0]);
     }
-    const ligne = (type, e) => `<li><a href="${esc(window.Adresses.contenu({ type, vue: 'modifier', id: e.id }))}" data-act="edit" data-type="${type}" data-id="${esc(e.id)}" title="Modifier">${window.Icones.svg(type)}<strong>${esc(e.name)}</strong><span>${esc([HB().subtitle(type, e), combienDe(type, e), ED_COURT[e.edition || '']].filter(Boolean).join(', '))}</span></a>
+    /** Le dessin d'une création : celui de sa classe, de son espèce, de son école de magie… */
+    function dessinDe(type, e) {
+        const R = window.ReglesRayons.RAYONS, de = { subclasses: 'classes', subraces: 'races' }[type] || type;
+        if (type === 'subclasses') e = HB().get(de, e.parent) || e;
+        if (type === 'subraces') return window.Icones.svg(window.Icones.espece(e.name + ' ' + ((HB().get(de, e.parent) || {}).name || '')));
+        return (R[de] && R[de].icone && window.Icones.svg(...R[de].icone(e))) || window.Icones.svg(type);
+    }
+    const ligne = (type, e) => `<li><a href="${esc(window.Adresses.contenu({ type, vue: 'modifier', id: e.id }))}" data-act="edit" data-type="${type}" data-id="${esc(e.id)}" title="Modifier">${dessinDe(type, e)}<strong>${esc(e.name)}${e.autre_nom ? ` <small class="rg-ou">ou ${esc(e.autre_nom)}</small>` : ''}</strong><span>${esc([HB().subtitle(type, e), combienDe(type, e), ED_COURT[e.edition || '']].filter(Boolean).join(', '))}</span></a>
                 <button type="button" class="bb-lien" data-act="del" data-type="${type}" data-id="${esc(e.id)}" aria-label="Supprimer ${esc(e.name)}">Supprimer</button></li>`;
     const lignes = (type, l) => `<ul class="rg-livres hb-lignes">${l.map(e => ligne(type, e)).join('')}</ul>`;
 

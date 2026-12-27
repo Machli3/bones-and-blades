@@ -75,6 +75,7 @@
     const CLASSE_DE = (nom) => [...Object.values(CLASSES), 'Artificier'].find(c => String(nom || '').toLowerCase().includes(c.toLowerCase()));
     const magie = (e) => ({ full: 'Lanceur complet', half: 'Demi-lanceur', third: 'Tiers-lanceur', pact: 'Magie de pacte' })[(e.spellcasting || {}).type] || 'Sans magie';
 
+    const nouvelle = () => window.SRD.getEdition() === '2024';      // la 5.5e dit « espèce », la 5e « race »
     const parNom = { nom: 'nom', val: e => e.name };
     const RAYONS = {
         monsters: {
@@ -134,7 +135,7 @@
                 { k: 'magie', nom: 'Magie', forme: 'mots', get: magie },
                 { k: 'de', nom: 'Dé de vie', forme: 'mots', get: e => e.hit_die ? 'd' + e.hit_die : [], ordre: ['d6', 'd8', 'd10', 'd12'] }],
             resume: e => [e.hit_die && 'dé de vie d' + e.hit_die] },
-        races: { un: 'une race', plusieurs: 'races', aussi: ['subraces', 'une sous-race'], icone: e => [window.Icones.espece(e.name)],
+        races: { get un() { return nouvelle() ? 'une espèce' : 'une race'; }, get plusieurs() { return nouvelle() ? 'espèces' : 'races'; }, aussi: ['subraces', 'une sous-race'], icone: e => [window.Icones.espece(e.name)],
             facettes: [{ k: 'taille', nom: 'Taille', forme: 'mots', ordre: Object.values(TAILLES), get: e => TAILLES[e.size] || maj(e.size) }],
             resume: e => [TAILLES[e.size] || ''] },
         backgrounds: { un: 'un historique', plusieurs: 'historiques', icone: e => [competences(e)[0] || 'backgrounds'],

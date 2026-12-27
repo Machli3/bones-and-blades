@@ -28,18 +28,24 @@
     // ---------- Installer ----------
     const GESTES = iphone ? ['Ouvre bones-and-blades.fr dans Safari.', 'Touche le bouton Partager : un carré avec une flèche vers le haut.', 'Descends, puis touche « Sur l’écran d’accueil ».', 'Touche « Ajouter ».']
         : android ? ['Ouvre bones-and-blades.fr dans Chrome.', 'Touche les trois points, en haut à droite.', 'Touche « Ajouter à l’écran d’accueil » ou « Installer l’application ».']
-        : ['Ouvre bones-and-blades.fr dans Chrome ou Edge.', 'Clique sur la petite icône d’installation, à droite de l’adresse.', 'Clique sur « Installer ».'];
+        : ['Ouvre bones-and-blades.fr dans ton navigateur.', 'Ouvre son menu.', 'Touche « Ajouter à l’écran d’accueil ».'];
+
+    const poser = async () => { const d = demande; demande = null; d.prompt(); await d.userChoice; };          // elle ne sert qu'une fois
+    /** Sur ordinateur : un QR code, à lire avec l'appareil photo du téléphone. */
+    const surOrdi = !iphone && !android && !matchMedia('(pointer: coarse)').matches;
+    const versTelephone = () => `<h2 id="appli-titre">Sur ton téléphone</h2><div class="appli-qr">${window.QR.svg('https://bones-and-blades.fr/', 'Ouvrir bones-and-blades.fr')}</div>
+        <ol><li>Ouvre l’appareil photo de ton téléphone et vise ce dessin.</li><li>Touche l’adresse qui apparaît.</li><li>Connecte-toi : tes personnages sont là.</li><li>Dans le menu, touche « Sur ton téléphone » pour garder le site comme une application.</li></ol>
+        <div class="appli-boutons"><button type="button" class="bb-btn bb-btn-plein" autofocus>Compris</button>${demande ? '<button type="button" class="bb-btn" data-poser>Installer aussi sur cet ordinateur</button>' : ''}</div>`;
 
     async function installer() {
-        if (demande) {
-            const d = demande; demande = null;          // elle ne sert qu'une fois
-            d.prompt(); await d.userChoice; return;
+        if (demande && !surOrdi) {
+            await poser(); return;
         }
         const f = document.createElement('dialog'); f.className = 'bb appli-aide'; f.setAttribute('aria-labelledby', 'appli-titre');
-        f.innerHTML = `<h2 id="appli-titre">Installer l’application</h2><ol>${GESTES.map(g => `<li>${g}</li>`).join('')}</ol>`
+        f.innerHTML = surOrdi ? versTelephone() : `<h2 id="appli-titre">Installer l’application</h2><ol>${GESTES.map(g => `<li>${g}</li>`).join('')}</ol>`
             + (iphone ? '<p>Sur iPhone, l’application s’ouvre vide : connecte-toi à ton compte dedans pour retrouver tes personnages.</p>' : '')
             + '<button type="button" class="bb-btn bb-btn-plein">Compris</button>';
-        f.addEventListener('click', (e) => { if (e.target === f || e.target.closest('button')) f.close(); });
+        f.addEventListener('click', (e) => { if (e.target.closest('[data-poser]')) poser(); if (e.target === f || e.target.closest('button')) f.close(); });
         f.addEventListener('close', () => f.remove());
         document.body.append(f); f.showModal();
     }

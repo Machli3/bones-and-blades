@@ -328,10 +328,9 @@ document.addEventListener('DOMContentLoaded', () => {
         btnSettingsToggle.addEventListener('click', (e) => { e.stopPropagation(); settingsDropdown.classList.toggle('hidden'); });
     }
 
-    // Export / import d'UNE fiche : le format vit dans sheet-io.js, l'écran
-    // aussi. Ici on ne fait qu'ouvrir la fenêtre — et on garde les deux entrées
-    // de menu historiques, qui mènent maintenant au même endroit.
-    ['btn-export-char', 'btn-import-char'].forEach(id => {
+    // Import d'une fiche : le format et la fenêtre vivent dans sheet-io.js.
+    // (L'export part du menu, où l'on choisit d'abord le personnage : menu-imprimer.js.)
+    ['btn-import-char'].forEach(id => {
         const b = document.getElementById(id);
         if (!b) return;
         b.addEventListener('click', () => {

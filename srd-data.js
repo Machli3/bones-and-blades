@@ -154,12 +154,21 @@
 
     let hb = null;
 
+    /** Ce qu'un collage laisse de travers : « Amis|Faux amis » (deux noms), « ??de » (un signe perdu). */
+    function hbPropre(e) {
+        if (!e || typeof e !== 'object') return e;
+        const t = JSON.stringify(e);
+        if (t.includes('??')) e = JSON.parse(t.replace(/(^|[ "’'(])\?\?(?=\p{L})/gu, '$1'));
+        const noms = String(e.name || '').split('|').map(x => x.trim()).filter(Boolean);
+        return noms.length > 1 ? Object.assign({}, e, { name: noms[0], autre_nom: noms.slice(1).join(' ou ') }) : e;
+    }
+
     function hbAll() {
         if (hb) return hb;
         let raw = null;
         try { raw = JSON.parse(localStorage.getItem(HB_KEY) || 'null'); } catch (e) { raw = null; }
         hb = (raw && typeof raw === 'object' && !Array.isArray(raw)) ? raw : {};
-        HOMEBREW_TYPES.forEach(t => { if (!Array.isArray(hb[t.id])) hb[t.id] = []; });
+        HOMEBREW_TYPES.forEach(t => { hb[t.id] = Array.isArray(hb[t.id]) ? hb[t.id].map(hbPropre) : []; });
         return hb;
     }
 
@@ -228,7 +237,7 @@
             (all[t.id] || []).filter(hbIci).forEach(e => {
                 const s = hbSubtitle(t.id, e);
                 out.push({ i: e.id, n: e.name, c: t.cat, s, t: hbSnippet(e),
-                           f: fold(e.name + ' ' + s), p: 1, ...(t.parent ? { sous: 1 } : {}) });
+                           f: fold([e.name, e.autre_nom, s].filter(Boolean).join(' ')), p: 1, ...(e.autre_nom ? { a: e.autre_nom } : {}), ...(t.parent ? { sous: 1 } : {}) });
             });
         });
         return out;
@@ -278,12 +287,14 @@
         save(type, entry) {
             if (!HB_BY_TYPE[type]) throw new Error('Type inconnu : ' + type);
             const list = hbAll()[type];
-            const e = Object.assign({}, entry, { source: 'perso' });
+            const e = hbPropre(Object.assign({}, entry, { source: 'perso' }));
             if (!e.name || !String(e.name).trim()) throw new Error('Il faut au moins un nom.');
             e.name = String(e.name).trim();
             if (!e.id) e.id = hbNewId(type, e.name);
             e.modifie = new Date().toISOString();            // pour ranger par date dans « Mon contenu »
             const i = list.findIndex(x => x.id === e.id);
+            // L'autre nom n'a sa case que dans le formulaire des sorts : ailleurs, on le garde.
+            if (i >= 0 && type !== 'spells' && list[i].autre_nom && !e.autre_nom) e.autre_nom = list[i].autre_nom;
             if (i >= 0) list[i] = e; else list.push(e);
             hbPersist();
             return e;
@@ -307,7 +318,7 @@
                 if (!HB_BY_TYPE[type]) return;
                 const list = hbAll()[type], i = list.findIndex(x => x.id === id);
                 if (!entree) { if (i >= 0) list.splice(i, 1); return; }
-                const e = Object.assign({}, entree, { source: 'perso', id: id || hbNewId(type, entree.name) });
+                const e = Object.assign({}, hbPropre(entree), { source: 'perso', id: id || hbNewId(type, entree.name) });
                 if (i >= 0) list[i] = e; else list.push(e);
             });
             try { hbPersist(); } catch (e) { hb = null; throw e; }
@@ -564,7 +575,7 @@
         // L'index n'a pas encore servi : on le charge en tâche de fond, le prochain rendu
         // aura tous ses liens. En attendant, « Mon contenu » est déjà là.
         if (!lastIndex) index().then(() => document.dispatchEvent(new CustomEvent('srd:noms'))).catch(() => {});
-        const noms = hbIndexEntries().concat(lastIndex || []).filter(e => LIES.includes(e.c)).map(e => ({ cat: e.c, id: e.i, nom: e.n }));
+        const noms = hbIndexEntries().concat(lastIndex || []).filter(e => LIES.includes(e.c)).flatMap(e => [e.n].concat(e.a ? e.a.split(' ou ') : []).map(nom => ({ cat: e.c, id: e.i, nom })));
         lecteur = window.LiensTextes.lecteur(noms);
     }
     /** Un texte brut en HTML, les noms reconnus en liens. `quoi` : la catégorie, quand on la sait (le don d'un historique). */
@@ -581,10 +592,25 @@
     let renderSkipId = null, renderSkipNom = '';   // une fiche ne se cite pas elle-même
     const txt = (s) => relier(s);
 
+    // Un texte collé n'a plus ses mises en forme : on retrouve ses petits titres. « Vitesse d'escalade. Vous… » en tête d'un
+    // paragraphe, ou « Sort accéléré » seul sur sa ligne avant un texte. Une vraie phrase courte (« Vous volez. ») n'en est pas un.
+    let colle = false;                              // la fiche en cours est une création
+    const PHRASE = /^(?:vous|il|elle|ils|elles|on|ce|cette|cet|ces|si|quand|lorsque|votre|vos|choisissez|lancez|ajoutez|consultez)(?![\p{L}’'-])|(?<![\p{L}-])(?:vous|demeure|animent|est|sont|a|ont|peut|peuvent|pouvez|devez|doit|êtes|avez|gagnez|subit)(?![\p{L}’'-])/iu;
+    const petit = (t) => t.split(/\s+/).length <= 7 && !PHRASE.test(t);
+    function paragraphe(t, suite, debut = '') {
+        const s = String(t == null ? '' : t).trim();
+        if (colle && !debut) {
+            if (/^VOIR TOU(?:TE)?S LES /.test(s)) return '';          // un bouton du site d'où vient le texte
+            const m = s.match(/^(\p{Lu}[^.:!?|•]{1,48})\.\s+(?=[\p{Lu}«])/u);
+            if (m && petit(m[1])) return `<p><b class="rw-petit">${esc(m[1])}.</b> ${txt(s.slice(m[0].length))}</p>`;
+            if (/^\p{Lu}[^.:;!?|•]{1,44}$/u.test(s) && petit(s) && String(suite || '').length > 45) return `<h6 class="rw-petit-titre">${esc(s)}</h6>`;
+        }
+        return `<p>${debut}${txt(t)}</p>`;
+    }
     const P = (arr) => (Array.isArray(arr) ? arr : (arr ? [arr] : []))
-        .some(t => String(t).includes('|')) ? morceaux(arr) : [arr || []].flat().map(t => `<p>${txt(t)}</p>`).join('');
+        .some(t => String(t).includes('|')) ? morceaux(arr) : [arr || []].flat().map((t, i, l) => paragraphe(t, l[i + 1])).join('');
     /** Des paragraphes et les tableaux collés dedans (« Airain | Feu »). `debut` : ce qui ouvre le premier paragraphe. */
-    const morceaux = (arr, debut = '') => { let d = debut; const h = window.LiensTextes.blocs(arr).filter(b => b.texte == null || b.texte.trim()).map(b => { const x = d; d = ''; return b.texte != null ? `<p>${x}${txt(b.texte)}</p>` : (x ? `<p>${x}</p>` : '') + TABLE({ title: b.titre, headers: b.tete, rows: b.lignes }); }).join(''); return d ? `<p>${d}</p>` + h : h; };
+    const morceaux = (arr, debut = '') => { let d = debut; const h = window.LiensTextes.blocs(arr).filter(b => b.texte == null || b.texte.trim()).map((b, i, l) => { const x = d; d = ''; return b.texte != null ? paragraphe(b.texte, (l[i + 1] || {}).texte, x) : (x ? `<p>${x}</p>` : '') + TABLE({ title: b.titre, headers: b.tete, rows: b.lignes }); }).join(''); return d ? `<p>${d}</p>` + h : h; };
     // Règles 2024 : paragraphes et tableaux ({table: {title, headers, rows}}).
     // Une ligne d'un seul élément est un intertitre de groupe (« Armures légères »).
     const TABLE = (t) => {
@@ -605,7 +631,7 @@
     const meters = (n) => String(n).replace('.', ',') + ' m';
     // Les lignes de caractéristiques restent du texte brut : « vision dans le
     // noir 18 m » est un sens, pas le sort du même nom.
-    const KV = (label, val) => val ? `<p><b>${label} :</b> ${esc(val)}</p>` : '';
+    const KV = (label, val) => val ? `<p><b>${label} :</b> ${esc(String(val).replace(/[,;\s]+$/, ''))}</p>` : '';
     const nomme = (nom, t) => ([t || ''].flat().some(l => String(l).includes('|')) ? morceaux(t, nom) : `<p>${nom}${txt(Array.isArray(t) ? t.join(' ') : t)}</p>`);
     /** Les capacités d'une classe : un titre par niveau, puis chaque capacité avec son nom sur sa ligne. */
     const PAR_NIVEAU = (list, title) => {
@@ -682,9 +708,10 @@
         if (!e) return '<p>Entrée introuvable.</p>';
         renderSkipId = e.id || null; renderSkipNom = e.name || '';
         try {
+            colle = e.source === 'perso' || !!e._type;
             return (e.prerequisite ? `<p><b>Prérequis :</b> ${txt(e.prerequisite)}</p>` : '')
                  + renderBody(cat, e);
-        } finally { renderSkipId = null; renderSkipNom = ''; }
+        } finally { renderSkipId = null; renderSkipNom = ''; colle = false; }
     }
 
     // ---------- Les bottes d'armes (5.5e) ----------
@@ -697,6 +724,37 @@
     function botteDe(e) {
         const m = e.mastery && (hbAll().masteries.find(x => x.id === e.mastery) || { name: isHb(e.mastery) ? '' : e.mastery_name });
         return m && m.name ? `<p><b>Botte d’arme :</b> <a href="${esc(versFiche('masteries', e.mastery))}" class="rw-link" data-cat="masteries" data-id="${esc(e.mastery)}">${esc(m.name)}</a></p>` : '';
+    }
+
+    /** La ligne « Don général » que le collage garde en tête du texte : la catégorie le dit déjà. */
+    const SORTE_DE_DON = /^(?:dons?(?: d[’'e] ?origines?| g[ée]n[ée]r(?:al|aux)| de styles? de combat| [ée]piques?)?|faveurs? [ée]piques?|styles? de combat)(?: ?\(.*\))?\.?$/i;
+
+    /** Une classe : l'essentiel d'abord, des raccourcis vers ses parties, son histoire repliée. */
+    function renderClasse(e) {
+        const subs = e.subclasses || [], histoire = P(e.desc);
+        const parties = [['Progression', levelTable(e)], ['Aptitudes', NAMED(e.features, (e.features || []).length ? 'Aptitudes' : '')],
+            ['Sous-classes', subs.length ? '<h4 class="rw-h">Sous-classes</h4>' + subs.map(s => `<p><a href="${esc(versFiche('classes', s.id))}" class="rw-link" data-cat="classes" data-id="${esc(s.id)}">${esc(s.name)}</a></p>`).join('') : '']].filter(p => p[1]);
+        return classHeader(e) + (parties.length > 1 ? `<div class="rw-vers" role="group" aria-label="Aller à">${parties.map(p => `<button type="button" data-vers="${p[0]}">${p[0]}</button>`).join('')}</div>` : '')
+            + (histoire.length > 500 ? `<details class="rw-histoire"><summary>Description</summary>${histoire}</details>` : histoire)
+            + parties.map(p => `<div class="rw-partie" data-partie="${p[0]}">${p[1]}</div>`).join('');
+    }
+    document.addEventListener('click', (ev) => {
+        const b = ev.target.closest && ev.target.closest('[data-vers]'), p = b && b.closest('.rw-vers').parentElement.querySelector(`:scope > [data-partie="${b.dataset.vers}"]`);
+        if (p) p.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+    });
+
+    /** La taille, la vitesse et le type d'une espèce sont parfois aussi des traits : une seule fois suffit, la plus complète. */
+    function renderRace(e) {
+        const TAILLE = { TP: 'Très petite', P: 'Petite', M: 'Moyenne', G: 'Grande', TG: 'Très grande' }, reste = [], lu = {};
+        (e.traits || []).forEach(t => {
+            const k = fold(t.name || '').trim(), l = [t.text || []].flat().filter(x => !/caractéristiques suivantes/i.test(x));
+            if (e.source === 'perso' && /^(taille|vitesse|type de creature)$/.test(k) && l.length === 1 && l[0].length < 200) lu[k] = l[0].replace(/^(TP|TG|P|M|G)(?= |$|,)/, (x) => TAILLE[x]).replace(/ ou (P|M|G)(?= |$|,)/, (x, y) => ' ou ' + TAILLE[y].toLowerCase());
+            else reste.push(t);
+        });
+        const subs = e.subraces || [];
+        return KV('Type de créature', lu['type de creature'] || e.creature_type) + KV('Vitesse', lu.vitesse || e.speed) + KV('Taille', lu.taille || e.size)
+             + KV('Langues', e.languages) + KV('Bonus de caractéristiques', abilityBonusText(e)) + P(e.desc) + NAMED(reste, reste.length ? 'Traits' : '') + NAMED(e.features, (e.features || []).length ? 'Aptitudes' : '')
+             + (subs.length ? '<h4 class="rw-h">Sous-races</h4>' + subs.map(s => `<p><a href="${esc(versFiche('races', s.id))}" class="rw-link" data-cat="races" data-id="${esc(s.id)}">${esc(s.name)}</a></p>`).join('') : '');
     }
 
     function renderBody(cat, e) {
@@ -759,20 +817,8 @@
             return `<div class="rw-botte"><img src="fiche/bottes/${esc(dessinBotte(e))}.webp" alt="" width="512" height="512"><div>`
                  + KV('Quand', QUAND_BOTTE[e.quand] || QUAND_BOTTE.touche) + P(e.desc) + KV('Armes', armesDeBotte(e).join(', ')) + '</div></div>';
         }
-        if (cat === 'races' || cat === 'classes') {
-            const subs = e.subraces || e.subclasses || [];
-            return P(e.desc)
-                 + (cat === 'classes' ? classHeader(e) : '')
-                 + (cat === 'races' ? KV('Type de créature', e.creature_type)
-                                    + KV('Vitesse', e.speed) + KV('Taille', e.size)
-                                    + KV('Langues', e.languages)
-                                    + KV('Bonus de caractéristiques', abilityBonusText(e)) : '')
-                 + (cat === 'classes' ? levelTable(e) : '')
-                 + NAMED(e.traits, (e.traits || []).length ? 'Traits' : '')
-                 + NAMED(e.features, (e.features || []).length ? 'Aptitudes' : '')
-                 + (subs.length ? `<h4 class="rw-h">${cat === 'races' ? 'Sous-races' : 'Sous-classes'}</h4>`
-                     + subs.map(s => `<p><a href="${esc(versFiche(cat, s.id))}" class="rw-link" data-cat="${cat}" data-id="${esc(s.id)}">${esc(s.name)}</a></p>`).join('') : '');
-        }
+        if (cat === 'classes') return renderClasse(e);
+        if (cat === 'races') return renderRace(e);
         if (cat === 'rules') {
             return BLOCKS(e.content)
                  + ((e.children || []).length ? '<h4 class="rw-h">Sections</h4>'
@@ -793,7 +839,7 @@
         }
         if (cat === 'feats' && e.source === 'perso') {
             const D = window.Dons;
-            return KV('Catégorie', D.nommer(D.categorie(e))) + KV('Prérequis', e.prerequisite) + KV('À choisir', D.choix(e).map(D.dire).join(' ; ')) + P(e.desc);
+            return KV('Catégorie', D.nommer(D.categorie(e))) + KV('À choisir', D.choix(e).map(D.dire).join(' ; ')) + P([e.desc || []].flat().filter((t, i) => i > 1 || !SORTE_DE_DON.test(String(t).trim())));
         }
         return P(e.desc || e.content) + NAMED(e.traits, (e.traits || []).length ? 'Traits' : '');
     }

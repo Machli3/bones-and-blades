@@ -4,14 +4,12 @@
    ===================================================== */
 #hb [hidden], .hb-form [hidden] { display: none !important; }
 #hb > h1 { max-width: 24rem; margin-bottom: 1.4rem; }
-#hb-types a { justify-content: flex-start; align-items: center; gap: .7rem; }
-#hb-types a span { margin-left: auto; }
 #hb-types .ico { width: 1.5rem; height: 1.5rem; }
 #hb .rg-pied { display: block; }
 .hb-rien { max-width: 34rem; padding: 1.5rem 0; font-size: 1.12rem; }
 .hb-lignes li { display: flex; align-items: center; border-bottom: 1px solid color-mix(in srgb, var(--trait) 50%, transparent); }
 .bb .hb-lignes li > :first-child { border: 0; }
-.bb .hb-lignes .bb-lien { flex: none; width: auto; display: block; font-size: 1rem; }
+.bb .hb-lignes .bb-lien { flex: none; width: auto; display: block; font-size: 1rem; opacity: .5; } .bb .hb-lignes li:hover .bb-lien, .bb .hb-lignes .bb-lien:focus-visible { opacity: 1; }
 .bb .hb-lignes .bb-lien:hover { background: none; color: var(--sang); }
 /* En haut d’une classe ouverte : ses sous-classes. */
 .hb-corps { display: contents; }

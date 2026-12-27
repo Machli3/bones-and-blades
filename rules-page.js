@@ -13,6 +13,8 @@
     const $ = (id) => document.getElementById(id);
     const esc = (s) => window.SRD.esc(s);
     const telephone = () => window.matchMedia('(max-width: 860px)').matches;
+    /** « Amis, ou Faux amis » : l'autre nom d'une création, en petit. */
+    const ouNom = (e) => e.autre_nom ? ` <small class="rg-ou">ou ${esc(e.autre_nom)}</small>` : '';
     const nomRayon = (cat) => window.SRD.categoryLabel(cat);
 
     let built = false, lastScreen = 'home-screen';
@@ -180,9 +182,9 @@
                 <div class="rg-outils"><button type="button" class="bb-lien" id="rules-homebrew" title="Tes créations : modifier, exporter">Mon contenu</button><button type="button" class="bb-btn rg-creer" id="rules-import">Importer un pack</button></div>
             </header>
             <p class="rg-note" id="rules-ed-note" hidden></p>
-            <div class="rg-cherche"><label for="rules-search">Que cherches-tu ?</label>
+            <div class="rg-cherche"><label for="rules-search" id="rules-quoi">Que cherches-tu ?</label>
                 <input type="search" id="rules-search" placeholder="abri, bougie, loup…" autocomplete="off"></div>
-            <nav class="rg-parties" aria-label="Parties"><a data-va="sommaire">Les règles</a><a data-va="rayon">Monstres, objets, sorts</a></nav>
+            <nav class="rg-parties" aria-label="Parties"><a data-va="sommaire">Les règles</a><a data-va="rayon">Tout le contenu</a></nav>
             <main id="rules-page"></main>
             <aside class="rg-memo" id="rules-memo" aria-live="polite" hidden></aside>
             <footer class="rg-pied" id="rules-foot"></footer>
@@ -208,7 +210,6 @@
 
         let attente;
         $('rules-search').addEventListener('input', () => { clearTimeout(attente); attente = setTimeout(chercherTape, 140); });
-        $('rules-page').addEventListener('input', (e) => { if (e.target.id === 'rg-mot') { reglage(vue.cat).mot = e.target.value; dessinerRayon(); } });
 
         // De retour de « Mon contenu » : sa page sort de l'historique, et l'écran se met à jour.
         document.addEventListener('screen:change', (e) => {
@@ -294,7 +295,12 @@
         A.titre({ sommaire: 'Les règles', rayon: nomRayon(vue.cat), listes: 'Tes favoris', cherche: `« ${vue.q} »` }[vue.v] || $('rules-page').querySelector('h1')?.firstChild.textContent.trim());
         $('rg').querySelectorAll('.rg-parties a').forEach((a, i) => {
             a.href = A.regles(i ? { v: 'rayon', cat: dernierRayon } : { v: 'sommaire' }, ed); if (i ? table : regles) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
-        if (vue.v !== 'cherche') $('rules-search').value = '';
+        // Une seule barre : dans un rayon elle trie sa liste, ailleurs elle cherche partout.
+        const dans = vue.v === 'rayon' && RAYONS[vue.cat], c = $('rules-search');
+        $('rules-quoi').textContent = dans ? 'Chercher parmi les ' + dans.plusieurs : 'Que cherches-tu ?';
+        c.placeholder = dans ? 'Un mot du nom' : 'abri, bougie, loup…';
+        if (dans) { if (document.activeElement !== c) c.value = reglage(vue.cat).mot; }
+        else if (vue.v !== 'cherche') c.value = '';
         else if (document.activeElement !== $('rules-search')) $('rules-search').value = vue.q;
     }
 
@@ -410,6 +416,11 @@
     // ---------- La recherche : règles, états et fiches ensemble ----------
     function chercherTape() {
         const q = $('rules-search').value.trim();
+        if (vue.v === 'rayon' && $('rg-tri')) {
+            reglage(vue.cat).mot = $('rules-search').value; dessinerRayon();
+            if ($('rg-tri').getBoundingClientRect().top < 0) $('rg-livres').scrollIntoView();
+            return;
+        }
         if (q.length < 2) { if (vue.v === 'cherche') history.back(); return; }
         const v = { v: 'cherche', q };
         if (vue.v === 'cherche') { renoter({ vue: v, etat: '' }); afficher(v, true); } else aller(v);
@@ -419,7 +430,7 @@
         const rang = (n) => n === k ? 0 : n.startsWith(k) ? 1 : 2;
         etats.forEach(e => { const n = plat(e.name); if (n.includes(k)) ajouter(rang(n), e.name, 'état', { etat: e.id }, [].concat(e.desc || [])[0] || ''); });
         (await window.SRD.search(q, { limit: 60 })).filter(r => !['rules', 'conditions'].includes(r.category)).forEach(r =>
-            ajouter(plat(r.name).includes(k) ? rang(plat(r.name)) + .2 : 5, r.name, nomRayon(r.category) + (r.perso ? ', créé par toi' : ''), { v: 'fiche', cat: r.category, id: r.id }, r.subtitle || r.snippet));
+            ajouter(plat(r.name).includes(k) ? rang(plat(r.name)) + .2 : 5, r.name, nomRayon(r.category), { v: 'fiche', cat: r.category, id: r.id }, r.subtitle || r.snippet));
         // Les mots de tous les jours : « sauter » mène à « Saut en longueur ».
         L.raccourcis.forEach(r => { if (plat(r.nom).includes(k) && !plat(r.ou.x.name).includes(k)) ajouter(.5, r.nom, r.ou.x.name, { v: 'regle', id: r.ou.p.id, sous: r.ou.x === r.ou.p.n ? '' : r.ou.x.id }, ''); });
         L.pages.forEach(p => (function v(x) {
@@ -458,13 +469,13 @@
             ${R.aussi ? `<button type="button" class="bb-lien" data-creer="${R.aussi[0]}">Créer ${R.aussi[1]}</button>` : ''}</div>`;
         const vide = `<section class="rg-vide"><h2>Le rayon est vide</h2><p>${visiteur ? 'Ce rayon se remplit avec ce que chaque table apporte : connecte-toi pour créer ou importer tes contenus.'
             : `Ici, c’est ta table qui apporte ses livres : crée ${R.un}, colle un texte que tu as, ou importe le pack d’un ami (en haut à droite).`}</p>${creer}</section>`;
-        return `<div class="rg-rayons"><nav aria-label="Rayons">${ORDRE.filter(la).map(c => `<div class="rg-rayon${c === cat ? ' is-on' : ''}">${va({ v: 'rayon', cat: c }, `${esc(nomRayon(c))}<span>${nombres[c] || ''}</span>`, c === cat ? ' aria-current="page"' : '')}<button type="button" class="rg-plus rg-creer" data-creer="${c}" aria-label="Créer ${RAYONS[c].un}" title="Créer ${RAYONS[c].un}">+</button></div>`).join('')}</nav>
-            <section><div class="rg-tete"><h1 class="rg-titre">${esc(nomRayon(cat))}</h1>${fiches.length ? creer : ''}</div>${fiches.length ? `<div id="rg-tri"><input type="search" id="rg-mot" placeholder="Un mot du nom" aria-label="Chercher dans ce rayon" autocomplete="off"><div id="rg-facettes"></div></div><div id="rg-livres"></div>` : vide}</section></div>`;
+        return `<div class="rg-rayons"><nav aria-label="Rayons">${ORDRE.filter(la).map(c => `<div class="rg-rayon${c === cat ? ' is-on' : ''}">${va({ v: 'rayon', cat: c }, `${window.Icones.svg(c)}${esc(nomRayon(c))}<span>${nombres[c] || ''}</span>`, c === cat ? ' aria-current="page"' : '')}<button type="button" class="rg-plus rg-creer" data-creer="${c}" aria-label="Créer ${RAYONS[c].un}" title="Créer ${RAYONS[c].un}">+</button></div>`).join('')}</nav>
+            <section><div class="rg-tete"><h1 class="rg-titre">${esc(nomRayon(cat))}</h1>${fiches.length ? creer : ''}</div>${fiches.length ? `<div id="rg-tri"><div id="rg-facettes"></div></div><div id="rg-livres"></div>` : vide}</section></div>`;
     }
     /** Dans une même ligne, les choix s'ajoutent (niveau 1 OU 2) ; d'une ligne à l'autre, ils se combinent (ET). */
     function garder(cat, sauf) {
         const G = reglage(cat), m = plat(G.mot.trim());
-        return fiches.filter(e => (!m || plat(e.name).includes(m))
+        return fiches.filter(e => (!m || plat(e.name + ' ' + (e.autre_nom || '')).includes(m))
             && RAYONS[cat].facettes.every(f => f.k === sauf || !(G.choix[f.k] || []).length || valeurs(f, e).some(v => G.choix[f.k].includes(v))));
     }
     function facette(cat, f) {
@@ -484,9 +495,11 @@
         const G = reglage(cat), foc = document.activeElement && document.activeElement.dataset, cle = foc && foc.f ? [foc.f, foc.i] : null;
         const devant = R.facettes.filter(f => !f.plus), derriere = R.facettes.filter(f => f.plus), caches = derriere.reduce((n, f) => n + (G.choix[f.k] || []).length, 0);
         const nbChoix = Object.values(G.choix).reduce((n, l) => n + l.length, 0) + (G.mot ? 1 : 0), rg = R.ranger[G.ranger] || R.ranger[0];
-        if ($('rg-mot').value !== G.mot) $('rg-mot').value = G.mot;
+        if ($('rules-search').value !== G.mot) $('rules-search').value = G.mot;
         const l = garder(cat).map(e => ({ e, val: rg.val(e) }));
-        $('rg-facettes').innerHTML = (raccourci ? `<button type="button" class="rg-raccourci" data-tri="perso">${esc(raccourci.nom)} <small>${esc(raccourci.aide)}</small></button>` : '')
+        $('rg-facettes').classList.toggle('is-ouvert', !!G.filtres);
+        const nbF = nbChoix - (G.mot ? 1 : 0);
+        $('rg-facettes').innerHTML = (devant.length ? `<button type="button" class="bb-btn rg-filtrer" data-tri="filtres" aria-expanded="${!!G.filtres}">${G.filtres ? 'Cacher les filtres' : 'Filtrer' + (nbF ? ` (${nbF})` : '')}</button>` : '') + (raccourci ? `<button type="button" class="rg-raccourci" data-tri="perso">${esc(raccourci.nom)} <small>${esc(raccourci.aide)}</small></button>` : '')
             + devant.map(f => facette(cat, f)).join('') + (G.plus ? derriere.map(f => facette(cat, f)).join('') : '')
             + `<div class="rg-bilan">${derriere.length ? `<button type="button" class="bb-lien" data-tri="plus" aria-expanded="${G.plus}">${G.plus ? 'Moins de choix' : 'Plus de choix' + (caches ? ` (${caches} en cours)` : '')}</button>` : ''}${nbChoix ? '<button type="button" class="bb-lien" data-tri="effacer">Tout effacer</button>' : ''}</div>`
             + `<div class="rg-ranger"><p role="status"><strong>${l.length}</strong> ${l.length > 1 ? R.plusieurs : R.un.replace(/^une? /, '')} sur ${fiches.length}</p>${R.ranger.length > 1 ? `<div role="group" aria-label="Ranger par"><span>Ranger par</span><span class="rg-bascule">${R.ranger.map((r, i) => `<button type="button" data-ranger="${i}" aria-pressed="${r === rg}">${r.nom}</button>`).join('')}</span></div>` : ''}</div>`;
@@ -494,8 +507,9 @@
         const groupes = [];
         l.forEach(({ e }) => { const g = rg.titre ? rg.titre(e) : ''; if (!groupes.length || groupes[groupes.length - 1].g !== g) groupes.push({ g, l: [] }); groupes[groupes.length - 1].l.push(e); });
         $('rg-livres').innerHTML = groupes.map(({ g, l }) => `${g ? `<h2 class="rg-groupe">${esc(g)}</h2>` : ''}<ul class="rg-livres">${l.map(e =>
-            `<li><a href="${esc(A.fiche(cat, e.id, window.SRD.getEdition()))}" aria-expanded="false" data-id="${esc(e.id)}">${R.vignette ? R.vignette(e) : R.icone ? window.Icones.svg(...R.icone(e)) || '<i></i>' : ''}<strong>${esc(e.name)}</strong><span>${e.source === 'perso' ? '<em>créé par toi</em> ' : ''}${esc(R.resume(e).filter(Boolean).join(', '))}</span></a><div class="rg-detail" hidden></div></li>`).join('')}</ul>`).join('')
+            `<li><a href="${esc(A.fiche(cat, e.id, window.SRD.getEdition()))}" aria-expanded="false" data-id="${esc(e.id)}">${R.vignette ? R.vignette(e) : R.icone ? window.Icones.svg(...R.icone(e)) || '<i></i>' : ''}<strong>${esc(e.name)}${ouNom(e)}</strong><span>${esc(R.resume(e).filter(Boolean).join(', '))}</span></a><div class="rg-detail" hidden></div></li>`).join('')}</ul>`).join('')
             || '<p class="rg-vide">Rien ne correspond. <button type="button" class="bb-lien" data-tri="effacer">Tout effacer</button></p>';
+        if (G.mot.trim().length > 1) $('rg-livres').insertAdjacentHTML('beforeend', `<p class="rg-partout"><button type="button" class="bb-lien" data-tri="partout">Chercher « ${esc(G.mot.trim())} » partout</button></p>`);
         if (cle) { const b = $('rg-facettes').querySelector(`[data-f="${cle[0]}"][data-i="${cle[1]}"]`); if (b) b.focus({ preventScroll: true }); }
     }
     function trier(d) {
@@ -504,6 +518,8 @@
             const v = RAYONS[vue.cat].facettes.find(f => f.k === d.f).vals[+d.i], l = G.choix[d.f] || (G.choix[d.f] = []), i = l.indexOf(v);
             if (i < 0) l.push(v); else l.splice(i, 1);
         } else if (d.ranger) G.ranger = +d.ranger;
+        else if (d.tri === 'partout') return aller({ v: 'cherche', q: G.mot.trim() });
+        else if (d.tri === 'filtres') G.filtres = !G.filtres;
         else if (d.tri === 'plus') G.plus = !G.plus;
         else if (d.tri === 'perso') { G.choix = JSON.parse(JSON.stringify(raccourci.choix)); G.mot = ''; }
         else { G.choix = {}; G.mot = ''; }
@@ -529,7 +545,7 @@
     function remplir(box, cat, e, rejoue, titre) {
         const ed = window.SRD.getEdition(), f = { cat, id: e.id, nom: e.name, sub: RAYONS[cat] ? RAYONS[cat].resume(e).filter(Boolean).join(', ') : '', ed };
         const perso = e.source === 'perso' ? `<button type="button" class="bb-lien rg-creer" data-creer="${esc(e._type || cat)}" data-action="modifier" data-id="${esc(e.id)}">Modifier</button>` : '';
-        box.innerHTML = `${titre ? `<h1 class="rg-titre">${esc(e.name)} ${Favoris.etoile(f)}</h1>` : ''}${window.SRD.renderEntry(cat, e)}<div class="rg-actions">${perso}${titre ? '' : Favoris.etoile(f)}</div>`;
+        box.innerHTML = `${titre ? `<h1 class="rg-titre">${esc(e.name)} ${Favoris.etoile(f)}${ouNom(e)}</h1>` : Favoris.etoile(f)}${window.SRD.renderEntry(cat, e)}${perso ? `<div class="rg-actions">${perso}</div>` : ''}`;
         if (rejoue) return;
         Favoris.consulter(f);
         // Les secrets des monstres (secrets-monde.js) et les exploits écoutent l'ouverture d'une fiche.

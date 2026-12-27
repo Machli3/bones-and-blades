@@ -16,7 +16,7 @@ html:has(#rules-screen:not(.hidden)) { scrollbar-gutter: stable; }          /* u
 .rg .rg-titre { font-size: 2rem; color: var(--or); }
 .rg h1.rg-titre { font-size: 2.5rem; }
 .rg .rg-titre::after { content: ''; display: block; width: 100%; height: 9px; margin: .1rem 0 .5rem; background: var(--or); -webkit-mask: var(--trait-main) left / 100% 100% no-repeat; mask: var(--trait-main) left / 100% 100% no-repeat; }
-.ico { flex: none; width: 1.9rem; height: 1.9rem; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.ico { width: 2.3rem; height: 2.3rem; }
 .rg input::placeholder { color: var(--encre) !important; opacity: .7; }
 
 .rg-haut { display: flex; justify-content: space-between; align-items: center; gap: .5rem 1rem; padding: .75rem 0; flex-wrap: wrap; }
@@ -109,7 +109,9 @@ html:has(#rules-screen:not(.hidden)) { scroll-padding-top: 8.4rem; }
 .rg-rayons { display: grid; grid-template-columns: 17rem minmax(0, 1fr); gap: 0 3.5rem; align-items: start; }
 .rg-rayons nav { display: flex; flex-direction: column; position: sticky; top: var(--rg-barre); max-height: calc(100vh - var(--rg-barre) - 1rem); overflow-y: auto; }
 .rg-rayon { display: flex; align-items: center; border-left: 2px solid var(--trait); }
-.rg-rayon a { flex: 1; display: flex; justify-content: space-between; padding: .55rem .6rem .55rem .9rem; text-decoration: none; font-size: 1.12rem; }
+.rg-rayon a { flex: 1; display: flex; align-items: center; gap: .7rem; padding: .3rem .6rem; text-decoration: none; font-size: 1.12rem; }
+.rg-rayon a > span { margin-left: auto; }
+.rg-rayon .ico { width: 2rem; height: 2rem; margin-block: -.2rem; }
 .rg-rayon.is-on { border-left: 4px solid var(--or); color: var(--or); }
 .rg-rayon:hover { color: var(--or); }
 .bb .rg-plus { flex: none; width: 2.6rem; height: 2.6rem; padding: 0; background: none; border: 0; color: var(--or); font: 1.8rem/1 Georgia, serif; cursor: pointer; }
@@ -117,7 +119,6 @@ html:has(#rules-screen:not(.hidden)) { scroll-padding-top: 8.4rem; }
 .rg-tete { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .5rem 1.5rem; }
 
 /* Trier : tout se touche, rien n'est caché dans un menu */
-.bb #rg-mot { width: 100%; margin: 1rem 0 .8rem; }
 .rg-raccourci { display: block; width: 100%; padding: .6rem .9rem; margin-bottom: .9rem; text-align: left; background: var(--creux); border: 0; border-left: 4px solid var(--or); color: inherit; font: 1.12rem var(--bb-texte); cursor: pointer; }
 .rg-raccourci:hover { color: var(--or); }
 .rg-raccourci small { display: block; font-size: .95rem; opacity: .8; }
@@ -132,10 +133,8 @@ html:has(#rules-screen:not(.hidden)) { scroll-padding-top: 8.4rem; }
 .rg-choix button:hover:not(:disabled) { border-color: var(--or); color: var(--or); }
 .rg-choix [aria-pressed="true"], .rg-choix [aria-pressed="true"]:hover:not(:disabled) { background: var(--or); border-color: var(--or); color: var(--sur-or); }
 .rg-choix button:disabled { opacity: .35; cursor: default; }
-/* La couleur d'une rareté, sur sa pierre et sur les objets de la liste */
-.ico-courant { color: #6d675c; } .ico-peu { color: #3a7a34; } .ico-rare { color: #2b62a8; } .ico-tres { color: #7d3f9c; } .ico-legende { color: #b0600f; } .ico-artefact { color: #a32a1a; }
-body.theme-dark .ico-courant { color: #b9b1a2; } body.theme-dark .ico-peu { color: #8ecb80; } body.theme-dark .ico-rare { color: #83b4ee; } body.theme-dark .ico-tres { color: #cb97e6; } body.theme-dark .ico-legende { color: #f0a14e; } body.theme-dark .ico-artefact { color: #f0907a; }
-.rg-choix [aria-pressed="true"] .ico { color: inherit; }
+/* La rareté d'un objet : un halo de sa couleur derrière le dessin */
+.ico-peu { --halo: rgba(84, 170, 70, .75); } .ico-rare { --halo: rgba(60, 130, 230, .75); } .ico-tres { --halo: rgba(160, 80, 220, .75); } .ico-legende { --halo: rgba(245, 150, 40, .8); } .ico-artefact { --halo: rgba(225, 60, 40, .8); }
 .rg-bilan { display: flex; flex-wrap: wrap; gap: 0 1rem; margin-left: -.5rem; }
 .rg-ranger { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .5rem 1.5rem; margin-top: .4rem; padding-top: .8rem; border-top: 1.5px solid var(--trait); }
 .rg-ranger p { margin: 0; }
@@ -143,8 +142,7 @@ body.theme-dark .ico-courant { color: #b9b1a2; } body.theme-dark .ico-peu { colo
 .rg-groupe { font-size: 1.5rem; color: var(--or); margin: 1.8rem 0 0 !important; padding-bottom: .2rem; border-bottom: 2.5px solid var(--or); }
 .rg-livres { list-style: none; margin: 0; padding: 0; }
 .rg-livres :where(li) > :is(a, button):where(:not(.rw-link)) { width: 100%; text-decoration: none; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 0 1rem; text-align: left; padding: .7rem .4rem; background: none; border: 0; border-bottom: 1px solid color-mix(in srgb, var(--trait) 50%, transparent); color: inherit; font: inherit; cursor: pointer; }
-.rg-livres :where(li) > :is(a, button):where(:not(.rw-link)) > .ico, .rg-livres :where(li) > :is(a, button):where(:not(.rw-link)) > i { grid-row: 1 / 3; width: 2.1rem; height: 2.1rem; }
-.rg-livres :where(li) > :is(a, button):where(:not(.rw-link)) > .ico:not([class*="ico-"]) { color: var(--or); }
+.rg-livres :where(li) > :is(a, button):where(:not(.rw-link)) > .ico, .rg-livres :where(li) > :is(a, button):where(:not(.rw-link)) > i { grid-row: 1 / 3; width: 2.8rem; height: 2.8rem; }
 .bb .rg-livres :where(li > a, li > button) > strong { grid-column: 2; font: 1.42rem/1.25 var(--bb-texte); color: var(--encre); }
 .rg-livres :where(li > a, li > button) > span { grid-column: 2; font-size: 1rem; opacity: .75; }
 .rg-livres :where(li) > :is(a, button):where(:not(.rw-link)):hover { background: var(--creux); }
@@ -235,7 +233,7 @@ body.theme-dark .ico-courant { color: #b9b1a2; } body.theme-dark .ico-peu { colo
     .rg-memo { max-height: 60vh; border-width: 2px 0 0; }
     .rg:has(.rg-memo:not([hidden])) { padding-bottom: 62vh; }
     .rg-choix .rg-tuile { flex-direction: row; min-width: 0; padding: .3rem .7rem; gap: .4rem; }
-    .rg-tuile .ico { width: 1.5rem; height: 1.5rem; }
+    .rg-tuile .ico { width: 1.8rem; height: 1.8rem; }
     .rg-livres :where(li) > :is(a, button):where(:not(.rw-link)) { gap: 0 .7rem; padding: .7rem 0; }
     .rg h1.rg-titre { font-size: 2.05rem; }
 }
@@ -262,3 +260,23 @@ body.est-visiteur .rg .rg-creer { display: none !important; }
 @media (prefers-reduced-motion: reduce) { .rg .rw-etoile, .rg .rw-etoile::after { transition: none !important; animation: none !important; transform: none !important; } }
 .rg .rw-etoile:focus-visible { outline: 2px solid var(--or); outline-offset: 2px; }
 @media print { .rw-etoile, .rg-haut, .rg-cherche, .rg-parties, .rg-cote, .rg-suite, .rg-memo { display: none !important; } }
+
+/* --- Lire une fiche --- */
+.rg .rw-petit { color: var(--or); font-weight: 700; }                        /* « Vitesse d'escalade. » en tête d'un paragraphe */
+.rg .rw-petit-titre { margin: 1rem 0 .2rem; color: var(--or); font: 700 1.15rem/1.3 var(--bb-texte); }
+.rg-ou { font: italic .82em var(--bb-texte); opacity: .8; }                   /* l'autre nom d'un sort */
+.rw-vers { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1rem 0; }
+.rw-vers button { min-height: 2.6rem; padding: .3rem 1rem; background: var(--creux); color: var(--encre); font: 1.08rem var(--bb-capitales); cursor: pointer; border: 1.5px solid transparent; border-image: var(--t-doux-petit) 11 / 11px / 2px stretch; }
+.rw-vers button:hover { color: var(--or); }
+.rw-partie { scroll-margin-top: calc(var(--rg-barre, 1rem) + .5rem); }
+.rw-histoire { margin: 1rem 0; } .rw-histoire summary { cursor: pointer; color: var(--or); font: 1.35rem var(--bb-capitales); padding: .3rem 0; }
+/* L'étoile : en haut à droite, à côté du nom */
+.rg-livres > li { position: relative; }
+.rg-livres .rg-detail > .rw-etoile { position: absolute; top: .55rem; right: .2rem; z-index: 1; }
+.rg-livres > li > a[aria-expanded="true"] { padding-right: 3.4rem; }
+.rg-partout { margin: 1.2rem 0; }
+.rg-filtrer { display: none; }
+@media (max-width: 860px) {
+    .bb .rg-filtrer { display: inline-block; margin: .3rem 0 .9rem; }
+    #rg-facettes:not(.is-ouvert) :is(.rg-facette, .rg-bilan, .rg-raccourci) { display: none; }
+}

@@ -12,19 +12,8 @@
     const DESSINS = {
         menu: 'M4 9C12 7 20 10 28 8M5 16C12 15 21 17 27 16M4 24C13 22 20 25 28 23',
         fermer: 'M7 7C13 13 19 19 25 26M25 6C19 13 13 19 6 25',
-        affichage: 'M3 16C9 7 23 7 29 16C23 25 9 25 3 16M16 11C10 11 10 21 16 21C22 21 22 11 16 11M16 15V17',
-        couleurs: 'M16 4C7 4 3 11 4 17C5 25 11 29 16 28C19 27 17 23 19 21C22 18 28 22 28 15C28 8 23 4 16 4M10 13H10.4M16 9H16.4M22 12H22.4M10 20H10.4',
-        coffre: 'M4 14C4 8 7 6 10 6H22C25 6 28 8 28 14V26H4V14M4 15H28M13 13H19V19H13V13M16 15.5V17',
-        imprimer: 'M9 12V4H23V12M9 24H4V13C4 12 5 12 6 12H27C28 12 28 13 28 14V24H23M9 19H23V29H9V19M12 23H20M12 26H18M24 16H24.4',
-        aide: 'M10 11C10 4 22 4 22 11C22 16 16 15 16 21M16 26V26.4',
-        compte: 'M11 4C4 4 4 15 11 15C18 15 18 4 11 4M15 13L27 26M22 21L25 18M25 24L28 21',
-        livre: 'M16 8C12 5 7 5 3 6V26C7 25 12 25 16 28C20 25 25 25 29 26V6C25 5 20 5 16 8M16 8V28M7 11L12 12M7 16L12 17M20 12L25 11M20 17L25 16',
-        appli: 'M10 3C14 3 18 3 22 3C24 4 24 5 24 7V25C24 28 23 29 21 29H11C9 29 8 28 8 26V6C8 4 9 3 10 3M14 25H18M16 8V17M12 14L16 18L20 14',
-        mj: 'M5 24C4 18 4 13 4 9C7 12 9 14 11 16C13 12 15 8 16 5C17 8 19 12 21 16C23 14 25 12 28 9C28 13 28 18 27 24C20 23 12 23 5 24M6 28C12 27 20 27 26 28',
-        plume: 'M5 28C9 20 14 14 21 10M8 22C5 12 12 5 27 4C28 17 21 25 11 22M14 15V10M18 12L23 13M12 17L18 18',
-        trophee: 'M10 4H22C23 13 21 18 16 19C11 18 9 13 10 4M10 7H4C4 12 7 14 11 14M22 7H28C28 12 25 14 21 14M16 19V25M10 28C12 25 20 25 22 28H10'
     };
-    const dessin = (nom) => `<svg viewBox="0 0 32 32" aria-hidden="true"><path d="${DESSINS[nom]}"/></svg>`;
+    const dessin = (nom) => window.Icones.menu(nom) || `<svg viewBox="0 0 32 32" aria-hidden="true"><path d="${DESSINS[nom]}"/></svg>`;
 
     /** Le menu de la fiche envoie ici avec « ?aller=regles&retour=<personnage> ». On ouvre la page demandée ;
      *  dès qu'on en sort, on retourne à la fiche (ou à l'écran du MJ). */
@@ -57,7 +46,7 @@
         const bouton = document.getElementById('btn-settings-toggle');
         const voile = document.querySelector('.settings-container .mn-voile');
         if (!menu || !bouton) return;
-        document.querySelectorAll('.settings-container [data-dessin]').forEach(b => b.insertAdjacentHTML('afterbegin', dessin(b.dataset.dessin)));
+        document.querySelectorAll('[data-dessin]').forEach(b => b.insertAdjacentHTML('afterbegin', dessin(b.dataset.dessin)));
 
         const onglets = [...menu.querySelectorAll('[data-rubrique]')];
         const fermer = () => menu.classList.add('hidden');
@@ -71,7 +60,7 @@
                 if (on) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current');
                 document.getElementById('mn-' + b.dataset.rubrique).hidden = !on;
             });
-            if (choisi.dataset.rubrique === 'imprimer') document.querySelector('#mn-imprimer > div').innerHTML = window.MenuImprimer.html('');
+            ['imprimer', 'sauvegardes'].filter(r => r === choisi.dataset.rubrique).forEach(r => { document.querySelector(`#mn-${r} > .mn-quel`).innerHTML = window.MenuImprimer.html('', r); });
             menu.dataset.vue = entrer ? 'rubrique' : 'liste';
             menu.querySelector('.mn-page').scrollTop = 0;
             try { sessionStorage.setItem(CLE, choisi.dataset.rubrique); } catch (e) {}

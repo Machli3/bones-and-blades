@@ -129,3 +129,25 @@ html { padding-inline: env(safe-area-inset-left, 0px) env(safe-area-inset-right,
 dialog.appli-aide { box-sizing: border-box; width: min(28rem, calc(100vw - 2rem)); margin: auto; padding: 1.4rem 1.5rem; border: 2px solid transparent; border-radius: 9px; border-image: var(--t-doux) 15 / 15px / 0 round; box-shadow: 0 20px 60px rgba(0,0,0,.5); background: var(--fond); color: var(--encre); font: 1.15rem/1.4 var(--bb-texte); }
 .appli-aide h2 { margin: 0 0 .8rem; color: var(--or); font: 400 1.6rem/1.2 var(--bb-capitales); text-transform: none; letter-spacing: 0; text-align: left; } .appli-aide ol { margin: 0 0 1rem; padding-left: 1.4rem; } .appli-aide li { margin-bottom: .5rem; } .appli-aide p { margin: 0 0 1.1rem; }
 .appli-aide::backdrop { background: rgba(12,8,5,.45); }
+
+/* Les petits dessins peints (dessins.js) */
+.mn-peint { flex: none; width: 2.2rem; height: 2.2rem; }
+.mn-liste button .mn-peint, .settings-container .mn-liste .mn-peint { width: 2.2rem; height: 2.2rem; transition: transform .16s ease-out; }
+.mn-liste button:hover .mn-peint { transform: rotate(-5deg) scale(1.1); }
+@media (prefers-reduced-motion: reduce) { .mn-liste button .mn-peint { transition: none; } .mn-liste button:hover .mn-peint { transform: none; } }
+
+/* Le site sur le téléphone : le QR code, toujours sombre sur clair pour que l'appareil photo le lise. */
+.appli-qr { width: 12rem; margin: 0 auto 1rem; padding: .7rem; background: #fbf4e2; border-radius: 9px 4px 10px 5px; } .appli-qr svg { display: block; width: 100%; height: auto; }
+
+/* Les raccourcis clavier */
+dialog.raccourcis { width: min(34rem, calc(100vw - 2rem)); max-height: calc(100dvh - 2rem); overflow-y: auto; }
+.raccourcis h2 { display: flex; align-items: center; gap: .7rem; } .raccourcis h2 .mn-peint { width: 3rem; height: 3rem; }
+.raccourcis ul { list-style: none; margin: 0 0 1.2rem; padding: 0; }
+.raccourcis li { display: flex; align-items: center; gap: .8rem; margin: 0; padding: .35rem 0; border: 0 solid transparent; border-bottom-width: 5px; border-image: var(--coup) 0 0 16 0 / 0 0 5px 0 stretch; }
+.raccourcis li:nth-child(even) { border-image-source: var(--coup-2); }
+.raccourcis li span { flex: 1; min-width: 0; } .raccourcis small { display: block; font-size: .95rem; opacity: .78; }
+.raccourcis kbd { flex: none; min-width: 2.3rem; box-sizing: border-box; padding: .2rem .6rem .3rem; text-align: center; background: linear-gradient(#f8edd2, #e2cfa3); color: #2b1a0c; font: 1.2rem/1.3 var(--bb-texte); border: 1px solid #7a5c34; border-radius: 7px 5px 8px 5px; box-shadow: 0 3px 0 #7a5c34, 0 4px 6px rgba(0,0,0,.35); }
+
+.appli-boutons { display: flex; flex-wrap: wrap; gap: .8rem; }
+.mn .mn-quel > h3:first-child { margin-top: 1.1rem; } .mn .mn-quel h3 { font-size: 1.25rem; margin-bottom: .6rem; } .mn .mn-persos + .mn-ligne { margin-top: .6rem; }
+.lien-site .mn-peint { width: 2.5rem; height: 2.5rem; }
