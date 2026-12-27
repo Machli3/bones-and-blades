@@ -407,6 +407,12 @@
         return meilleur;
     }
 
+    /** Ce qu'on sait d'une classe : sa fiche (contenu perso), sinon son dé de vie et sa magie, connus par son nom. */
+    function faits(cat, entree) {
+        const cls = trouverClasse(cat, entree), ecrite = cls ? null : window.ClassesConnues.ecrire(entree && entree.nom);
+        return cls || (ecrite && ecrite.id ? ecrite : null);
+    }
+
     /** Le niveau d'incantateur à porter dans la table multiclassée.
      *  Les classes comptées sont celles que les données déclarent : `full` en
      *  entier, `half` pour moitié. La magie de pacte a sa propre réserve et
@@ -415,7 +421,7 @@
         let entierNiv = 0, demi = 0, tiers = 0;
         const notes = [];
         entrees.forEach(e => {
-            const cls = trouverClasse(cat, e);
+            const cls = faits(cat, e);
             const type = (cls && cls.spellcasting && cls.spellcasting.type) || null;
             if (type === 'full') entierNiv += e.niveau;
             else if (type === 'half') demi += e.niveau;
@@ -431,7 +437,7 @@
     function magieDePacte(entrees, cat) {
         let meilleur = null;
         entrees.forEach(e => {
-            const cls = trouverClasse(cat, e);
+            const cls = faits(cat, e);
             if (!cls || !cls.spellcasting || cls.spellcasting.type !== 'pact') return;
             const inf = window.SRD.levelInfo(cls, e.niveau, null);
             const cs = inf && inf.class_specific;
@@ -447,7 +453,7 @@
         const parDe = new Map();
         const inconnues = [];
         entrees.forEach(e => {
-            const cls = trouverClasse(cat, e);
+            const cls = faits(cat, e);
             const de = cls && entier(cls.hit_die, 0);
             if (!de) { inconnues.push(e.nom); return; }
             parDe.set(de, (parDe.get(de) || 0) + e.niveau);

@@ -24,7 +24,7 @@
     // Nom court → fichiers, relatifs à index.html.
     const MODULES = {
         dialogues: { js: ['dialogues.js'] },
-        multiclasse: { js: ['multiclasse.js'], css: ['style-multiclasse.css'] },
+        multiclasse: { js: ['classes-connues.js', 'multiclasse.js'], css: ['style-multiclasse.css'] },
         niveau: { js: ['niveau/plan.js', 'niveau/sorts.js', 'niveau/pages.js', 'niveau/appliquer.js', 'niveau/ecran.js'] },
         confort: { js: ['confort.js'] },
         seance: { js: ['seance.js'] },

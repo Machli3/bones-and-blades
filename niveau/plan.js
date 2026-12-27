@@ -213,13 +213,13 @@
             }
         }
         // Classe écrite à la main : les règles ne la donnent pas, mais son nom suffit pour ses emplacements.
-        if (!cls && !multi) {
+        if (!cls) {
             try {
                 await window.charger('classes');
                 const CC = window.ClassesConnues, ecrite = CC.ecrire(entree.nom), en2024 = window.SRD.getEdition() === '2024';
                 const pour = (n) => (ecrite && ecrite.id && n > 0 ? CC.emplacements(ecrite, n, en2024) : null);
                 const ici = pour(clsTo), pacte = ici && Object.entries(ici).find(([, x]) => x.pacte);
-                if (!pacte) slotsSource = ici;
+                if (!pacte) { if (!multi) slotsSource = ici; } // plusieurs classes : la table commune, ci-dessus, a déjà répondu
                 else {
                     const rank = Number(pacte[0]), count = pacte[1].total, have = (N.fiche.spellSlotsData[rank - 1] || {}).total || 0;
                     const [vieux, avant] = Object.entries(pour(clsTo - 1) || {})[0] || [], oldRank = Number(vieux) || 0;

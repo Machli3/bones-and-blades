@@ -214,20 +214,16 @@
             const zonePrereq = ov.querySelector('.lvup-cl-prereq');
             const regarder = async () => {
                 const nom = champNouvelle.value.trim();
-                const cls = nom ? window.Multiclasse.trouverClasse(plan.catalogue, { nom }) : null;
                 if (!zonePrereq) return;
-                if (!cls) {
-                    // Pas dans le contenu : le site connaît quand même les douze classes du jeu par leur nom.
-                    const connue = nom && await window.charger('classes').then(() => window.ClassesConnues.ecrire(nom).id, () => null);
-                    if (nom !== champNouvelle.value.trim()) return;
-                    zonePrereq.textContent = !nom || connue ? '' : 'Ce nom n’est pas une classe du jeu : tu peux le garder quand même.';
-                    return;
-                }
+                if (!nom) { zonePrereq.textContent = ''; return; }
+                // Une classe de « Mon contenu », sinon une des douze du jeu, connues par leur nom.
+                const cls = window.Multiclasse.trouverClasse(plan.catalogue, { nom }) || window.ClassesConnues.ecrire(nom);
+                if (!cls.id) { zonePrereq.textContent = 'Ce nom n’est pas une classe du jeu : tu peux le garder quand même.'; return; }
                 const manques = await window.Multiclasse.prerequisManquants(
                     plan.classes.concat([{ id: cls.id, nom: cls.name, niveau: 1 }]));
                 zonePrereq.innerHTML = manques.length
                     ? manques.map(m => `<p class="lvup-cl-warn">⚠ ${escAb(m)}</p>`).join('')
-                    : `<p class="lvup-cl-ok">✓ ${escAb(cls.name)} — prérequis remplis. Dé de vie d${escAb(cls.hit_die || '?')}.</p>`;
+                    : `<p class="lvup-cl-ok">✓ ${escAb(cls.name)}, dé de vie d${escAb(cls.hit_die || '?')}.</p>`;
             };
             champNouvelle.addEventListener('input', () => {
                 clearTimeout(minuteur);
