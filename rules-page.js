@@ -29,10 +29,23 @@
     const note = () => { const r = history.state && history.state.regles; return r && r.jeton === jeton ? r : null; };
     const hauteurs = () => [$('rules-screen').scrollTop, window.scrollY];
     const remonter = (h) => { $('rules-screen').scrollTop = h ? h[0] : 0; window.scrollTo(0, h ? h[1] : 0); };
+    /** Dans une longue liste, la hauteur ne suffit pas (le navigateur devine celle des lignes cachées) : on retient aussi la ligne lue. */
+    function repere() {
+        const l = [...document.querySelectorAll('#rules-page .rg-livres [data-id]')].map(b => b.closest('li')), li = l.find(x => x.getBoundingClientRect().bottom > 150);
+        return li ? [li.querySelector('[data-id]').dataset.id, li.getBoundingClientRect().top] : null;
+    }
+    async function retrouver(r) {
+        remonter(r.haut);
+        for (let i = 0; r.repere && i < 8; i++) {
+            const b = document.querySelector(`#rules-page .rg-livres [data-id="${CSS.escape(r.repere[0])}"]`), ecart = b ? b.closest('li').getBoundingClientRect().top - r.repere[1] : 0;
+            if (Math.abs(ecart) > 1) window.scrollBy({ top: ecart, behavior: 'instant' });
+            await new Promise(f => requestAnimationFrame(f));      // les lignes qui arrivent à l'écran prennent leur vraie taille
+        }
+    }
     const renoter = (plus) => { const r = note(); if (r) history.replaceState({ regles: Object.assign({}, r, plus) }, ''); };
     function noter(suite) {
         const ici = note();
-        renoter({ haut: hauteurs(), vue });
+        renoter({ haut: hauteurs(), repere: repere(), vue });
         history.pushState({ regles: Object.assign({ jeton, n: (ici ? ici.n : 0) + 1, ed: window.SRD.getEdition() }, suite) }, '');
     }
     const page = (v) => [v.v, v.id, v.sous, v.cat, v.q].join('|');       // la même page, ou une autre ?
@@ -51,7 +64,7 @@
             if (r.ed === window.SRD.getEdition() && page(r.vue) === page(vue)) { if (r.etat) montrerMemo(r.etat); else cacherMemo(); return; }
             lireEnEdition(r.ed);
             await afficher(r.vue, true);
-            if (vue === r.vue) remonter(r.haut);
+            if (vue === r.vue) await retrouver(r);
         }
         else if (visible) window.navTo(lastScreen);
     });
@@ -282,7 +295,7 @@
             if (mien !== tour) return;
             page.innerHTML = html;
             habiller();
-            if (vue.v === 'rayon') { dessinerRayon(); if (vue.ouverts) vue.ouverts.forEach(id => { const b = page.querySelector(`.rg-livres [data-id="${CSS.escape(id)}"]`); if (b) deplier(b, true); }); }
+            if (vue.v === 'rayon') { dessinerRayon(); await Promise.all((vue.ouverts || []).map(id => { const b = page.querySelector(`.rg-livres [data-id="${CSS.escape(id)}"]`); return b && deplier(b, true); })); if (mien !== tour) return; }
             if (vue.v === 'fiche' && ficheLue) remplir($('rg-fiche'), vue.cat, ficheLue, rejoue, true);
             if (vue.v === 'regle' && vue.sous && !rejoue) {
                 const c = $('rg-n-' + vue.sous);
