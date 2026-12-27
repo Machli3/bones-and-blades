@@ -262,20 +262,8 @@
     const expertiseMax = () => (wiz.libre || !cls() || cls().ecrite ? 99 : expertiseSlots());
 
     // ---------- Équipement ----------
-    /** ["(A) Hache, 4 hachettes et 15 po", "(B) 75 po"] -> options découpées. */
-    function gearOptions(src) {
-        const items = (src && ((src.equipment || {}).items || (src.equipment_text ? [src.equipment_text] : []))) || [];
-        // « (A) ceci ou (B) cela » sur une seule ligne : autant de choix.
-        return items.flatMap(t => (String(t).match(/\([A-Z]\)/g) || []).length > 1
-            ? String(t).split(/(?=\([A-Z]\))/).filter(p => /^\([A-Z]\)/.test(p)).map(p => p.replace(/[\s;,.]*(?:\bou\b)?[\s;,.]*$/, '')) : [t]).map((raw, i) => {
-            const m = String(raw).match(/^\(([A-Z])\)\s*(.*)$/);
-            const text = m ? m[2] : String(raw);
-            return { key: m ? m[1] : String.fromCharCode(65 + i), text, parts: splitGear(text) };
-        });
-    }
-    const splitGear = (text) => String(text)
-        .replace(/\s+et\s+(?=[^,;]*$)/, ', ')
-        .split(/\s*[,;+]\s*/).map(s => s.trim().replace(/\.$/, '').replace(/^(?:une?|des|du|de la|le|la|les)\s+/i, '')).filter(Boolean);
+    /** Les choix A, B… d'une classe ou d'un historique, découpés (equipement-depart.js). */
+    const gearOptions = (src) => window.EquipementDepart.options(src && ((src.equipment || {}).items || src.equipment_text));
 
     function matchEquipment(label) {
         const cle = window.AssistantObjets.cle, q = cle(label);
@@ -283,18 +271,8 @@
     }
     /** Morceaux d'équipement -> armes, armures, objets, pièces. */
     function classify(parts) {
-        const out = { weapons: [], armors: [], gear: [], coins: {} };
-        parts.forEach(tok => {
-            const coin = tok.match(/^(\d[\d\s]*)\s*(pc|pa|pe|po|pp)$/i);
-            if (coin) { const k = coin[2].toLowerCase(); out.coins[k] = (out.coins[k] || 0) + num(coin[1].replace(/\s/g, '')); return; }
-            const q = tok.match(/^(\d+)\s+(.+)$/);
-            const label = q ? q[2] : tok;
-            const srd = matchEquipment(label);
-            const entry = { label: label.charAt(0).toUpperCase() + label.slice(1), qty: q ? num(q[1], 1) : 1, srd };
-            if (srd && srd.category === 'weapon') out.weapons.push(entry);
-            else if (srd && srd.category === 'armor') out.armors.push(entry);
-            else out.gear.push(entry);
-        });
+        const { objets, pieces } = window.EquipementDepart.lire(parts, matchEquipment), out = { weapons: [], armors: [], gear: [], coins: pieces };
+        objets.forEach(o => (o.srd && o.srd.category === 'weapon' ? out.weapons : o.srd && o.srd.category === 'armor' ? out.armors : out.gear).push(o));
         return out;
     }
     function chosenGear() {
@@ -321,10 +299,12 @@
         });
         return g;
     }
+    const parLot = (x) => (x.srd && x.label !== x.srd.name ? window.EquipementDepart.lot(x.srd.name) : 1);
     const itemOf = (x) => ({
         name: x.label, qty: x.qty,
-        weight: x.srd && x.srd.weight_kg != null ? x.srd.weight_kg : '',
-        value: x.srd ? (x.srd.cost || '') : '',
+        // « Flèches (20) » : le poids et le prix du jeu valent pour vingt.
+        weight: x.srd && x.srd.weight_kg != null ? +(x.srd.weight_kg / parLot(x)).toFixed(3) : '',
+        value: x.srd && parLot(x) === 1 ? (x.srd.cost || '') : '',
         desc: x.srd && x.srd.desc ? [].concat(x.srd.desc).join('\n\n') : ''
     });
 
@@ -617,6 +597,7 @@
                 ${maRace}
                 <h3 class="pjw-h">Historique</h3>
                 <div class="pjw-grid pjw-grid-sm">${list('backgrounds').map(x => optCard('bg', x, bgSub(x), x.id === wiz.ids.bg)).join('')}${plusFond}</div>
+                ${gearSection('bg', bg(), 'Ce que ton historique te donne')}
                 ${monFond}
                 ${alignement}
             </section>

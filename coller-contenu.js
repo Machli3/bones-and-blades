@@ -158,7 +158,7 @@
             else if (!e.ability_scores && (v = valeur(l, 'valeurs? de caracteristiques?|caracteristiques?|ability scores?')) !== null && caracsDans(v).length) e.ability_scores = caracsDans(v);
             else e.desc.push(l);
         });
-        if (e.equipment_text) e.equipment_items = [e.equipment_text];
+        if (e.equipment_text) e.equipment_items = window.EquipementDepart.lignes(e.equipment_text);
         return { entree: e, manque: nommer(e, { name: 'le nom', skills: 'les compétences', equipment_items: 'l’équipement' }) };
     }
 

@@ -34,3 +34,8 @@ body.theme-dark:has(> #fiche > .attente) { background: radial-gradient(ellipse a
 .rang-sort:hover, .rang-sort:has(:checked) { border-color: var(--or); } .rang-sort:has(:checked) { background: var(--creux); } .rang-sort.vide { opacity: .55; cursor: default; border-color: var(--trait); }
 .rang-sort > span { flex: 1; min-width: 0; } .rang-sort b { margin-right: .7rem; font: 400 1.2rem/1.2 var(--bb-capitales); } .rang-sort small { font-size: .95rem; } .rang-sort em, .rang-sort .gagne { display: block; } .rang-sort em { font-style: normal; color: var(--or); }
 .paliers h4 { margin: .6rem 0 .2rem; font: 400 1.1rem var(--bb-capitales); color: var(--or); } .paliers ul { margin: 0 0 .7rem; padding: 0; list-style: none; } .paliers li { padding: .15rem 0; } .paliers b { margin-right: .4rem; }
+
+/* L'équipement de l'historique : un cadre par choix. */
+.lots { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: .8rem; }
+.lot { display: flex; align-items: flex-start; gap: .7rem; padding: .8rem 1rem; border: 1.5px solid var(--trait); border-radius: 12px 4px 11px 5px / 5px 11px 4px 12px; cursor: pointer; }
+.lot:hover, .lot:has(:checked) { border-color: var(--or); } .lot ul { margin: .3rem 0 0; padding: 0; list-style: none; line-height: 1.6; }

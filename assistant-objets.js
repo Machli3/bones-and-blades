@@ -6,9 +6,7 @@
 (function () {
     'use strict';
     const esc = window.Outils.esc;
-    /** Pour comparer deux noms : sans accents, sans parenthèses, sans pluriel. */
-    const cle = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/’/g, "'")
-        .replace(/\s*\(.*?\)/g, '').trim().replace(/([a-z]{2})(?:s|x)(?=[\s,-]|$)/g, '$1');
+    const cle = window.EquipementDepart.cle;
 
     const RAYONS = [['weapon', 'Armes'], ['armor', 'Armures'], ['adventuring-gear', 'Matériel'], ['tools', 'Outils'],
                     ['mounts-and-vehicles', 'Montures'], ['perso', 'Mes objets']];

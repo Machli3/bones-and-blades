@@ -92,3 +92,5 @@ body.hb-seul :is(#btn-vers-nouvelle, #btn-global-search-trigger, #btn-toggle-dic
 #hb-outils:not([hidden]) { display: grid; grid-template-columns: 1fr minmax(11rem, 16rem); gap: .6rem .8rem; margin: 1rem 0 .4rem; }
 .bb h3.hb-ailleurs { margin: 1.8rem 0 .4rem; font: 400 1.3rem var(--bb-capitales); color: var(--or); }
 @media (max-width: 640px) { #hb-outils:not([hidden]) { grid-template-columns: 1fr; } }
+
+.hb-recu p { margin: .3rem 0 0; }

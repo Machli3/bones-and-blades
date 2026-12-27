@@ -659,6 +659,19 @@
             l.querySelector('[data-combien]').textContent = t.startsWith('carac') ? 'Points' : 'Combien';
         });
     }
+    /** « (A) … ou (B) … » collé dans la case : une ligne par choix, et en dessous ce que le personnage recevra. */
+    function brancherEquipement(box) {
+        const E = window.EquipementDepart, champ = box.querySelector('[data-k="equipment_items"]'); if (!champ) return;
+        champ.insertAdjacentHTML('afterend', '<div class="hb-recu hb-note" aria-live="polite"></div>');
+        const recu = champ.nextElementSibling, voir = () => {
+            const lots = E.options(champ.value.split('\n').filter(l => l.trim()));
+            recu.innerHTML = lots.map(o => { const l = E.lire(o.parts, () => null);
+                return `<p>${lots.length > 1 ? 'Choix ' + esc(o.key) : 'Reçu'} : ${esc([...l.objets.map(x => (x.qty > 1 ? x.qty + ' × ' : '') + x.label), ...Object.entries(l.pieces).map(([k, n]) => n + ' ' + k)].join(', '))}</p>`; }).join('');
+        };
+        champ.addEventListener('input', voir);
+        champ.addEventListener('change', () => { champ.value = E.lignes(champ.value.split('\n')).join('\n'); allonger(champ); voir(); });
+        voir();
+    }
     function brancherChoix(box) {
         const form = box.querySelector('.hb-form'), lignesChoix = form.querySelector('.hb-choix-lignes'), poser = (l) => { lignesChoix.insertAdjacentHTML('beforeend', l.map(ligneChoix).join('')); accorderChoix(form); };
         const val = (k) => form.querySelector(`[data-k="${k}"]`).value, lus = () => window.Dons.lire({ name: val('name'), desc: val('desc').split('\n') });
@@ -736,6 +749,7 @@
         fillParents(box, type);
         if (type === 'spells') brancherPaliers(box);
         if (type === 'feats') brancherChoix(box);
+        if (type === 'backgrounds' || type === 'classes') brancherEquipement(box);
         if (type === 'equipment') {
             const genre = box.querySelector('[data-k="category"]');
             const montrer = () => box.querySelectorAll('[data-si]').forEach(el => { el.hidden = el.dataset.si !== genre.value; });
@@ -1220,7 +1234,7 @@
     function aplatirHistorique(e) {
         const p = e.proficiencies || {};
         if (!e.skills) e.skills = p.skills || [];
-        e.equipment_items = (e.equipment || {}).items || (e.equipment_text ? [e.equipment_text] : []);
+        e.equipment_items = window.EquipementDepart.lignes((e.equipment || {}).items || e.equipment_text);
         if (!e.tools) e.tools = p.tools || '';
         if (!e.languages) e.languages = p.languages || '';
     }
@@ -1232,7 +1246,7 @@
         c.saves = p.saves || [];
         c.skill_choose = (p.skills || {}).choose || 0;
         c.skill_from = (p.skills || {}).from || [];
-        c.equipment_items = (c.equipment || {}).items || [];
+        c.equipment_items = window.EquipementDepart.lignes((c.equipment || {}).items);
         c.caster = (c.spellcasting || {}).type || 'none';
         c.cast_ability = (c.spellcasting || {}).ability || '';
     }

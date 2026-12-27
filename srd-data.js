@@ -790,7 +790,7 @@
                  + '</table>';
         }
         if (cat === 'backgrounds' && e.source === 'perso') {
-            const p = e.proficiencies || {}, objets = (e.equipment || {}).items || (e.equipment_text ? [e.equipment_text] : []);
+            const p = e.proficiencies || {}, objets = window.EquipementDepart.lignes((e.equipment || {}).items || e.equipment_text);
             return KV('Caractéristiques', (e.ability_scores || []).join(', ')) + KV('Don', e.feat)
                  + KV('Compétences', (p.skills || e.skills || []).join(', ')) + KV('Outils', p.tools || e.tools) + KV('Langues', p.languages || e.languages)
                  + (objets.length ? `<h4 class="rw-h">Équipement de départ</h4><ul class="rw-list">${objets.map(i => `<li>${txt(i)}</li>`).join('')}</ul>` : '')

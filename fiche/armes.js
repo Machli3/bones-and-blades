@@ -7,12 +7,14 @@
 
     // ---------- Les armes connues : celles du jeu, et celles de « Mon contenu » ----------
     const deja = {};
-    async function armesConnues() {
+    /** Tout l'équipement du jeu et le tien, avec son poids et ses dégâts. */
+    M.equipementDuJeu = async () => {
         const ed = M.edition === '5.5e' ? '2024' : '2014';
-        if (!deja[ed]) try { const d = await (await fetch(`../data/srd/${ed}/fr/equipment.json`)).json(); deja[ed] = d.entries.filter(x => x.damage); } catch { return miennes(); }
-        return [...miennes(), ...deja[ed]];
-    }
-    function miennes() { try { const h = JSON.parse(localStorage.getItem('dnd-homebrew')) || {}; return ['magic-items', 'equipment'].flatMap(k => h[k] || []).filter(x => x?.name && x.damage?.dice); } catch { return []; } }
+        if (!deja[ed]) try { const d = await (await fetch(`../data/srd/${ed}/fr/equipment.json`)).json(); deja[ed] = d.entries; } catch { return miens(); }
+        return [...miens(), ...deja[ed]];
+    };
+    const armesConnues = async () => (await M.equipementDuJeu()).filter(x => x.damage?.dice);
+    function miens() { try { const h = JSON.parse(localStorage.getItem('dnd-homebrew')) || {}; return ['magic-items', 'equipment'].flatMap(k => h[k] || []).filter(x => x?.name); } catch { return []; } }
     /** L'arme que nomme un objet : « Épée longue +1 de l'aube » est une épée longue. Le nom le plus long gagne. */
     function reconnaitre(nom, connues) { const n = ` ${plat(nom)} `; return connues.filter(w => { const p = n.indexOf(plat(w.name)); return p > 0 && !/[a-z]/.test(n[p - 1]) && /^(s?)([^a-z]|$)/.test(n.slice(p + plat(w.name).length)); }).sort((a, b) => b.name.length - a.name.length)[0]; }
 
@@ -27,6 +29,8 @@
     /** Ses flèches ou ses carreaux, s'il y en a dans le sac. */
     const munitions = (nom) => { const m = [[/arbalete/, /carreau/], [/\barc\b/, /fleche/], [/fronde/, /bille|balle/], [/sarbacane/, /aiguille/]].find(x => x[0].test(plat(nom))); return m && M.P.objets.find(o => m[1].test(plat(o.nom)))?.nom || ''; };
     const dire = (a) => [[a.dmg + (a.dmgExtra || ''), a.dmgType].filter(Boolean).join(' '), ...(a.damages || []).map(d => `${d.dice} ${d.type}`)].filter(Boolean).join(' + ');
+
+    M.attaqueDe = (w, nom) => F.enLigne('attaques', enAttaque(w, { nom }));
 
     // ---------- Ajouter une attaque ----------
     M.choisirAttaque = async () => {
