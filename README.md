@@ -48,6 +48,8 @@ python tools/changer-adresse.py https://nouvelle-adresse/
 
 Il faut ensuite ajouter la nouvelle adresse dans Supabase (Authentication, URL Configuration), sinon les liens reçus par mail ne marchent plus.
 
+Les mails « Mot de passe oublié » partent par Resend, branché dans Supabase (Authentication, Emails, SMTP Settings). La clé secrète n'est que là-bas, jamais dans ce dépôt. Le texte du mail est dans `docs/mails/mot-de-passe.html` : après un changement, le recoller dans Supabase.
+
 Le lien du formulaire de contact se change à un seul endroit : `FORMULAIRE`, en haut de `legal.js`.
 
 Le fichier `CNAME` donne le nom de domaine à GitHub Pages.

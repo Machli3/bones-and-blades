@@ -149,6 +149,8 @@
                 { ul: [
                     'vous ;',
                     'Supabase, en qualité de sous-traitant, pour héberger la base et gérer les comptes ;',
+                    'Resend, seulement si vous demandez un nouveau mot de passe : ce service envoie le mail, et voit '
+                    + 'donc votre adresse e-mail, mais rien de vos fiches ;',
                     'GitHub, qui héberge les pages du site et voit passer votre adresse IP quand vous les ouvrez ;',
                     'Google Fonts (les polices d’écriture), jsDelivr et Quill (deux morceaux de code) : votre '
                     + 'navigateur va y chercher des fichiers, ils voient donc votre adresse IP, mais rien de vos fiches ;',
@@ -166,7 +168,9 @@
                    + 'C’est vous qui décidez ce que vous partagez.' },
 
                 { h: 'Où sont les données' },
-                { p: 'Les données sont hébergées à Francfort, en Allemagne, donc dans l’Union européenne.' },
+                { p: 'Votre compte et vos fiches sont hébergés à Francfort, en Allemagne, donc dans l’Union européenne.' },
+                { p: 'Si vous demandez un nouveau mot de passe, le mail part d’Irlande, mais Resend garde la trace de '
+                   + 'l’envoi (votre adresse e-mail et le contenu de ce mail) aux États-Unis.' },
 
                 { h: 'Combien de temps' },
                 { dl: [
@@ -178,7 +182,7 @@
                      + 'trente jours environ pour réparer une erreur. Un personnage effacé définitivement ou un compte '
                      + 'supprimé emporte ses copies.'],
                     ['Messages reçus par le formulaire', 'le temps de vous répondre, et un an au plus.'],
-                    ['Journaux techniques', 'selon les durées fixées par Supabase et GitHub.'],
+                    ['Journaux techniques', 'selon les durées fixées par Supabase, GitHub et Resend.'],
                     ['Données stockées localement', 'jusqu’à ce que vous vidiez le stockage de votre '
                      + 'navigateur. Elles ne dépendent que de vous.']
                 ] },
