@@ -1,12 +1,13 @@
 // Peint les scènes demandées (toutes par défaut) avec la carte graphique, et les range dans fiche/trophees/.
-// node peindre.mjs [--essai] [nom…]      Il faut puppeteer-core : BB_PUPPETEER donne son dossier.
+// Avec --bottes, ce sont les bottes d'armes : scenes-bottes/ vers fiche/bottes/.
+// node peindre.mjs [--bottes] [--essai] [nom…]      Il faut puppeteer-core : BB_PUPPETEER donne son dossier.
 import fs from 'fs'; import path from 'path'; import { fileURLToPath, pathToFileURL } from 'url';
-const ici = path.dirname(fileURLToPath(import.meta.url)), args = process.argv.slice(2), essai = args.includes('--essai'), noms = args.filter(a => a[0] !== '-'), sortie = essai ? process.env.BB_SORTIE : path.join(ici, '../../fiche/trophees');
+const ici = path.dirname(fileURLToPath(import.meta.url)), args = process.argv.slice(2), essai = args.includes('--essai'), noms = args.filter(a => a[0] !== '-'), bottes = args.includes('--bottes'), scenes = bottes ? 'scenes-bottes' : 'scenes', sortie = essai ? process.env.BB_SORTIE : path.join(ici, '../../fiche', bottes ? 'bottes' : 'trophees');
 const pup = (await import(process.env.BB_PUPPETEER ? pathToFileURL(process.env.BB_PUPPETEER).href : 'puppeteer-core')).default, lire = (f) => fs.readFileSync(path.join(ici, f), 'utf8');
 const nav = await pup.launch({ executablePath: process.env.BB_CHROME || 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, args: ['--use-angle=' + (process.env.BB_ANGLE || 'gl'), '--ignore-gpu-blocklist', '--enable-gpu'] }), page = await nav.newPage(); page.on('console', m => console.log(m.text()));
 // la même police que le site, pour les chiffres des dés
 await page.setContent('<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English+SC"><p style="font-family:\'IM Fell English SC\'">20</p>'); await page.evaluate(() => document.fonts.load('150px "IM Fell English SC"', '20'));
-const les = noms.length ? noms : fs.readdirSync(path.join(ici, 'scenes')).map(f => f.replace('.glsl', '')); fs.mkdirSync(sortie, { recursive: true });
+const les = noms.length ? noms : fs.readdirSync(path.join(ici, scenes)).map(f => f.replace('.glsl', '')); fs.mkdirSync(sortie, { recursive: true });
 for (const nom of les) {
     const t = Date.now(), r = await page.evaluate(async (scene, moteur, peinture, N, F) => {
         const cv = document.createElement('canvas'); cv.width = cv.height = N; const g = cv.getContext('webgl2', { premultipliedAlpha: true, preserveDrawingBuffer: true }); g.getExtension('EXT_color_buffer_float');
@@ -21,7 +22,7 @@ for (const nom of les) {
         g.useProgram(B); const u = (n) => g.getUniformLocation(B, n); g.uniform2f(u('R'), N, N); g.uniform1i(u('s'), 0); g.uniform1i(u('tens'), 1);
         for (const [passe, de, vers] of [[0, 0, 1], [1, 1, 2], [2, 2, 1], [3, 0, 2], [4, 2, 3]]) { bind(T[de].t, 0); bind(passe > 2 ? T[1].t : null, 1); g.uniform1i(u('passe'), passe); g.bindFramebuffer(g.FRAMEBUFFER, passe === 4 ? null : T[vers].f); g.drawArrays(g.TRIANGLES, 0, 3); }
         const f = document.createElement('canvas'); f.width = f.height = F; const x = f.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(cv, 0, 0, F, F); const d = g.getExtension('WEBGL_debug_renderer_info'); return { img: f.toDataURL('image/webp', .86), carte: d && g.getParameter(d.UNMASKED_RENDERER_WEBGL) };
-    }, lire(`scenes/${nom}.glsl`), lire('moteur.glsl'), lire('peinture.glsl'), essai ? 1024 : 1536, essai ? 480 : 512).catch(e => ({ faute: e.message }));
+    }, lire(`${scenes}/${nom}.glsl`), lire('moteur.glsl'), lire('peinture.glsl'), essai ? 1024 : 1536, essai ? 480 : 512).catch(e => ({ faute: e.message }));
     if (r.faute) { console.log(nom, 'FAUTE', r.faute); continue; } const b = Buffer.from(r.img.split(',')[1], 'base64'); fs.writeFileSync(path.join(sortie, nom + '.webp'), b); console.log(nom, Math.round(b.length / 1024) + ' Ko', ((Date.now() - t) / 1000).toFixed(1) + ' s', r.carte);
 }
 await nav.close();

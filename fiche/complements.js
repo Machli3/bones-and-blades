@@ -9,8 +9,8 @@
     M.direDegats = (a, i) => { const p = val('degats:' + i).total; return [a.de + (p ? ' ' + signe(p) : ''), ...a.autres.split(/[,;]/).map(x => x.trim()).filter(Boolean)].filter(Boolean).join(' + '); };
     M.noteAttaque = (a) => [a.type, a.portee, a.props.toLowerCase(), a.genre === 'save' && a.sauve ? 'sauvegarde : ' + (M.CARACS.find(c => c[0] === a.sauve)?.[1] || a.sauve) : ''].filter(Boolean).join(', ');
     /** Lance tous les dés d'une attaque : les siens, puis ses dégâts en plus. */
-    M.lancerDegats = (i) => {
-        const a = M.P.attaques[i], v = val('degats:' + i), f = a.de.replace(/\s/g, '').toLowerCase().match(/^(\d*)d(\d+)([+-]\d+)?$/), des = f ? Array.from({ length: Math.min(100, +f[1] || 1) }, () => M.outils.de(+f[2])) : [], fixe = f ? +f[3] || 0 : ent(a.de);
+    M.lancerDegats = (i, sans) => {
+        const a = M.P.attaques[i], v = sans ? M.sansModificateur(a, val('degats:' + i)) : val('degats:' + i), f = a.de.replace(/\s/g, '').toLowerCase().match(/^(\d*)d(\d+)([+-]\d+)?$/), des = f ? Array.from({ length: Math.min(100, +f[1] || 1) }, () => M.outils.de(+f[2])) : [], fixe = f ? +f[3] || 0 : ent(a.de);
         const parts = [...(fixe ? [['Dégâts fixes', fixe]] : []), ...(v.fixe ? [['Total imposé', v.total]] : v.parts)], dit = [`${des.join(' + ')}${fixe ? ' ' + signe(fixe) : ''}${v.total ? ' ' + signe(v.total) : ''} ${a.type}`.trim()];
         a.autres.split(/[,;]/).forEach(x => { const m = x.trim().match(/^(\d*)d(\d+)([+-]\d+)?\s*(.*)$/i); if (!m) { const n = x.trim().match(/^(\d+)\s*(.*)$/); if (n) { parts.push([n[2] || 'En plus', +n[1]]); dit.push(`${n[1]} ${n[2]}`); } return; } const l = Array.from({ length: Math.min(100, +m[1] || 1) }, () => M.outils.de(+m[2])), t = l.reduce((s, n) => s + n, +m[3] || 0); parts.push([m[4] || 'En plus', t]); dit.push(`${l.join(' + ')}${m[3] ? ' ' + m[3] : ''} ${m[4]}`.trim()); });
         const total = Math.max(0, des.reduce((s, n) => s + n, 0) + parts.reduce((s, p) => s + p[1], 0));

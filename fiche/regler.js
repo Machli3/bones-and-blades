@@ -9,18 +9,21 @@
     // ---------- La classe dont vient une capacité : son niveau et sa table ----------
     /** « Barbare 5 / Moine 2 » → [{ nom: 'barbare', niveau: 5 }, …] ; « Barbare » seul prend le niveau du personnage. */
     const mesClasses = () => { const l = String(M.P.classe || '').split(/[\/,+]/).map(x => x.trim()).filter(Boolean); return l.map(x => ({ nom: cle(x.replace(/\(.*?\)|\d+/g, '')), niveau: +(x.match(/\b\d{1,2}\b/) || [])[0] || (l.length === 1 ? M.P.niveau : 1) })); };
-    function classeDe(c) {
+    function classeDe(c, sauf = []) {
         if (c.type === 'espece' || c.type === 'race') return null; const l = mesClasses(), n = cle(c.nom).replace(/ *\(.*/, '');
         const a = (e) => (e.features || []).some(f => cle(f.name).replace(/ *\(.*/, '') === n), bonne = (e) => !e.edition || e.edition === edition(), classes = perso('classes').filter(bonne);
-        for (const x of l) { const e = classes.find(y => { const m = cle(String(y.name).replace(/ \(?20(?:14|24)\)?$/, '')); return m === x.nom || x.nom.startsWith(m + ' '); }); if (e && (a(e) || perso('subclasses').some(s => bonne(s) && [e.id, e.name].includes(s.parent) && a(s)))) return { e, niveau: x.niveau }; }
+        for (const x of l) { const e = classes.find(y => { const m = cle(String(y.name).replace(/ \(?20(?:14|24)\)?$/, '')); return m === x.nom || x.nom.startsWith(m + ' '); }); if (e && !sauf.includes(e.id || e.name) && (a(e) || perso('subclasses').some(s => bonne(s) && [e.id, e.name].includes(s.parent) && a(s)))) return { e, niveau: x.niveau }; }
         return null;
     }
     const niveauDe = (c) => classeDe(c)?.niveau || M.P.niveau;
     /** Le nombre écrit dans la colonne de la table, au niveau atteint. Infinity : « illimitées ». */
-    function colonne(c, nom, exact) {
-        const x = classeDe(c), col = x && (x.e.level_columns || []).find(y => { const l = cle(y.label); return l === nom || (!exact && l.length > 2 && (nom.includes(l) || l.includes(nom))); }); if (!col) return 0;
+    function colonne(c, nom, exact, sauf) {
+        const x = classeDe(c, sauf), col = x && (x.e.level_columns || []).find(y => { const l = cle(y.label); return l === nom || (!exact && l.length > 2 && (nom.includes(l) || l.includes(nom))); }); if (!col) return 0;
         let v = ''; (x.e.levels || []).filter(r => +r.level <= x.niveau).sort((a, b) => a.level - b.level).forEach(r => { v = r.class_specific?.[col.key] ?? v; }); return /illimit/i.test(v) ? Infinity : parseInt(v, 10) || 0;
     }
+
+    /** La même colonne pour une capacité que deux classes donnent : chacune compte une fois (bottes.js). */
+    M.colonneDe = (c, nom, prises) => { const x = classeDe(c, prises), n = colonne(c, nom, false, [...prises]); if (x) prises.push(x.e.id || x.e.name); return n; };
 
     // ---------- Lire, une seule fois par texte ----------
     const lus = new Map();

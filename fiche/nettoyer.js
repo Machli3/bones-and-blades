@@ -27,7 +27,7 @@
             favoris: mots(X.favoris).filter(k => /^(attaques|sorts|capacites|objets)\//.test(k)), page: jeu || undefined, prepa, forme: forme(X.forme), formePv: X.formePv == null ? null : nb(X.formePv), sceaux: X.sceaux,
             bonus: liste(X.bonus).filter(objet).map(b => ({ nom: mot(b.nom, 200), cibles: mots(b.cibles), valeur: VALEUR.test(b.valeur) ? b.valeur : nb(b.valeur), on: !!b.on })),
             mesEtats: par(X.mesEtats, (e) => objet(e) ? { regle: mot(e.regle), desav: mots(e.desav), couleur: couleur(e.couleur, '#d0a040'), motif: Object.hasOwn(M.EFFETS, e.motif || '') ? e.motif : '', image: dessinConnu(e.image) ? e.image : 'Soleil', photo: photo(e.photo), duree: nb(e.duree) || '' } : undefined),
-            tours: par(X.tours, chiffre), tirees: par(X.tirees, chiffre), plus: par(X.plus, chiffre), fixe: par(X.fixe, chiffre), ordreEtats: mots(X.ordreEtats), toujours: mots(X.toujours), objets: par(X.objets, (o) => objet(o) ? chose(o) : undefined),
+            tours: par(X.tours, chiffre), tirees: par(X.tirees, chiffre), plus: par(X.plus, chiffre), fixe: par(X.fixe, chiffre), ordreEtats: mots(X.ordreEtats), toujours: mots(X.toujours), bottes: Array.isArray(X.bottes) ? mots(X.bottes).map(t => t.slice(0, 200)) : undefined, objets: par(X.objets, (o) => objet(o) ? chose(o) : undefined),
             docs: liste(X.docs).filter(objet).map(d => ({ nom: mot(d.nom, 200), desc: mot(d.desc), ...chose(d) })),
             mouvements: liste(X.mouvements).filter(objet).map(m => ({ quoi: mot(m.quoi, 200), pieces: Object.fromEntries(PIECES.filter(k => nb(O(m.pieces)[k])).map(k => [k, nb(m.pieces[k])])) }))
         };

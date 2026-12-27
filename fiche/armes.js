@@ -30,6 +30,7 @@
     const munitions = (nom) => { const m = [[/arbalete/, /carreau/], [/\barc\b/, /fleche/], [/fronde/, /bille|balle/], [/sarbacane/, /aiguille/]].find(x => x[0].test(plat(nom))); return m && M.P.objets.find(o => m[1].test(plat(o.nom)))?.nom || ''; };
     const dire = (a) => [[a.dmg + (a.dmgExtra || ''), a.dmgType].filter(Boolean).join(' '), ...(a.damages || []).map(d => `${d.dice} ${d.type}`)].filter(Boolean).join(' + ');
 
+    M.reconnaitreArme = reconnaitre;
     M.attaqueDe = (w, nom) => F.enLigne('attaques', enAttaque(w, { nom }));
 
     // ---------- Ajouter une attaque ----------
