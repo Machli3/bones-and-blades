@@ -47,7 +47,8 @@
     /** L'inverse : { vue, ed, etat }, ou null si l'adresse ne parle pas des règles. */
     function lireRegles(hash) {
         const m = morceaux(hash); if (m[0] !== 'regles') return null;
-        const ed = cle(EDITIONS, m[1]) || '', [ou, id, sous] = m.slice(ed ? 2 : 1), cat = cle(NOMS, ou), page = cle(PAGES, ou);
+        const ed = cle(EDITIONS, m[1]) || '', [ou, id, sous] = m.slice(ed ? 2 : 1), dite = cle(NOMS, ou), page = cle(PAGES, ou);
+        const cat = { subclasses: 'classes', subraces: 'races' }[dite] || dite;          // une sous-classe se lit au rayon des classes
         if (cat === 'conditions') return { vue: { v: 'sommaire' }, ed, etat: id || '' };
         if (cat) return { vue: id ? { v: 'fiche', cat, id } : { v: 'rayon', cat }, ed, etat: '' };
         if (page === 'cherche') return { vue: id ? { v: 'cherche', q: id } : { v: 'sommaire' }, ed, etat: '' };

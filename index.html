@@ -533,23 +533,23 @@
         </header>
 
         <nav class="mn-liste" aria-label="Rubriques">
-            <button type="button" data-rubrique="affichage" data-dessin="affichage">Affichage</button>
-            <button type="button" data-rubrique="couleurs" data-dessin="couleurs">Fond</button>
+            <button type="button" data-rubrique="affichage" data-dessin="couleurs">Apparence</button>
             <button type="button" data-rubrique="imprimer" data-dessin="imprimer">Imprimer</button>
             <button type="button" data-rubrique="sauvegardes" data-dessin="coffre">Sauvegardes</button>
-            <button type="button" data-rubrique="aide" data-dessin="aide">Aide et infos</button>
-            <button type="button" data-rubrique="compte" data-dessin="compte">Mon compte</button>
             <h3>Aller à</h3>
             <button type="button" data-aller="regles" data-dessin="livre">Règles du jeu</button>
             <button type="button" data-aller="contenu" data-dessin="plume">Mon contenu</button>
             <button type="button" data-aller="mj" data-dessin="mj">Écran du MJ</button>
-            <button type="button" data-installer data-menu-close data-dessin="appli">Installer l’application</button>
+            <h3 class="mn-bas">Le site</h3>
+            <button type="button" data-installer data-menu-close data-dessin="appli">Sur ton téléphone</button>
+            <button type="button" data-rubrique="compte" data-dessin="compte">Mon compte</button>
+            <button type="button" data-rubrique="aide" data-dessin="aide">Aide et infos</button>
             <div id="menu-signature" class="mn-signature">Bones &amp; Blades, forgé dé après dé</div>
         </nav>
 
         <div class="mn-page">
             <section id="mn-affichage" class="mn-rubrique" hidden>
-                <h2>Affichage</h2>
+                <h2>Apparence</h2>
                 <div class="mn-ligne">
                     <span>Thème<small id="menu-theme-hint">Auto suit le réglage de ton appareil.</small></span>
                     <span class="mn-choix menu-themes" role="radiogroup" aria-label="Thème">
@@ -568,11 +568,6 @@
                     </span>
                 </div>
                 <label class="mn-ligne"><span>Police pour la dyslexie<small>Des lettres plus faciles à distinguer</small></span><input type="checkbox" id="confort-dyslexie"></label>
-                <p class="mn-aide">Ces réglages ne valent que pour cet appareil.</p>
-            </section>
-
-            <section id="mn-couleurs" class="mn-rubrique" hidden>
-                <h2>Fond</h2>
                 <h3>Le fond du site</h3>
                 <div id="deco-fonds" class="mn-cartes"></div>
                 <div class="mn-boutons">
@@ -580,6 +575,7 @@
                     <button type="button" id="btn-reset-bg" class="bb-lien" hidden>Retirer l’image</button>
                     <input type="file" id="bg-file-input" accept="image/*" class="hidden">
                 </div>
+                <p class="mn-aide">Ces réglages ne valent que pour cet appareil.</p>
             </section>
 
             <section id="mn-imprimer" class="mn-rubrique" hidden>

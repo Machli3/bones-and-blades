@@ -80,7 +80,8 @@ label.mn-ligne:hover > span:first-child { color: var(--or); }
 .mn .mn-themes .mn-oter { padding: .5rem; min-height: 2.75rem; background: none; border: 0; box-shadow: none; color: var(--encre); font: 1.3rem/1 var(--bb-texte); cursor: pointer; }
 .mn .mn-themes .mn-oter:hover { color: var(--sang); }
 /* La signature, discrète. */
-.mn-signature { margin-top: auto; padding: 1.6rem .6rem 0; font: italic .95rem var(--bb-texte); color: var(--encre); opacity: .6; cursor: default; user-select: none; }
+.mn .mn-liste .mn-bas { margin-top: auto; }
+.mn-signature { padding: 1.6rem .6rem 0; font: italic .95rem var(--bb-texte); color: var(--encre); opacity: .6; cursor: default; user-select: none; }
 
 @media (max-width: 720px) {
     .mn { width: 100vw; border-right: 0; grid-template-columns: 1fr; }

@@ -5,8 +5,7 @@
     const DESSINS = {
         fermer: 'M7 7C13 13 19 19 25 26M25 6C19 13 13 19 6 25',
         perso: 'M16 4C11 4 10 8 10 11C10 16 13 19 16 19C19 19 22 16 22 11C22 8 21 4 16 4M4 29C5 23 9 21 13 20M28 29C27 23 23 21 19 20',
-        affichage: 'M3 16C9 7 23 7 29 16C23 25 9 25 3 16M16 11C10 11 10 21 16 21C22 21 22 11 16 11M16 15V17',
-        fond: 'M16 4C7 4 3 11 4 17C5 25 11 29 16 28C19 27 17 23 19 21C22 18 28 22 28 15C28 8 23 4 16 4M10 13H10.4M16 9H16.4M22 12H22.4M10 20H10.4',
+        affichage: 'M16 4C7 4 3 11 4 17C5 25 11 29 16 28C19 27 17 23 19 21C22 18 28 22 28 15C28 8 23 4 16 4M10 13H10.4M16 9H16.4M22 12H22.4M10 20H10.4',
         des: 'M16 3L28 10V22L16 29L4 22V10L16 3M16 9L9 20H23L16 9M16 3V9M4 10L16 9L28 10M4 22L9 20L16 29L23 20L28 22',
         sauvegardes: 'M4 14C4 8 7 6 10 6H22C25 6 28 8 28 14V26H4V14M4 15H28M13 13H19V19H13V13M16 15.5V17',
         imprimer: 'M9 12V4H23V12M9 24H4V13C4 12 5 12 6 12H27C28 12 28 13 28 14V24H23M9 19H23V29H9V19M12 23H20M12 26H18M24 16H24.4',
@@ -54,16 +53,16 @@
             + choix('texte', 'Taille du texte', '', [['90', 'Petit'], ['100', 'Normal'], ['115', 'Grand'], ['130', 'Énorme']], String(taille()))
             + coche('dyslexie', 'Police pour la dyslexie', 'Des lettres plus faciles à distinguer', dyslexie())
             + (M.coteMJ ? '' : `<h3>Sur la fiche</h3>${coche('effets', 'Effets des états', 'Givre du Paralysé, chaînes de l’Entravé…', V.effets)}${coche('tableau', 'Tout voir d’un coup', 'La fiche entière sur une page, sans onglets', V.tableau)}`)
-            + '<p class="mn-aide">Ces réglages ne valent que pour cet appareil.</p>',
-        fond: () => `<div class="mn-cartes" role="radiogroup" aria-label="Fond de page">${FONDS.map(([f, nom]) => { const on = M.FONDS[V.fond] === f; return `<button type="button" role="radio" class="bb-carte${on ? ' is-on' : ''}" data-regle="fond" data-v="${f}" aria-checked="${on}"><span class="mn-apercu" style="background-image:url('../IMG/fonds/${f === 'cuir' && !sombre() ? 'velin' : f}.webp')"></span>${nom}</button>`; }).join('')}</div>`,
+            + `<h3>Le fond du site</h3><div class="mn-cartes" role="radiogroup" aria-label="Fond de page">${FONDS.map(([f, nom]) => { const on = M.FONDS[V.fond] === f; return `<button type="button" role="radio" class="bb-carte${on ? ' is-on' : ''}" data-regle="fond" data-v="${f}" aria-checked="${on}"><span class="mn-apercu" style="background-image:url('../IMG/fonds/${f === 'cuir' && !sombre() ? 'velin' : f}.webp')"></span>${nom}</button>`; }).join('')}</div><p class="mn-aide">Ces réglages ne valent que pour cet appareil.</p>`,
         des: () => action('data-mes-des="1"', 'Choisir mes dés', 'Leur matière, leur couleur, leur qualité') + action('data-jets="jets"', 'Mes derniers jets') + action('data-jets="stats"', 'Mes statistiques', 'Tes 20, tes 1, ta moyenne'),
         imprimer: () => window.MenuImprimer.html(M.coteMJ ? '' : F.id),
         sauvegardes: () => action('data-c="exporter"', 'Exporter ce personnage', 'Pour le donner à quelqu’un ou le garder de côté') + action('data-c="importer"', 'Importer un personnage'),
         aide: () => action('data-vers="aide"', 'Aide et informations légales', 'Qui fait ce site, ce que deviennent tes données'),
         compte: () => action('data-vers="compte"', 'Gérer mon compte', 'Télécharger mes données, me déconnecter')
     };
-    const TITRES = { perso: M.coteMJ ? 'La table' : 'Ce personnage', affichage: 'Affichage', fond: 'Fond', des: 'Dés', imprimer: 'Imprimer', sauvegardes: 'Sauvegardes', aide: 'Aide et infos', compte: 'Mon compte' };
-    const ALLER = [['data-h="accueil"', 'maison', 'Mes personnages'], ['data-vers="regles"', 'livre', 'Règles du jeu'], ['data-vers="contenu"', 'plume', 'Mon contenu'], ...(M.coteMJ ? [] : [['data-vers="mj"', 'mj', 'Écran du MJ']]), ['data-installer', 'appli', 'Installer l’application']];
+    const TITRES = { perso: M.coteMJ ? 'La table' : 'Ce personnage', affichage: 'Apparence', des: 'Dés', imprimer: 'Imprimer', sauvegardes: 'Sauvegardes', aide: 'Aide et infos', compte: 'Mon compte' };
+    const ALLER = [['data-h="accueil"', 'maison', 'Mes personnages'], ['data-vers="regles"', 'livre', 'Règles du jeu'], ['data-vers="contenu"', 'plume', 'Mon contenu'], ...(M.coteMJ ? [] : [['data-vers="mj"', 'mj', 'Écran du MJ']]), ['data-installer', 'appli', 'Sur ton téléphone']];
+    const EN_BAS = ['compte', 'aide'];          // après « Aller à » : on y va rarement
 
     const boite = document.createElement('dialog'); boite.id = 'menu-fiche'; boite.className = 'mn bb'; boite.setAttribute('aria-label', 'Options'); document.body.append(boite);
     let ici = 'perso';
@@ -73,10 +72,11 @@
         ici = nom; boite.dataset.vue = entrer ? 'rubrique' : 'liste'; remplir(); boite.querySelector('.mn-page').scrollTop = 0;
         boite.querySelectorAll('[data-rubrique]').forEach(b => { const on = b.dataset.rubrique === nom; b.classList.toggle('is-on', on); if (on) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
     }
+    const bouton = (k) => `<button type="button" data-rubrique="${k}">${svg(k)}${TITRES[k]}</button>`, lien = ([a, d, t]) => `<button type="button" data-part="1" ${a}>${svg(d)}${t}</button>`;
     M.ouvrirMenu = () => {
         const rubriques = Object.keys(RUBRIQUES).filter(k => !(M.coteMJ && (k === 'sauvegardes' || k === 'perso' && !M.P.groupe)));
         boite.innerHTML = `<header class="mn-tete"><button type="button" class="bb-lien mn-retour">← Options</button><h2>Options</h2><button type="button" class="mn-fermer" aria-label="Fermer les options">${svg('fermer')}</button></header>
-            <nav class="mn-liste" aria-label="Rubriques">${rubriques.map(k => `<button type="button" data-rubrique="${k}">${svg(k)}${TITRES[k]}</button>`).join('')}<h3>Aller à</h3>${ALLER.map(([a, d, t]) => `<button type="button" data-part="1" ${a}>${svg(d)}${t}</button>`).join('')}<div class="mn-signature">Bones &amp; Blades, forgé dé après dé</div></nav><div class="mn-page"></div>`;
+            <nav class="mn-liste" aria-label="Rubriques">${rubriques.filter(k => !EN_BAS.includes(k)).map(bouton).join('')}<h3>Aller à</h3>${ALLER.slice(0, -1).map(lien).join('')}<h3 class="mn-bas">Le site</h3>${lien(ALLER[ALLER.length - 1])}${EN_BAS.map(bouton).join('')}<div class="mn-signature">Bones &amp; Blades, forgé dé après dé</div></nav><div class="mn-page"></div>`;
         montrer(rubriques[0], false); boite.showModal(); boite.querySelector('.mn-fermer').focus({ preventScroll: true });
     };
 
