@@ -49,7 +49,7 @@
     // ---------- Créer un objet, ou en prendre un dans le jeu ----------
     M.ouvrirObjet = (i) => {
         const { ouvrir, champ, annoncer, avantFen } = M.outils, x = i < 0 ? { nom: '', qte: 1, desc: '', rayon: V.rayon } : M.P.objets[i], ancien = x.nom, choix = M.choixImage(Object.assign({}, x, { image: x.image || 'Coffre' })), en = x.image || x.photo;
-        ouvrir(i < 0 ? 'Créer un objet' : 'Modifier cet objet', `<div class="grille">${champ(['nom', 'Nom', 'text', 'required maxlength="60"'], x)}${champ(['qte', 'Combien', 'number', 'min="0"'], x)}${champ(['rayon', 'Onglet', 'choix', [['', 'Aucun'], ...M.P.rayons.map(r => [esc(r), esc(r)])]], x)}${champ(['desc', 'Description', 'long'], x)}</div>
+        ouvrir(i < 0 ? 'Créer un objet' : 'Modifier cet objet', `${i < 0 ? '' : `<p>${bouton(`data-refaire="objet" data-i="${i}"`, 'Magie, pouvoirs et charges', 'bb-btn')}</p>`}<div class="grille">${champ(['nom', 'Nom', 'text', 'required maxlength="60"'], x)}${champ(['qte', 'Combien', 'number', 'min="0"'], x)}${champ(['rayon', 'Onglet', 'choix', [['', 'Aucun'], ...M.P.rayons.map(r => [esc(r), esc(r)])]], x)}${champ(['desc', 'Description', 'long'], x)}</div>
             <label class="case-oui"><input type="checkbox" name="imager"${en ? ' checked' : ''}>Lui donner une image</label><div id="son-image"${en ? '' : ' hidden'}>${choix.html}</div>`, {
             garder: i < 0 ? 'Mettre dans mon sac' : 'Garder', suite: i < 0 ? '' : bouton(`data-supprimer="objets" data-i="${i}"`, 'Supprimer', 'bb-lien danger'),
             valider: (f) => {
@@ -63,7 +63,7 @@
 
     document.addEventListener('click', (e) => {
         const d = e.target.closest('button')?.dataset; if (!d?.s) return;
-        if (d.s === 'regler') return regler(); if (d.s === 'creer') return M.ouvrirObjet(-1); if (d.s === 'piocher') return M.piocher(DANS_SAC);
+        if (d.s === 'regler') return regler(); if (d.s === 'creer') return M.creer({ onglet: V.rayon }); if (d.s === 'piocher') return M.piocher(DANS_SAC);
         if (d.s === 'rayon') { V.rayon = M.P.rayons[+d.i] || ''; V.cherche = ''; M.dessiner(); }
     });
     document.addEventListener('change', (e) => { const i = e.target.dataset.rangeObjet; if (i === undefined) return; M.P.objets[+i].rayon = e.target.value; M.dessiner(); });

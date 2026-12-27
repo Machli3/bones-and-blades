@@ -20,3 +20,10 @@
 #fiche:has(> .attente) { background: none; }
 body:has(> #fiche > .attente) { background: radial-gradient(ellipse at center, rgba(146,104,52,.24) 40%, rgba(94,58,22,.42) 100%), url("fonds/velin.webp"), #cfb381; }
 body.theme-dark:has(> #fiche > .attente) { background: radial-gradient(ellipse at center, transparent 50%, rgba(0,0,0,.3) 100%), url("fonds/cuir.webp"), #1c140f; }
+
+/* --- Ajouter une attaque : les armes du sac (armes.js) --- */
+.armes-sac { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: .6rem; }
+.arme-sac { display: flex; align-items: center; gap: .7rem; min-height: 3.6rem; padding: .4rem .8rem; text-align: left; color: var(--encre); background: var(--fond); border: 1.5px solid var(--trait); border-radius: 12px 4px 11px 5px / 5px 11px 4px 12px; cursor: pointer; }
+.arme-sac:hover, .arme-sac:focus-visible { border-color: var(--or); }
+.arme-sac .image { flex: none; width: 3rem; height: 3rem; min-height: 0; margin: 0; overflow: hidden; } .arme-sac .image svg, .arme-sac .image img { width: 100%; height: 100%; max-width: none; margin: 0; } .arme-sac b { display: block; font: 400 1.15rem/1.2 var(--bb-capitales); } .arme-sac small { font-size: .95rem; }
+.autres-objets { margin-top: .8rem; } .autres-objets summary { width: fit-content; min-height: 2.4rem; color: var(--or); cursor: pointer; }

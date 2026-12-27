@@ -115,7 +115,7 @@
     };
     function ouvrirFiche(liste, i, depart) {
         const [ce, un, champs, vide] = FICHES[liste], x = i < 0 ? Object.assign({}, vide, depart) : M.P[liste][i];
-        ouvrir(i < 0 ? un : 'Modifier ' + ce, `<div class="grille">${champs().map(c => champ(c, x)).join('')}</div>`, {
+        ouvrir(i < 0 ? un : 'Modifier ' + ce, `${liste === 'attaques' && i >= 0 ? `<p><button type="button" class="bb-btn" data-refaire="attaque" data-i="${i}">Modifier pas à pas, avec la magie</button></p>` : ''}<div class="grille">${champs().map(c => champ(c, x)).join('')}</div>`, {
             suite: i < 0 ? '' : `<button type="button" class="bb-lien danger" data-supprimer="${liste}" data-i="${i}">Supprimer</button>`,
             valider: (f) => { ['max', 'qte', 'niveau', 'bonus', 'bonusD', 'ca', 'toucher', 'chargesMax'].forEach(k => { if (k in f) f[k] = +f[k] || 0; }); const ancien = i < 0 ? '' : liste + '/' + x.nom; const neuf = Object.assign(i < 0 ? {} : x, f);
                 if (liste === 'compagnons') neuf.pv = i < 0 ? neuf.max : Math.min(neuf.pv, neuf.max);
@@ -169,6 +169,7 @@
         if (d.supprimer) { const [x] = P[d.supprimer].splice(+d.i, 1); P.favoris = P.favoris.filter(f => f !== d.supprimer + '/' + x.nom); fen.close(); annoncer(`${x.nom} supprimé`, null, '', avantFen); return M.dessiner(); }
         if (d.val) return ouvrirValeur(d.val, d.nom);
         if (d.fiche === 'objets') return M.ouvrirObjet(+d.i);
+        if (d.fiche === 'attaques' && +d.i < 0) return M.choisirAttaque();
         if (d.fiche) return ouvrirFiche(d.fiche, +d.i);
         if (d.texte) return ouvrir(d.titre, `<textarea name="t" rows="10" aria-label="${d.titre}">${esc(P[d.texte])}</textarea>`, { valider: (f) => { P[d.texte] = f.t; } });
         if (d.page) { V.onglet = d.page; V.choixEtats = false; V.etat = ''; V.arranger = false; scrollTo(0, 0); }

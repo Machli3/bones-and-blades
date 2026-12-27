@@ -70,6 +70,8 @@
         Object.entries(c.ecrire).forEach(([k, f]) => { if (!pareil(x[k], lu[k])) f(o, x[k] ?? ''); }); c.apres?.(o, x, lu); return o;
     }
     const versFiche = (c) => (src) => Object.assign(c.lire(src), { src });
+    /** Une ligne telle que le site la garde → la ligne de la fiche. */
+    F.enLigne = (k, src) => versFiche(L[k])(src);
 
     // Une capacité de la nouvelle fiche réunit un trait (son texte) et une réserve (ses utilisations), qui étaient séparés.
     const CAP = { cle: 'dnd-traits', lire: (t) => ({ nom: mot(t.name) || 'Sans nom', type: { race: 'espece', feat: 'don' }[t.type] || 'classe', desc: simple(t.desc) }), ecrire: { nom: met('name'), type: (o, v) => { o.type = { espece: 'race', don: 'feat' }[v] || 'class'; }, desc: (o, v) => { o.desc = enHtml(v); } } };

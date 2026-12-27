@@ -3,7 +3,7 @@
 (function () {
     const geste = new URLSearchParams(location.search).get('geste'); if (!geste || window.parent === window) return;
     const dire = (quoi, plus) => window.parent.postMessage(Object.assign({ bb: quoi }, plus), location.origin), pause = (ms) => new Promise(r => setTimeout(r, ms));
-    const FENETRES = '#levelup-plan, #levelup-fx, .dlg-voile, #sheet-io';
+    const FENETRES = '#levelup-plan, #levelup-fx, .dlg-voile, #sheet-io, #createur-objet';
     let dit = false; const finir = (plus) => { if (dit) return; dit = true; (window.SyncQueue ? window.SyncQueue.quitter() : Promise.resolve()).then(() => dire('fini', plus)); };
 
     /** Un dé : c'est la fiche, autour de cette page, qui le fait rouler. Rend 0 si elle n'a pas pu. */
@@ -24,6 +24,13 @@
         imprimer: async () => { await window.charger('impression'); const f = window.PrintSheet.demander(); suivre(); await f; await pause(400); },
         cartes: async () => { await window.charger('cartes-sorts'); const f = window.CartesSorts.ouvrir(); suivre(); await f; await pause(400); },
         exporter: async () => { await window.charger('export-import'); window.SheetIO.open('export'); await suivre(); },
+        // Un objet neuf, une attaque ou un objet du sac à modifier : le numéro de la ligne est dans l'adresse.
+        creer: async () => {
+            const q = new URLSearchParams(location.search), n = (k) => q.has(k) ? +q.get(k) : null, liste = (k) => { try { return JSON.parse(localStorage.getItem(q.get('perso') + '_' + k)) || []; } catch { return []; } };
+            const a = n('attaque'), o = n('objet'), objet = o === null ? null : liste('dnd-inventory')[o], item = a !== null ? liste('dnd-attacks')[a] : objet?.arme ? Object.assign({}, objet.arme, { name: objet.name }) : objet, arme = a !== null || !!objet?.arme;
+            await window.charger('createur'); window.CreateurObjet.ouvrir({ sac: true, onglet: q.get('onglet') || '', genre: arme ? 'arme' : q.get('genre') || '', item, index: arme ? a : o, dansSac: arme ? o : null }); await suivre();
+            const cree = window.CreateurObjet.fait; if (cree) finir({ cree });
+        },
         importer: async () => { await window.charger('export-import'); window.SheetIO.open('import'); await suivre(); }
     };
     // « Ouvrir le grimoire » mène à l'onglet Sorts de la nouvelle fiche ; un personnage importé s'ouvre dans la nouvelle fiche.

@@ -61,6 +61,7 @@
     const repos = (id) => (REPOS.find(r => r[0] === id) || REPOS[3])[1];
 
     let boite = null, o = null, etape = 0, avant = null, touche = false;
+    let sac = false, dansSac = null;      // ouvert depuis la nouvelle fiche (fiche/armes.js) : une arme va dans le sac ET dans les attaques
 
     const estArme = () => o.genre === 'arme';
     const estArmure = () => o.genre === 'armure' || o.genre === 'bouclier';
@@ -179,16 +180,16 @@
                     `<div class="crea-ligne">${nombre('max', 'Charges au maximum', '7')}<label class="crea-champ"><span>Elles reviennent</span>${liste('data-champ="recharge"', o.recharge, REPOS)}</label>${texte('rechargeDes', 'Combien ? (vide : toutes)', '1d6+1')}</div>`));
         },
         details() {
-            const onglets = (window.SheetApi && window.SheetApi.onglets) ? window.SheetApi.onglets(estArme() ? 'attaques' : 'sac') : ['Général'];
+            const onglets = (window.SheetApi && window.SheetApi.onglets) ? window.SheetApi.onglets(estArme() && !sac ? 'attaques' : 'sac') : ['Général'];
             return `<p class="crea-aide">Tout est facultatif ici. Tu peux terminer tout de suite.</p>`
                 + (jetable() ? '' : question('À quoi ressemble-t-il ?', 'Son histoire, son aspect, ou un effet permanent.', `<textarea rows="4" data-champ="desc" aria-label="Description" placeholder="Une lame claire, tiède au toucher…">${esc(o.desc)}</textarea>`))
                 + (estArmure() ? ouiNon('equipe', 'Je la porte maintenant', 'Ta CA sera calculée avec.')
-                    : `<div class="crea-ligne">${estArme() ? '' : nombre('qte', 'Quantité', '1') + texte('poids', 'Poids (kg)', '1') + texte('valeur', 'Valeur', '50 po')}
+                    : `<div class="crea-ligne">${estArme() && !sac ? '' : nombre('qte', 'Quantité', '1') + texte('poids', 'Poids (kg)', '1') + texte('valeur', 'Valeur', '50 po')}
                         <label class="crea-champ"><span>Onglet de la fiche</span>${liste('data-champ="onglet"', o.onglet, [...new Set(['Général', ...onglets, o.onglet])].map(x => [x, x]))}</label>${texte('note', 'Note courte', 'offerte par le roi')}</div>
                         ${ouiNon('equipe', estArme() ? 'Je l’ai en main' : 'Je le porte sur moi', '')}${ouiNon('epingle', 'Toujours l’afficher en haut de la liste', '')}`)
                 + (estArme() ? `<details class="crea-rare"><summary>Réglages rares</summary><div class="crea-ligne">${nombre('crit', 'Coup critique à partir de', '20')}${nombre('munitions', 'Munitions', '20')}</div>
-                    <p class="crea-aide">Jet de sauvegarde, maîtrise, caractéristique imposée, munitions prises dans le sac : c’est dans le formulaire complet.</p>
-                    <button type="button" class="bb-lien" data-acte="complet">Enregistrer et ouvrir le formulaire complet</button></details>` : '')
+                    ${sac ? '<p class="crea-aide">Jet de sauvegarde, caractéristique imposée, munitions prises dans le sac : touche « Modifier » sur l’attaque, dans ta fiche.</p>' : `<p class="crea-aide">Jet de sauvegarde, maîtrise, caractéristique imposée, munitions prises dans le sac : c’est dans le formulaire complet.</p>
+                    <button type="button" class="bb-lien" data-acte="complet">Enregistrer et ouvrir le formulaire complet</button>`}</details>` : '')
                 + (avant ? '' : ouiNon('garder', 'Le garder aussi dans « Mon contenu »', 'Pour le redonner à un autre personnage, ou le partager.'));
         }
     };
@@ -390,19 +391,26 @@
     function finir() {
         const S = window.SheetApi, nom = o.nom.trim();
         let ou;
-        if (estArme()) { if (avant) S.remplacerArme(armeModifiee(), avant.index); else S.ajouterArme(pourAttaques()); ou = 'dans tes attaques'; }
+        if (estArme()) {
+            const a = avant ? armeModifiee() : pourAttaques();
+            if (sac && !avant) a.category = 'Général';               // l'onglet choisi est celui du sac
+            if (avant && avant.index != null) S.remplacerArme(a, avant.index); else if (!avant) S.ajouterArme(a);
+            ou = 'dans tes attaques';
+            if (sac && (!avant || dansSac != null)) { const { abilities, ...objet } = pourSac(); S.sauverObjet(Object.assign(objet, { abilities, arme: a }), dansSac); ou = avant && avant.index == null ? 'dans ton sac' : 'dans ton sac et dans tes attaques'; }
+        }
         else if (estArmure()) {
             window.ArmorWidget.add([pourArmures()], { porter: o.equipe });
             ou = 'dans tes armures (clique sur ta CA pour les voir)';
             // Pouvoirs et charges se comptent dans le sac : l'armure y a aussi sa ligne.
-            if (pouvoirsFiche().length || reserve().chargesMax || magie().lien) { S.sauverObjet(pourSac()); ou = 'dans tes armures et dans ton sac'; }
+            if (sac || pouvoirsFiche().length || reserve().chargesMax || magie().lien) { S.sauverObjet(pourSac()); ou = 'dans tes armures et dans ton sac'; }
         } else { S.sauverObjet(pourSac(), avant ? avant.index : null); ou = 'dans ton sac'; }
         let perso = '';
         if (o.garder && !avant) {
             try { window.SRD.homebrew.save(...pourContenu()); perso = ' et dans « Mon contenu »'; }
             catch (e) { if (window.showAppToast) window.showAppToast('⚠️ Pas gardé dans « Mon contenu » : ' + e.message, 'erreur'); }
         }
-        if (window.showAppToast) window.showAppToast(avant ? `« ${nom} » modifié.` : `« ${nom} » est ${ou}${perso}.`, '#3d7a3d');
+        window.CreateurObjet.fait = { nom, genre: o.genre, ou: ou + perso, ancien: avant ? avant.item.name : '' };
+        if (window.showAppToast && !sac) window.showAppToast(avant ? `« ${nom} » modifié.` : `« ${nom} » est ${ou}${perso}.`, '#3d7a3d');
         fermer(true);
     }
 
@@ -414,6 +422,8 @@
         o = !avant ? neuf(op.genre) : op.genre === 'arme' ? depuisArme(avant.item) : depuisSac(avant.item);
         if (avant && estArme()) avant.depart = pourAttaques();
         if (op.nom && !avant) o.nom = op.nom;
+        sac = !!op.sac; dansSac = op.dansSac ?? null; window.CreateurObjet.fait = null;
+        if (op.onglet && !avant) o.onglet = op.onglet;
         etape = 0; touche = false;
         boite = document.createElement('div');
         boite.id = 'createur-objet'; boite.className = 'bb no-print';

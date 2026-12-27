@@ -2,13 +2,13 @@
 // On les ouvre ici, par-dessus la fiche, sans jamais la quitter. Quand elles ont fini, la fiche relit le personnage.
 (function () {
     const F = window.FICHE, { V } = M;
-    const TITRES = { niveau: 'La montée de niveau', imprimer: 'L’impression', cartes: 'Les cartes de sorts', exporter: 'L’export', importer: 'L’import' };
+    const TITRES = { niveau: 'La montée de niveau', imprimer: 'L’impression', cartes: 'Les cartes de sorts', exporter: 'L’export', importer: 'L’import', creer: 'Le créateur d’objet' };
     let boite = null, garde = 0;
     function fermer(suite = {}) {
-        if (!boite) return; clearTimeout(garde); const b = boite; boite = null; F.pause = false; b.classList.add('sort'); setTimeout(() => { b.close(); b.remove(); if (suite.perso && suite.perso !== F.id) location.href = 'index.html?perso=' + encodeURIComponent(suite.perso); else { if (M.coteMJ) localStorage.removeItem('dnd-active-char'); else { localStorage.setItem('dnd-active-char', F.id); F.ouvrir(); } if (suite.onglet) V.onglet = suite.onglet; M.dessiner(); } }, 180);
+        if (!boite) return; clearTimeout(garde); const b = boite; boite = null; F.pause = false; b.classList.add('sort'); setTimeout(() => { b.close(); b.remove(); if (suite.perso && suite.perso !== F.id) location.href = 'index.html?perso=' + encodeURIComponent(suite.perso); else { if (M.coteMJ) localStorage.removeItem('dnd-active-char'); else { localStorage.setItem('dnd-active-char', F.id); F.ouvrir(); } if (suite.onglet) V.onglet = suite.onglet; if (suite.cree) M.apresCreation(suite.cree); M.dessiner(); } }, 180);
     }
-    /** `perso` : un autre personnage que celui de la fiche (impression choisie dans le menu). */
-    M.atelier = (geste, perso = F.id) => {
+    /** `perso` : un autre personnage que celui de la fiche (impression choisie dans le menu). `plus` : ce que le geste doit savoir (créateur d'objet). */
+    M.atelier = (geste, perso = F.id, plus = {}) => {
         if (boite || V.lecture) return; if (M.outils) M.outils.fermer?.();
         if (geste === 'niveau' && M.P.niveau >= 20) return M.outils.annoncer('Niveau 20', null, 'Tu es déjà au plus haut niveau.');
         if (geste === 'niveau' && M.P.forme) return M.outils.annoncer('Reprends ta forme d’abord', null, 'Tu es sous une autre forme. Quitte-la, puis monte de niveau.');
@@ -17,7 +17,7 @@
         F.pause = true;      // la fiche n'écrit plus rien tant que l'autre fenêtre travaille
         boite = document.createElement('dialog'); boite.id = 'atelier'; boite.className = 'bb'; boite.setAttribute('aria-label', TITRES[geste]);
         boite.innerHTML = `<p class="attend" role="status">${M.dessin('d20')}<span>${TITRES[geste]} se prépare…</span><button type="button" class="bb-lien">Annuler</button></p><iframe title="${TITRES[geste]}"></iframe>`;
-        boite.querySelector('iframe').src = `../index.html?ancienne=1&geste=${geste}&perso=${encodeURIComponent(perso)}`;
+        boite.querySelector('iframe').src = `../index.html?ancienne=1&geste=${geste}&perso=${encodeURIComponent(perso)}${Object.entries(plus).filter(x => x[1] !== undefined && x[1] !== '').map(([k, v]) => `&${k}=${encodeURIComponent(v)}`).join('')}`;
         boite.querySelector('button').onclick = () => fermer(); boite.addEventListener('cancel', (e) => e.preventDefault());
         document.body.append(boite); boite.showModal(); garde = setTimeout(() => { const s = boite?.querySelector('.attend span'); if (s && !boite.classList.contains('pret')) s.textContent = 'C’est long… Vérifie ta connexion, ou annule et réessaie.'; }, 15000);
     };

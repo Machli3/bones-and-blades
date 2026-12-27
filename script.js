@@ -2446,7 +2446,8 @@ document.addEventListener('DOMContentLoaded', () => {
         // navigateur est inactif — le PREMIER AFFICHAGE de la page n'est plus ralenti par la 3D.
         // (Si l'utilisateur lance un dé avant que la 3D soit prête, l'animation 2D prend le relais.)
         let diceWarmupDone = false;
-        function warmupDiceBox() { if (diceWarmupDone) return; diceWarmupDone = true; initDiceBox(); }
+        // (Appelée en coulisses par la nouvelle fiche, la page n'a pas de dés : c'est la fiche qui les lance.)
+        function warmupDiceBox() { if (diceWarmupDone || document.documentElement.classList.contains('en-geste')) return; diceWarmupDone = true; initDiceBox(); }
         ['pointerdown', 'keydown', 'touchstart'].forEach(ev => document.addEventListener(ev, warmupDiceBox, { once: true, passive: true }));
         // La carte de résultat (jets.js) arrive au premier geste, jamais au premier affichage.
         let jetsPrecharges = false;

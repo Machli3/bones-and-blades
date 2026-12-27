@@ -104,7 +104,7 @@ label.mn-ligne:hover > span:first-child { color: var(--or); }
 
 /* La page appelée en coulisses par la nouvelle fiche : tout est caché, sauf la fenêtre demandée. */
 html.en-geste, html.en-geste body { background: transparent !important; } html.en-geste body::before, html.en-geste body::after { display: none !important; }
-html.en-geste body > * { visibility: hidden !important; } html.en-geste body > :is(#levelup-plan, #levelup-fx, .dlg-voile, #sheet-io, .tst-pile) { visibility: visible !important; }
+html.en-geste body > * { visibility: hidden !important; } html.en-geste body > :is(#levelup-plan, #levelup-fx, .dlg-voile, #sheet-io, #createur-objet, .tst-pile) { visibility: visible !important; }
 
 /* En route depuis la fiche vers une page du site : on ne montre rien avant d'y être. */
 html.en-route body > * { visibility: hidden !important; }
