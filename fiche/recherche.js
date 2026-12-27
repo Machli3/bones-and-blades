@@ -25,17 +25,12 @@
         Object.entries(M.BLOCS).filter(([k]) => M.blocVu(k)).forEach(([, b]) => L.push([b[0], 'Partie de la fiche', '', b[0], '']));
         return L;
     }
-    M.ouvrirRecherche = () => {
-        M.outils.ouvrir('Chercher', '<input id="quoi" type="search" placeholder="Un sort, un objet, un nom…" aria-label="Chercher dans la fiche" autocomplete="off"><div id="trouve"></div>', { garder: 'Fermer', fermer: '' });
-        const c = document.getElementById('quoi'), liste = tout();
-        const voir = () => { const q = plat(c.value).trim(), r = q ? liste.filter(x => plat(x[0]).includes(q)).concat(liste.filter(x => !plat(x[0]).includes(q) && plat(x[4]).includes(q))).slice(0, 12) : [];
-            document.getElementById('trouve').innerHTML = r.map(x => `<button type="button" class="trouve" data-aller="${esc(x[2])}" data-ouvre="${esc(x[3])}"><span class="nom">${esc(x[0])}</span><span class="pale">${x[1]}</span></button>`).join('') || `<p class="pale">${q ? 'Rien de ce nom sur la fiche.' : 'Tape les premières lettres.'}</p>`; };
-        c.oninput = voir; c.onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); document.querySelector('.trouve')?.click(); } }; voir(); c.focus();
-    };
+    M.toutChercher = tout;                                  // ../recherche.js les montre avec les règles et tes créations
+    M.ouvrirRecherche = () => window.Recherche.ouvrir();
     // Dans quel onglet se trouve un bloc : on les essaie, puis on descend jusqu'à lui.
     const montrer = (titre) => [...document.querySelectorAll('#fiche .bloc > h2')].find(h => h.textContent === titre && h.offsetParent);
     document.addEventListener('click', (e) => {
-        const b = e.target.closest('.trouve'); if (!b) return; const { aller, ouvre } = b.dataset; M.outils.fermer();
+        const b = e.target.closest('.trouve'); if (!b) return; const { aller, ouvre } = b.dataset; 
         if (aller === 'livre') return M.ouvrirLivre(+ouvre);
         V.arranger = false; let cible = null;
         if (aller) { V.onglet = aller; V.cherche = ''; V.tousSorts = true; V.ouverts.add(ouvre); M.dessiner(); const nom = ouvre.slice(ouvre.indexOf('/') + 1); cible = [...document.querySelectorAll('main .nom, main h3')].find(x => x.textContent.trim() === nom); }

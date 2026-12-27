@@ -151,3 +151,14 @@ dialog.raccourcis { width: min(34rem, calc(100vw - 2rem)); max-height: calc(100d
 .appli-boutons { display: flex; flex-wrap: wrap; gap: .8rem; }
 .mn .mn-quel > h3:first-child { margin-top: 1.1rem; } .mn .mn-quel h3 { font-size: 1.25rem; margin-bottom: .6rem; } .mn .mn-persos + .mn-ligne { margin-top: .6rem; }
 .lien-site .mn-peint { width: 2.5rem; height: 2.5rem; }
+
+/* Chercher partout (recherche.js) */
+dialog.partout { width: min(40rem, calc(100vw - 1.4rem)); max-height: min(44rem, calc(100dvh - 1.4rem)); margin: max(.7rem, 9vh) auto auto; padding: 1rem 1.1rem; box-sizing: border-box; background: var(--fond); color: var(--encre); border: 2px solid var(--or); border-radius: 14px 5px 13px 6px / 6px 13px 5px 14px; box-shadow: 0 18px 50px rgba(0,0,0,.5); }
+dialog.partout[open] { display: flex; flex-direction: column; } .partout::backdrop { background: rgba(12,8,5,.5); }
+.partout-haut { display: flex; align-items: center; gap: 1rem; } .bb .partout-haut input { flex: 1; min-width: 0; font-size: 1.3rem; padding: .55rem .8rem; }
+.partout-liste { overflow-y: auto; margin-top: .6rem; min-height: 4rem; } .partout h3 { margin: .8rem 0 .2rem; color: var(--or); font: 400 1.2rem var(--bb-capitales); }
+.partout ul { list-style: none; margin: 0; padding: 0; }
+.bb .partout-liste li > * { display: flex; align-items: center; justify-content: flex-start; gap: .8rem; width: 100%; box-sizing: border-box; padding: .35rem .5rem; text-align: left; font: inherit; color: inherit; text-decoration: none; background: none; border: 0; border-radius: 9px 4px 10px 5px; cursor: pointer; }
+.bb .partout-liste li > :is(:hover, :focus-visible) { background: var(--creux); outline: none; box-shadow: inset 3px 0 0 var(--or); }
+.partout-liste .ico, .partout-liste .mn-peint { flex: none; width: 2.1rem; height: 2.1rem; } .partout-liste strong { display: block; font: 1.2rem/1.2 var(--bb-texte); } .partout-liste small { display: block; opacity: .8; font-size: .95rem; }
+@media (max-width: 640px) { dialog.partout { margin-top: .7rem; } }

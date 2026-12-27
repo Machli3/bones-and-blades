@@ -3,10 +3,7 @@
 (function () {
     const { V, esc } = M, F = window.FICHE;
     const DESSINS = {
-        fermer: 'M7 7C13 13 19 19 25 26M25 6C19 13 13 19 6 25',
-        perso: 'M16 4C11 4 10 8 10 11C10 16 13 19 16 19C19 19 22 16 22 11C22 8 21 4 16 4M4 29C5 23 9 21 13 20M28 29C27 23 23 21 19 20',
-        des: 'M16 3L28 10V22L16 29L4 22V10L16 3M16 9L9 20H23L16 9M16 3V9M4 10L16 9L28 10M4 22L9 20L16 29L23 20L28 22',
-        maison: 'M3 16C8 12 12 8 16 4C20 8 24 12 29 16M7 14V28H25V14M13 28V19H19V28'
+        fermer: 'M7 7C13 13 19 19 25 26M25 6C19 13 13 19 6 25'
     };
     // Mêmes fonds et mêmes noms qu'à l'accueil (cosmetics.js) : le choix vaut pour tout le site.
     const FONDS = [['cuir', 'Comme le thème'], ['velin', 'Vélin'], ['carte', 'Vieille carte'], ['bois', 'Table de taverne'], ['pierre', 'Donjon'], ['foret', 'Sous-bois'], ['nuit', 'Ciel étoilé'], ['braise', 'Braises'], ['encre', 'Papier marbré']];
@@ -53,7 +50,7 @@
         compte: () => action('data-vers="compte"', 'Gérer mon compte', 'Télécharger mes données, me déconnecter')
     };
     const TITRES = { perso: M.coteMJ ? 'La table' : 'Ce personnage', affichage: 'Apparence', des: 'Dés', imprimer: 'Imprimer', sauvegardes: 'Sauvegardes', aide: 'Aide et infos', compte: 'Mon compte' };
-    const ALLER = [['data-h="accueil"', 'maison', 'Mes personnages'], ['data-vers="regles"', 'livre', 'Règles du jeu'], ['data-vers="contenu"', 'plume', 'Mon contenu'], ...(M.coteMJ ? [] : [['data-vers="mj"', 'mj', 'Écran du MJ']]), ];
+    const ALLER = [['data-h="accueil"', 'maison', 'Mes personnages'], ['data-partout', 'loupe', 'Chercher partout'], ['data-vers="regles"', 'livre', 'Règles du jeu'], ['data-vers="contenu"', 'plume', 'Mon contenu'], ...(M.coteMJ ? [] : [['data-vers="mj"', 'mj', 'Écran du MJ']]), ];
     const SITE = [['data-raccourcis', 'clavier', 'Raccourcis clavier'], ['data-installer', 'appli', 'Sur ton téléphone']];
     const EN_BAS = ['compte', 'aide'];          // après « Aller à » : on y va rarement
 
@@ -85,11 +82,11 @@
     window.MenuImprimer.brancher(boite, (quoi, id) => { boite.close(); M.atelier(quoi, id); });
     boite.addEventListener('change', (e) => { if (e.target.type === 'checkbox') regler(e.target.dataset.regle, e.target.checked); });
     /** Règles, contenu, compte : ces pages sont à côté. En sortir ramène ici (voir « aller » dans ../menu.js). */
-    function partir(ou) {
+    function partir(ou, adresse = '') {
         F.garder(); if (ou === 'mj') { location.href = './?mj=1'; return; }
         localStorage.setItem('dnd-srd-edition', M.edition === '5e' ? '2014' : '2024');
         try { sessionStorage.setItem('bb-ou-j-etais', JSON.stringify({ id: F.id, onglet: V.onglet, ouverts: [...V.ouverts], y: scrollY })); } catch { /* on reviendra en haut */ }
-        location.href = `../?aller=${ou}&retour=${M.coteMJ ? 'mj:' + (M.P.groupe ? M.tableId() : '') : encodeURIComponent(F.id)}`;
+        location.href = `../?aller=${ou}&retour=${M.coteMJ ? 'mj:' + (M.P.groupe ? M.tableId() : '') : encodeURIComponent(F.id)}${adresse}`;
     }
     M.partir = partir;
     /** De retour : le même onglet, les mêmes lignes ouvertes, à la même hauteur. */

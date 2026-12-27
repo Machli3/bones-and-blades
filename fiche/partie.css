@@ -1,0 +1,27 @@
+/* Le mode partie (partie.js) : peu de choses, en grand. */
+.en-partie #fiche { padding-bottom: 6.5rem; }
+.en-partie .bandeau { grid-template-columns: auto auto minmax(10rem, 1fr) auto minmax(17rem, 34rem) auto; } .en-partie .mesures b { font-size: 1.7rem; }
+.en-partie .bandeau :is(.outil, .inspi) { display: none; }
+.en-partie .bandeau .coin { display: block; } .en-partie .qui p.pale { display: none; }
+.en-partie .pv-ligne strong { font-size: 3.6rem; } .en-partie .barre { height: 1rem; }
+.en-partie .pv-geste button { min-height: 3.6rem; font-size: 1.3rem; } .en-partie .pv-geste input { font-size: 1.6rem; min-height: 3.6rem; }
+.en-partie .ca { width: 5.6rem; height: 6.4rem; } .en-partie .ca b { font-size: 2.7rem; }
+.partie-corps { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 0 1.6rem; max-width: 92rem; margin: 1rem auto 0; align-items: start; }
+.partie-corps .action { display: none; }
+.partie-corps .attaque { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem .7rem; padding: .9rem 0; } .partie-corps .attaque > .nom { grid-column: 1 / -1; font-size: 1.5rem; }
+.partie-corps .attaque .de { min-height: 4rem; font-size: 1.6rem; justify-content: center; text-align: center; } .partie-corps .attaque .de small { font-size: 1rem; }
+.partie-corps .attaque .note { grid-column: 1 / -1; } .partie-corps .attaque .gestes { display: none; }
+.partie-corps .rond { width: 2.2rem; height: 2.2rem; } .partie-corps .ronds { gap: .5rem; } .partie-corps .ressource .nom { font-size: 1.25rem; }
+.partie-corps .compte button { width: 3rem; height: 3rem; font-size: 1.6rem; } .partie-corps .repos .bb-btn { min-height: 3.2rem; }
+.partie-bas { position: fixed; left: 0; right: 0; bottom: 0; z-index: 21; display: flex; gap: .5rem; align-items: center; padding: .55rem max(.8rem, env(safe-area-inset-left)) calc(.55rem + env(safe-area-inset-bottom)); overflow-x: auto; overscroll-behavior-x: contain; background: var(--fond); box-shadow: 0 -1px 0 var(--fond); }
+.en-partie #fiche::after { content: ''; position: fixed; left: 0; right: 0; bottom: calc(4.05rem + env(safe-area-inset-bottom)); z-index: 22; height: 9px; box-sizing: border-box; border-bottom: 9px solid transparent; border-image: var(--t-bandeau) 0 0 9 0 / 0 0 9px 0 round; pointer-events: none; }
+.partie-bas button { flex: none; display: flex; align-items: center; gap: .45rem; min-height: 3rem; padding: .2rem .9rem; max-width: 15rem; color: var(--encre); font: 1.15rem var(--bb-texte); background: var(--creux); border-radius: 11px 4px 12px 5px / 5px 11px 4px 12px; }
+.partie-bas button span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .partie-bas button:hover { color: var(--or); } .partie-bas .sorts { color: var(--or); font-family: var(--bb-capitales); }
+.partie-bas svg.d { width: 1.2rem; height: 1.2rem; } .partie-bas p { opacity: .8; }
+.en-partie .des { bottom: 5.6rem; }
+.trouve-sort { display: flex; justify-content: space-between; align-items: center; gap: 1rem; width: 100%; min-height: 3rem; padding: 0 .5rem; text-align: left; border-radius: 9px 4px 10px 5px; } .trouve-sort:hover, .trouve-sort:focus-visible { background: var(--creux); }
+.partie-lancer { margin-left: auto; } .partie-lancer .mn-peint { width: 1.7rem; height: 1.7rem; }
+@media (max-width: 960px) {
+    .en-partie .bandeau { position: static; grid-template-columns: auto minmax(0, 1fr) auto; } .en-partie .medaillon { display: none; } .en-partie .qui h1 { font-size: 1.4rem; } .en-partie .ma-classe { display: none; }
+    .en-partie .bandeau .mesures { display: flex; justify-content: space-around; grid-column: 1 / -1; } .en-partie .vie { grid-column: 1 / -1; } .partie-corps { grid-template-columns: minmax(0, 1fr); }
+}
