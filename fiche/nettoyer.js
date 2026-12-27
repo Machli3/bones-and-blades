@@ -15,7 +15,7 @@
     function forme(f) {
         if (!objet(f) || !objet(f.bete) || !['sauvage', 'meta'].includes(f.genre) || !['pv', 'temp', 'temp-sort'].includes(f.mode)) return null;
         const autre = M.edition === '5e' ? '5.5e' : '5e', L = [...M.BETES[M.edition], ...M.BETES[autre]].filter(b => b.nom === f.bete.nom), bete = L.find(b => b.pv === f.bete.pv && b.ca === f.bete.ca) || L[0]; if (!bete) return null;
-        return { genre: f.genre, mode: f.mode, bete, prises: mots(f.prises), avant: nb(f.avant), niveau: nb(f.niveau) };
+        return { genre: f.genre, mode: f.mode, bete, prises: mots(f.prises), avant: nb(f.avant), niveau: nb(f.niveau), lune: f.lune === true };
     }
     function page(p) {
         if (!objet(p) || !Array.isArray(p.cols)) return null; const vus = new Set();

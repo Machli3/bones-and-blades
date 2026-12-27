@@ -23,17 +23,33 @@
     });
 
     // ---------- Se transformer ----------
-    function limite(genre, n) {
+    // Le niveau de druide, qu'il soit écrit (« Druide 4 / Clerc 1 ») ou non (« Druide », niveau 4).
+    const niveauDruide = (P) => !/druide/i.test(P.classe) ? 0 : +(P.classe.match(/druide\D*?(\d+)/i) || [])[1] || (/\d/.test(P.classe) ? 0 : P.niveau);
+    const estLune = () => !!document.querySelector('#fenetre [name=lune]')?.checked;
+    /** Les utilisations de Forme sauvage. Un druide qui n'a pas encore son compteur le reçoit : 2, puis en 5.5e 3 au niveau 6 et 4 au niveau 17. */
+    const compteur = () => M.P.capacites.find(c => /^formes? sauvages?\s*(\(.*)?$/i.test(c.nom));
+    function preparerCompteur(v) {
+        let c = compteur(); if (+c?.max || v < 2) return +c?.max ? c : null;
+        const vieux = M.edition === '5e', max = vieux || v < 6 ? 2 : v < 17 ? 3 : 4;
+        if (!c) M.P.capacites.push(c = { nom: 'Forme sauvage', type: 'classe', desc: '', src: null, res: null, rang: 1e6, seule: true });
+        // 5e : tout revient au repos court. 5.5e : une au repos court, toutes au repos long.
+        c.max = c.actuel = max; c.repos = vieux ? 'court' : 'court ou long';
+        if (!c.res) c.res = { name: c.nom, max: 0, used: [], regenMode: 'long', shortType: vieux ? 'all' : 'fixed', shortAmount: 1, longType: 'all', longAmount: 1, trait: c.seule ? '' : c.nom };
+        return c;
+    }
+    function limite(genre) {
         if (genre === 'meta') return () => { const v = nombre('niv'); return (b) => b.fp <= v; };
-        return () => { const v = nombre('niv'), fp = v >= 8 ? 1 : v >= 4 ? .5 : v >= 2 ? .25 : -1; return (b) => b.fp <= fp && (v >= 8 || !vole(b)) && (M.edition !== '5e' || v >= 4 || !nage(b)); };
+        return () => { const v = nombre('niv'), vieux = M.edition === '5e', lune = estLune() && v >= (vieux ? 2 : 3), fp = lune ? Math.max(1, Math.floor(v / 3)) : v >= 8 ? 1 : v >= 4 ? .5 : v >= 2 ? .25 : -1; return (b) => b.fp <= fp && (v >= 8 || !vole(b)) && (M.edition !== '5e' || v >= 4 || !nage(b)); };
     }
     function transformer(genre) {
-        const P = M.P, meta = genre === 'meta', druide = +(P.classe.match(/druide\w*\s+(\d+)/i) || [])[1] || 0, permis = limite(genre);
-        choisir(meta ? 'Métamorphose' : 'Forme sauvage', `<p>${meta ? 'Le sort te change en bête. Sa puissance ne dépasse pas ton niveau.' : 'Tu gardes ton Intelligence, ta Sagesse et ton Charisme. Le reste devient celui de la bête.'}</p>${M.outils.champ(['niv', meta ? 'Niveau de la cible' : 'Niveau de druide', 'number', 'min="1" max="20"'], { niv: meta ? P.niveau : druide || 2 })}${meta || druide ? '' : `<p class="pale">${esc(P.nom)} n’est pas druide : change le niveau pour essayer.</p>`}`, (b) => permis()(b), (b) => {
-            const avant = M.outils.avantFen(), v = nombre('niv'), mode = M.edition === '5e' ? 'pv' : meta ? 'temp-sort' : 'temp';
-            M.P.forme = { genre, mode, bete: b, prises: meta ? TOUT : ['str', 'dex', 'con'], avant: P.pv, niveau: v };
-            if (mode === 'pv') P.pv = b.pv; else P.temp = mode === 'temp' ? Math.max(P.temp, v) : b.pv;
-            V.choixEtats = false; V.etat = ''; M.outils.fermer(); M.outils.annoncer(`Te voilà : ${b.nom.toLowerCase()}`, null, mode === 'pv' ? `Tu prends ses ${b.pv} points de vie.` : `Tu gagnes ${mode === 'temp' ? v : b.pv} points de vie temporaires.`, avant); M.dessiner();
+        const P = M.P, meta = genre === 'meta', druide = niveauDruide(P), permis = limite(genre), deja = !meta && compteur(), reste = +deja?.max ? `<p class="pale">${+deja.actuel ? `Il te reste ${deja.actuel} utilisation${deja.actuel > 1 ? 's' : ''} sur ${deja.max}.` : 'Tu n’as plus d’utilisation. Tu peux quand même te transformer, si ton MJ est d’accord.'}</p>` : '';
+        choisir(meta ? 'Métamorphose' : 'Forme sauvage', `<p>${meta ? 'Le sort te change en bête. Sa puissance ne dépasse pas ton niveau.' : 'Tu gardes ton Intelligence, ta Sagesse et ton Charisme. Le reste devient celui de la bête.'}</p>${M.outils.champ(['niv', meta ? 'Niveau de la cible' : 'Niveau de druide', 'number', 'min="1" max="20"'], { niv: meta ? P.niveau : druide || 2 })}${meta ? '' : M.outils.champ(['lune', 'Druide de la Lune', 'oui'], { lune: /\blune\b/i.test(P.sousClasse + ' ' + P.classe) }) + reste}${meta || druide ? '' : `<p class="pale">${esc(P.nom)} n’est pas druide : change le niveau pour essayer.</p>`}`, (b) => permis()(b), (b) => {
+            const avant = M.outils.avantFen(), v = nombre('niv'), mode = M.edition === '5e' ? 'pv' : meta ? 'temp-sort' : 'temp', lune = mode === 'temp' && v >= 3 && estLune(), gagne = lune ? 3 * v : v;
+            // En 5e, le druide de niveau 20 se transforme autant qu'il veut.
+            const c = !meta && !(M.edition === '5e' && v >= 20) && (druide ? preparerCompteur(druide) : +deja?.max && deja); if (c && +c.actuel) c.actuel--; const compte = c ? ` Forme sauvage : ${c.actuel} sur ${c.max}.` : '';
+            M.P.forme = { genre, mode, bete: b, prises: meta ? TOUT : ['str', 'dex', 'con'], avant: P.pv, niveau: v, lune };
+            if (mode === 'pv') P.pv = b.pv; else P.temp = mode === 'temp' ? Math.max(P.temp, gagne) : b.pv;
+            V.choixEtats = false; V.etat = ''; M.outils.fermer(); M.outils.annoncer(`Te voilà : ${b.nom.toLowerCase()}`, null, (mode === 'pv' ? `Tu prends ses ${b.pv} points de vie.` : `Tu as ${P.temp} points de vie temporaires.`) + compte, avant); M.dessiner();
         });
     }
     /** Revenir à soi. « trop » : les dégâts qui dépassent, en 5e. */
