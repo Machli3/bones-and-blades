@@ -17,6 +17,7 @@
 
     // ---------- Lancer ----------
     function partir(s, rang, avant, rituel) {
+        M.outils.fermer();
         const P = M.P, n = +s.niveau, r = n ? rang : P.niveau, { degats, plus } = auNiveau(s, r); if (n && !rituel) P.emp[rang - 1][1]++;
         V.lances[s.nom] = r; if (s.conc) P.conc = s.nom;
         M.outils.annoncer(s.nom + ' lancé', null, [rituel ? 'En rituel : aucun emplacement dépensé.' : n ? `Un emplacement de niveau ${rang} dépensé.` : '', n && !rituel ? plus.map(t => t.replace(/\.$/, '')).join('. ') + (plus.length ? '.' : '') : ''].filter(Boolean).join(' '), avant);
@@ -26,7 +27,7 @@
         const P = M.P, s = P.sorts.find(x => x.nom === nom), n = +s.niveau, avant = M.outils.copie();
         if (!n) { partir(s, 0, avant); return M.dessiner(); }
         const rangs = P.emp.map(([max, pris], i) => ({ r: i + 1, max, reste: max - pris })).filter(x => x.r >= n && x.max), libres = rangs.filter(x => x.reste > 0);
-        if (!libres.length && !s.rituel) { M.outils.annoncer(s.nom, null, 'Plus aucun emplacement assez haut.'); return M.dessiner(); }
+        if (!libres.length && !s.rituel) { M.outils.fermer(); M.outils.annoncer(s.nom, null, 'Plus aucun emplacement assez haut.'); return M.dessiner(); }
         if (rangs.length === 1 && !s.rituel) { partir(s, libres[0].r, avant); return M.dessiner(); }          // rien à choisir
         const ligne = (valeur, titre, reste, detail, libre, coche) => `<label class="rang-sort${libre ? '' : ' vide'}"><input type="radio" name="rang" value="${valeur}"${coche ? ' checked' : ''}${libre ? '' : ' disabled'}><span><b>${titre}</b><small>${reste}</small>${detail}</span></label>`;
         M.outils.ouvrir('Lancer ' + esc(s.nom), `<p class="pale">Quel emplacement dépenses-tu ? C’est un sort de niveau ${n}.</p><div class="rangs-sort">${rangs.map(x => { const { degats, plus } = auNiveau(s, x.r);

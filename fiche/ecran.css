@@ -351,15 +351,14 @@ aside { padding-bottom: 5.5rem; }
 .en-cartes { display: grid; grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr)); gap: .8rem; }
 .en-cartes .rang { position: relative; border: 1.5px solid transparent; border-image: var(--t-doux-petit) 11 / 11px / 0 stretch; }
 .en-cartes .rang:hover { border-image-source: var(--t-doux-or); background: var(--creux); }
-.en-cartes .rang:has(details[open]) { grid-column: 1 / -1; border-image-source: var(--t-doux-or); }
 .en-cartes .gestes { position: absolute; top: .2rem; right: .2rem; flex-direction: column; }
 .gravure-sort svg { display: block; width: 4rem; height: 4rem; fill: currentColor; }
 .gravure-sort .lavis { fill: color-mix(in srgb, var(--or) 60%, var(--fond)); }
 .en-cartes details:not([open]) summary { flex-direction: column; justify-content: flex-start; height: 100%; box-sizing: border-box; padding: 1rem .7rem .8rem; text-align: center; gap: .25rem; }
 .en-cartes summary::before { display: none; } .en-cartes summary .nom { font: 1.2rem/1.15 var(--bb-capitales); color: var(--or); } .en-cartes .marque { margin: 0; }
 .en-cartes details:not([open]) .fin { margin: 0; flex-basis: auto; text-align: center; font-size: .98rem; }
-.en-cartes details[open] summary { padding: .6rem 3.4rem .3rem 1rem; } .en-cartes details[open] .gravure-sort svg { width: 3rem; height: 3rem; } .en-cartes .dedans { padding: .3rem 3.4rem 1rem 1.1rem; }
-.en-cartes details[open] .dedans { animation: carte-ouverte .25s ease-out; } @keyframes carte-ouverte { from { opacity: 0; transform: translateY(-6px); } }
-.sorts.arrive { animation: carte-ouverte .3s ease-out; }
+.sorts.arrive { animation: carte-ouverte .3s ease-out; } @keyframes carte-ouverte { from { opacity: 0; transform: translateY(-6px); } }
+.actes-sort { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .8rem; margin: .7rem 0 .9rem; } .actes-sort p { flex-basis: 100%; margin: 0; } .actes-sort .choix { margin: 0; }
+#fenetre .corps-fen:focus { outline: none; }
 @media (max-width: 700px) { .en-cartes { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; } .en-cartes .gestes .crayon { display: none; } }
-@media (prefers-reduced-motion: reduce) { .en-cartes details[open] .dedans, .sorts.arrive { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .sorts.arrive { animation: none; } }
