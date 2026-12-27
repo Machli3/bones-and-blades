@@ -71,6 +71,8 @@
         return l.length ? l : 'Autre';
     }
     const competences = (e) => (e.proficiencies || {}).skills || e.skills || [];
+    /** « Barbare (maison) » a le dessin du barbare. */
+    const CLASSE_DE = (nom) => [...Object.values(CLASSES), 'Artificier'].find(c => String(nom || '').toLowerCase().includes(c.toLowerCase()));
     const magie = (e) => ({ full: 'Lanceur complet', half: 'Demi-lanceur', third: 'Tiers-lanceur', pact: 'Magie de pacte' })[(e.spellcasting || {}).type] || 'Sans magie';
 
     const parNom = { nom: 'nom', val: e => e.name };
@@ -118,25 +120,26 @@
                 { k: 'special', nom: 'Particularité', forme: 'mots', plus: true, get: e => [e.concentration && 'Concentration', e.ritual && 'Rituel'].filter(Boolean) }],
             ranger: [{ nom: 'niveau', val: e => Number(e.level) || 0, titre: e => Number(e.level) ? 'Niveau ' + e.level : 'Sorts mineurs' }, parNom,
                 { nom: 'école', val: e => ECOLES[e.school] || maj(e.school), titre: e => ECOLES[e.school] || maj(e.school) || 'Sans école' }],
+            icone: e => [ECOLES[e.school] || maj(e.school)],
             resume: e => [e.casting_time, e.range, e.concentration && 'concentration', e.ritual && 'rituel'],
             perso: sortsDuPersonnage
         },
-        classes: { un: 'une classe', plusieurs: 'classes', aussi: ['subclasses', 'une sous-classe'],
+        classes: { un: 'une classe', plusieurs: 'classes', aussi: ['subclasses', 'une sous-classe'], icone: e => [CLASSE_DE(e.name) || 'classes'],
             facettes: [
                 { k: 'magie', nom: 'Magie', forme: 'mots', get: magie },
                 { k: 'de', nom: 'Dé de vie', forme: 'mots', get: e => e.hit_die ? 'd' + e.hit_die : [], ordre: ['d6', 'd8', 'd10', 'd12'] }],
             resume: e => [e.hit_die && 'dé de vie d' + e.hit_die] },
-        races: { un: 'une race', plusieurs: 'races', aussi: ['subraces', 'une sous-race'],
+        races: { un: 'une race', plusieurs: 'races', aussi: ['subraces', 'une sous-race'], icone: e => [window.Icones.espece(e.name)],
             facettes: [{ k: 'taille', nom: 'Taille', forme: 'mots', ordre: Object.values(TAILLES), get: e => TAILLES[e.size] || maj(e.size) }],
             resume: e => [TAILLES[e.size] || ''] },
-        backgrounds: { un: 'un historique', plusieurs: 'historiques',
+        backgrounds: { un: 'un historique', plusieurs: 'historiques', icone: e => [competences(e)[0] || 'backgrounds'],
             facettes: [
                 { k: 'comp', nom: 'Compétence', forme: 'mots', get: competences },
                 { k: 'carac', nom: 'Augmente', forme: 'mots', ordre: CARACS, plus: true, get: e => e.ability_scores || [] },
-                { k: 'don', nom: 'Donne le don', forme: 'mots', plus: true, get: e => String(e.feat || '').replace(/\s*\(.*$/, '') }],
+                { k: 'don', nom: 'Donne le don', forme: 'mots', icone: 'feats', plus: true, get: e => String(e.feat || '').replace(/\s*\(.*$/, '') }],
             resume: e => [competences(e).join(', ')] },
         feats: {
-            un: 'un don', plusieurs: 'dons',
+            un: 'un don', plusieurs: 'dons', icone: e => [sorte(e)],
             facettes: [
                 { k: 'sorte', nom: 'Sorte', forme: 'mots', ordre: SORTES, get: sorte },
                 { k: 'carac', nom: 'Augmente', forme: 'mots', ordre: CARACS, get: augmente },

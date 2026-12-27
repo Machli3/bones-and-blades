@@ -415,7 +415,7 @@
         f.vals = f.tous || [...new Set(fiches.flatMap(e => valeurs(f, e)))].sort((a, b) => f.num ? a - b : rang(a) - rang(b) || String(a).localeCompare(String(b), 'fr'));
         if (!f.vals.length) return '';
         return `<div class="rg-facette" role="group" aria-label="${f.nom}"><span class="rg-fnom">${f.nom}</span><div class="rg-choix">${f.vals.map((v, i) => {
-            const n = compte.get(v) || 0, on = pris.includes(v), dit = f.dire ? f.dire(v) : v, rond = f.forme === 'ronds' && dit.length < 4, ico = window.Icones.svg(v);
+            const n = compte.get(v) || 0, on = pris.includes(v), dit = f.dire ? f.dire(v) : v, rond = f.forme === 'ronds' && dit.length < 4, ico = window.Icones.svg(f.icone || v);
             return `<button type="button" class="${rond ? 'rg-rond' : ico ? 'rg-mot rg-tuile' : 'rg-mot'}" data-f="${f.k}" data-i="${i}" aria-pressed="${on}"${!n && !on ? ' disabled' : ''}${f.lire ? ` aria-label="${esc(f.lire(v))}" title="${esc(f.lire(v))} : ${n}"` : ''}>${ico}<span>${esc(dit)}</span>${rond ? '' : `<small>${n}</small>`}</button>`;
         }).join('')}</div></div>`;
     }

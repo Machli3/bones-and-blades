@@ -723,8 +723,8 @@
     function gearSection(who, src, title) {
         const opts = gearOptions(src);
         if (!opts.length) return '';
-        const choix = (cle, dedans, dit) => { const on = wiz.gear[who] === cle; return `<div class="pjw-gearopt${on ? ' is-on' : ''}">
-            <button type="button" class="pjw-gearkey" data-pick="gear-${who}" data-id="${cle}" aria-pressed="${on}" aria-label="${dit}">${cle === 'none' ? '' : cle}<small>${on ? 'choisi' : 'choisir'}</small></button>${dedans}</div>`; };
+        const choix = (cle, dedans, dit) => { const on = wiz.gear[who] === cle; return `<div class="pjw-gearopt${on ? ' is-on' : ''}" data-pick="gear-${who}" data-id="${cle}">
+            <button type="button" class="pjw-gearkey" data-pick="gear-${who}" data-id="${cle}" aria-pressed="${on}" aria-label="${dit}">${cle === 'none' ? '' : cle}${on ? '<small>choisi</small>' : ''}</button>${dedans}</div>`; };
         return `<h3 class="pjw-h">${title}</h3><div class="pjw-gearopts">
             ${opts.map(o => choix(o.key, gearLines(classify(o.parts)), 'Prendre le choix ' + o.key)).join('')}
             ${choix('none', '<span>Rien, je m’équipe moi-même</span>', 'Ne rien prendre')}</div>`;

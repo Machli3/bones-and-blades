@@ -61,8 +61,14 @@
 
     /** `rarete` : le nom d'une rareté, pour teinter le dessin. */
     function svg(nom, rarete) {
+        if (/^Niveau \d+$/.test(nom)) nom = 'Niveau';
         const trait = RARETES[nom] ? GEMME : DESSINS[nom], teinte = RARETES[rarete || nom];
         return trait ? `<svg class="ico${teinte ? ' ico-' + teinte : ''}" viewBox="0 0 32 32" aria-hidden="true"><path d="${trait}"/></svg>` : '';
     }
-    window.Icones = { svg };
+    /** D'autres dessins ; `memes` : { mot: 'le dessin d'un autre mot' }. */
+    function ajouter(dessins, memes) {
+        Object.assign(DESSINS, dessins);
+        Object.keys(memes || {}).forEach(k => { DESSINS[k] = DESSINS[memes[k]]; });
+    }
+    window.Icones = { svg, ajouter };
 })();
