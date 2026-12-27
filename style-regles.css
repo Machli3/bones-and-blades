@@ -177,8 +177,6 @@ body.theme-dark .ico-courant { color: #b9b1a2; } body.theme-dark .ico-peu { colo
 .rg .rw-table th, .rg .rw-table caption { font: 1rem var(--bb-capitales); color: var(--or); }
 .rg .rw-levels tbody tr:nth-child(even) { background: none; }
 .rg .rw-link, .rg .rw-xref { color: var(--or); border: 0; text-decoration: underline dotted 1.5px; text-underline-offset: 4px; }
-.rg .rw-perso-line { font-size: 1rem; opacity: .85; color: inherit; }
-.rg .rw-perso { background: none; border: 0; padding: 0; color: var(--or); font: italic 1rem var(--bb-texte); text-transform: none; letter-spacing: 0; }
 .rg .rw-etoile { min-width: 2.75rem; min-height: 2.75rem; margin: 0; border: 0; border-radius: 50%; background: none; color: var(--or); font: 1.6rem/1 Georgia, serif; }
 body.theme-dark .rg .rw-etoile { color: var(--or); border: 0; background: none; }
 .rg-seule { max-width: 46rem; margin: 0 auto; }

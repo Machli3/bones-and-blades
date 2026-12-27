@@ -27,7 +27,9 @@
     /** Une description en HTML, ses noms connus cliquables. `sauf` : le nom de ce qu'on lit, qui ne se cite pas lui-même. */
     M.relier = (t, sauf = '') => {
         if (!t) return ''; preparer(); const cle = sauf + '\u0000' + t; if (rendus.has(cle)) return rendus.get(cle);
-        const h = window.LiensTextes.relier(String(t), lire(t, { sauf }), esc, (l, s) => `<button type="button" class="lien-texte" data-lien="${l.id}">${s}</button>`); rendus.set(cle, h); return h;
+        const T = window.LiensTextes, brut = (x) => T.relier(String(x), lire(x, { sauf }), esc, (l, s) => `<button type="button" class="lien-texte" data-lien="${l.id}">${s}</button>`);
+        const h = !String(t).includes('|') ? brut(t) : T.blocs(t).map((b, i, L) => (b.texte == null ? (b.titre ? `<b>${esc(b.titre)}</b>` : '') + T.enSpans(b, brut, esc) : brut(b.texte) + (L[i + 1]?.texte != null || L[i + 1]?.titre ? '\n' : ''))).join('').replace(/\n{3,}/g, '\n\n');
+        rendus.set(cle, h); return h;
     };
 
     // ---------- La petite fenêtre ----------

@@ -577,7 +577,9 @@
     const txt = (s) => relier(s);
 
     const P = (arr) => (Array.isArray(arr) ? arr : (arr ? [arr] : []))
-        .map(t => `<p>${txt(t)}</p>`).join('');
+        .some(t => String(t).includes('|')) ? morceaux(arr) : [arr || []].flat().map(t => `<p>${txt(t)}</p>`).join('');
+    /** Des paragraphes et les tableaux collés dedans (« Airain | Feu »). `debut` : ce qui ouvre le premier paragraphe. */
+    const morceaux = (arr, debut = '') => { let d = debut; const h = window.LiensTextes.blocs(arr).filter(b => b.texte == null || b.texte.trim()).map(b => { const x = d; d = ''; return b.texte != null ? `<p>${x}${txt(b.texte)}</p>` : (x ? `<p>${x}</p>` : '') + TABLE({ title: b.titre, headers: b.tete, rows: b.lignes }); }).join(''); return d ? `<p>${d}</p>` + h : h; };
     // Règles 2024 : paragraphes et tableaux ({table: {title, headers, rows}}).
     // Une ligne d'un seul élément est un intertitre de groupe (« Armures légères »).
     const TABLE = (t) => {
@@ -599,17 +601,15 @@
     // Les lignes de caractéristiques restent du texte brut : « vision dans le
     // noir 18 m » est un sens, pas le sort du même nom.
     const KV = (label, val) => val ? `<p><b>${label} :</b> ${esc(val)}</p>` : '';
+    const nomme = (nom, t) => ([t || ''].flat().some(l => String(l).includes('|')) ? morceaux(t, nom) : `<p>${nom}${txt(Array.isArray(t) ? t.join(' ') : t)}</p>`);
     const NAMED = (list, title) => (list && list.length)
         ? (title ? `<h4 class="rw-h">${title}</h4>` : '') + list.map(x =>
-            `<p><b>${esc(x.name)}${x.level ? ` <span class="rw-lvl">niv. ${esc(x.level)}</span>` : ''}.</b> `
-            + `${txt(Array.isArray(x.text) ? x.text.join(' ') : x.text)}</p>`
+            nomme(`<b>${esc(x.name)}${x.level ? ` <span class="rw-lvl">niv. ${esc(x.level)}</span>` : ''}.</b> `, x.text)
             + (x.options && x.options.length
                 ? `<div class="rw-opts">${x.options.map(o =>
                     `<p><i>${esc(o.name)}.</i> ${txt(Array.isArray(o.text) ? o.text.join(' ') : o.text)}</p>`).join('')}</div>`
                 : '')).join('')
         : '';
-
-    const PERSO_BADGE = '<span class="rw-perso" title="Contenu personnel, absent du SRD">perso</span>';
 
     // ---------- Table de progression d'une classe ----------
     // Le SRD la donne en tête de chaque classe ; c'est elle qui dit ce qu'on
@@ -667,8 +667,7 @@
         if (!e) return '<p>Entrée introuvable.</p>';
         renderSkipId = e.id || null; renderSkipNom = e.name || '';
         try {
-            return (e.source === 'perso' ? `<p class="rw-perso-line">${PERSO_BADGE} Créé par toi ou venu d’un pack.</p>` : '')
-                 + (e.prerequisite ? `<p><b>Prérequis :</b> ${txt(e.prerequisite)}</p>` : '')
+            return (e.prerequisite ? `<p><b>Prérequis :</b> ${txt(e.prerequisite)}</p>` : '')
                  + renderBody(cat, e);
         } finally { renderSkipId = null; renderSkipNom = ''; }
     }
@@ -741,8 +740,7 @@
                  + NAMED(e.traits, (e.traits || []).length ? 'Traits' : '')
                  + NAMED(e.features, (e.features || []).length ? 'Aptitudes' : '')
                  + (subs.length ? `<h4 class="rw-h">${cat === 'races' ? 'Sous-races' : 'Sous-classes'}</h4>`
-                     + subs.map(s => `<p><a href="#" class="rw-link" data-cat="${cat}" data-id="${esc(s.id)}">${esc(s.name)}</a>`
-                         + `${s.source === 'perso' ? ' ' + PERSO_BADGE : ''}</p>`).join('') : '');
+                     + subs.map(s => `<p><a href="#" class="rw-link" data-cat="${cat}" data-id="${esc(s.id)}">${esc(s.name)}</a></p>`).join('') : '');
         }
         if (cat === 'rules') {
             return BLOCKS(e.content)

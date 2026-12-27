@@ -43,6 +43,8 @@
     /** entrees : [{ cat, id, nom }]. Rend un lecteur : lire(texte, { sauf, quoi }) → [{ d, f, cat, id, nom }], dans l'ordre. */
     function lecteur(entrees) {
         const parMot = new Map();
+        // Le même état a deux noms français : « Neutralisé » dans les règles libres, « Incapable d'agir » ailleurs.
+        entrees = entrees.concat(entrees.filter(e => e.cat === 'conditions' && /^neutralisé$/i.test(e.nom)).map(e => ({ ...e, nom: 'Incapable d’agir' })));
         entrees.forEach(e => {
             const nom = String(e.nom || '').replace(/\s*\([^)]*\)/g, '').trim(), m = mots(nom);
             if (!m.length || nom.length < 3 || m.length > 12 || /[,:;/]/.test(nom)) return;
@@ -94,5 +96,33 @@
         liens.forEach(l => { h += esc(texte.slice(p, l.d)) + lien(l, esc(texte.slice(l.d, l.f))); p = l.f; });
         return h + esc(texte.slice(p));
     }
-    window.LiensTextes = { lecteur, relier };
+
+    // ---------- Les tableaux ----------
+    // Un tableau collé arrive en lignes « Airain | Feu ». On le retrouve ici, et chaque écran le dessine.
+    const cases = (l) => l.trim().replace(/^\||\|$/g, '').split('|').map(c => c.trim());
+    /** Un texte, ou une liste de paragraphes → [{ texte }, { titre, tete, lignes }], dans l'ordre. */
+    function blocs(textes) {
+        const L = [textes == null ? [] : textes].flat().flatMap(t => (String(t).includes('|') ? String(t).split('\n') : [String(t)])), sortie = [];
+        for (let i = 0; i < L.length; i++) {
+            const rangs = []; let j = i;
+            for (let k = i; k < L.length && (L[k].includes('|') || (rangs.length && !L[k].trim())); k++) if (L[k].includes('|')) { rangs.push(cases(L[k])); j = k; }
+            if (rangs.length < 2) { sortie.push({ texte: L[i] }); continue; }
+            // Une ligne courte juste au-dessus, sans point à la fin : c'est le titre du tableau.
+            while (sortie.length && sortie.at(-1).texte != null && !sortie.at(-1).texte.trim()) sortie.pop();
+            const haut = sortie.at(-1)?.texte?.trim() || '', titre = haut && haut.length < 60 && !haut.includes('\n') && !/[.:;,!?…]$/.test(haut) && sortie.length > 1 ? haut : ''; if (titre) sortie.pop();
+            // La première ligne nomme les colonnes, sauf si elle contient déjà du texte ou des chiffres.
+            const tete = rangs[0].every(c => c.length < 40 && !/^[+−-]?\d/.test(c)) ? rangs.shift() : [];
+            sortie.push({ titre, tete, lignes: rangs }); i = j;
+        }
+        return sortie;
+    }
+    /** Pour la fiche : le tableau tient dans un paragraphe, donc fait de <span> (la mise en forme est dans fiche.css). */
+    function enSpans(b, rendre, esc) {
+        const rang = (l, role) => `<span role="row">${l.map(c => `<span role="${role}">${role === 'cell' ? rendre(c) : esc(c)}</span>`).join('')}</span>`;
+        return `<span class="table-lue" role="table"${b.titre ? ` aria-label="${esc(b.titre)}"` : ''}>${b.tete.length ? rang(b.tete, 'columnheader') : ''}${b.lignes.map(l => rang(l, 'cell')).join('')}</span>`;
+    }
+    /** Pour le papier : « • Airain : Feu ». */
+    const enClair = (t) => (!/\|/.test(String(t)) ? t : blocs(t).map(b => (b.texte != null ? b.texte : [b.titre, ...b.lignes.map(l => '• ' + l[0] + ' : ' + l.slice(1).map((c, i) => (l.length > 2 && b.tete[i + 1] ? b.tete[i + 1] + ', ' : '') + c).filter(Boolean).join(' ; '))].filter(Boolean).join('\n'))).join('\n'));
+
+    window.LiensTextes = { lecteur, relier, blocs, enSpans, enClair };
 })();

@@ -70,7 +70,7 @@
             t = t.replace(/<br\s*\/?>/gi, '\n').replace(/<li[^>]*>/gi, '\n• ').replace(/<\/(p|div|h\d|blockquote|tr|ul|ol)>/gi, '\n').replace(/<\/t[dh]>/gi, '  ');
             t = new DOMParser().parseFromString(t, 'text/html').body.textContent || '';
         }
-        return t.replace(/\u00a0/g, ' ').replace(/[ \t]+\n/g, '\n').replace(/\n{2,}/g, '\n').trim();
+        return window.LiensTextes.enClair(t).replace(/\u00a0/g, ' ').replace(/[ \t]+\n/g, '\n').replace(/\n{2,}/g, '\n').trim();
     }
 
     function lireSort(sp) {

@@ -1044,15 +1044,7 @@ body.theme-dark .srd-auto-sub { color: #b6a484; }
    Page Règles — filtres, vue tableau, table de progression
    ===================================================== */
 
-/* Badge « perso » et liens croisés dans les fiches */
-.rw-perso {
-    display: inline-block; vertical-align: 1px; margin-left: 4px;
-    padding: 1px 7px; border-radius: 20px; font-family: 'Cinzel', serif;
-    font-size: 0.62rem; letter-spacing: .06em; text-transform: uppercase;
-    background: linear-gradient(160deg, var(--primary-hover), var(--primary-color));
-    color: var(--accent-color);
-}
-.rw-perso-line { margin: 0 0 10px !important; font-size: 0.8rem; color: #8a7560; }
+/* Liens croisés dans les fiches */
 .rw-xref { border-bottom: 1px dotted var(--accent-color); text-decoration: none; }
 .rw-lvl {
     font-family: 'Cinzel', serif; font-size: 0.7rem; font-weight: normal;
@@ -1071,7 +1063,6 @@ body.theme-dark .srd-auto-sub { color: #b6a484; }
 /* Tableaux des règles 2024 : titre et intertitres de groupe (« Armures légères ») */
 .rw-table caption { caption-side: top; text-align: left; padding: 0 0 4px; font-family: 'Cinzel', serif; font-weight: 600; color: var(--primary-color); }
 .rw-table .rw-tgroup { font-style: italic; color: var(--ink-muted); background: var(--panel-1); }
-body.theme-dark .rw-perso-line { color: #b6a484; }
 
 /* =====================================================
    Armes & sac à dos — objets magiques, charges, jets d'attaque
