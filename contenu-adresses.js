@@ -6,6 +6,7 @@
 // téléphone) rend l'écran d'avant, avec ce qu'on y avait déjà écrit.
 //
 // Un écran : { type, vue: liste | nouveau | coller | modele | modifier, id, parent }
+//   + mere   le numéro de l'écran de sa classe (ou de sa race), quand on en vient
 //   + n      combien d'écrans depuis l'entrée dans « Mon contenu »
 //   + liste  le numéro de la dernière liste vue
 // =====================================================

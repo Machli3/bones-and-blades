@@ -13,6 +13,9 @@
 .bb .hb-lignes li > button:first-child { border: 0; }
 .bb .hb-lignes .bb-lien { flex: none; width: auto; display: block; font-size: 1rem; }
 .bb .hb-lignes .bb-lien:hover { background: none; color: var(--sang); }
+/* En haut d’une classe ouverte : ses sous-classes. */
+#hb-sous { padding: .9rem 1.1rem 1rem; background: var(--creux); border-radius: .6rem; }
+#hb-sous .rg-actions { margin-top: .8rem; }
 
 /* --- Le formulaire : deux colonnes, les longs textes prennent toute la largeur --- */
 .hb-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(17rem, 100%), 1fr)); gap: 1.1rem 1.6rem; align-items: start; max-width: 52rem; }

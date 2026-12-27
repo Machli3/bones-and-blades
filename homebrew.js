@@ -249,9 +249,10 @@
         });
         // D'un formulaire, « Retour » rend l'écran d'avant, comme la flèche du navigateur ; d'une liste, il quitte « Mon contenu ».
         $('hb-back').addEventListener('click', () => { if (apres) finir(null); else if (!$('hb-editor').hidden) history.back(); else sortir(); });
-        $('hb-new').addEventListener('click', () => aller({ vue: 'nouveau' }));
+        $('hb-new').addEventListener('click', () => aller({ type: rubrique(), vue: 'nouveau' }));
         $('hb-dup').addEventListener('click', () => aller({ vue: 'modele' }));
-        $('hb-coller').addEventListener('click', () => aller({ vue: 'coller' }));
+        $('hb-coller').addEventListener('click', () => aller({ type: rubrique(), vue: 'coller' }));
+        $('hb-editor').addEventListener('click', clicSous);
         A().suivre((e) => { if (apres) return; ranger(); if ($('homebrew-screen').classList.contains('hidden')) window.navTo('homebrew-screen'); afficher(e); },
             () => { if (!apres && !$('homebrew-screen').classList.contains('hidden')) window.navTo($(lastScreen) ? lastScreen : 'home-screen'); });
         document.addEventListener('screen:change', (e) => { if (e.detail.id !== 'homebrew-screen') setTimeout(() => { if ($('homebrew-screen').classList.contains('hidden')) A().nettoyer(); }); });
@@ -284,6 +285,8 @@
     function aller(e) {
         e = Object.assign({ type: currentType }, e);
         if (apres) { dessiner(e); return; }
+        // Ouverte depuis sa classe, une sous-classe s'en souvient d'un écran à l'autre (coller, puis relire).
+        const d = A().ici(); if (d && d.mere && d.type === e.type && e.vue !== 'liste') e = Object.assign({ mere: d.mere, parent: d.parent }, e);
         ranger();
         const n = A().noter(e);
         [...ranges.keys()].forEach(k => { if (k >= n) ranges.delete(k); });
@@ -298,6 +301,7 @@
         openType(e.type);
         editing = r.editing;
         $('hb-editor').replaceChildren(...r.noeuds);
+        dessinerSous();
         montrer(true);
     }
     function dessiner(e) {
@@ -319,9 +323,10 @@
     /** Quitte le formulaire : vers l'assistant, l'écran d'avant, ou la liste. */
     async function quitter(type) {
         if (apres) { finir(null); return; }
+        const e = A().ici();
+        if (e && e.mere) { await A().reculer(e.n - e.mere); afficher(A().ici()); return; }       // la classe, comme on l'a laissée
         if (retour) { sortir(); return; }
         ranges.clear();
-        const e = A().ici();
         if (e && e.liste) { await A().reculer(e.n - e.liste); numero = e.liste; openType(type); } else aller({ type, vue: 'liste' });
     }
 
@@ -338,25 +343,46 @@
     // Ce que le site livre déjà : on peut en partir pour faire une variante.
     const MODELES = ['monsters', 'magic-items', 'equipment', 'conditions'];
 
+    // Les sous-classes se rangent dans leur classe, les sous-races dans leur race : elles n'ont pas de rubrique à elles.
+    const DANS = { subclasses: 'classes', subraces: 'races' }, SOUS = { classes: 'subclasses', races: 'subraces' };
+    const rubrique = () => DANS[currentType] || currentType;
+    const enfants = (type, id) => HB().list(SOUS[type]).filter(e => e.parent === id).sort((a, b) => francais(a.name, b.name));
+    /** Celles dont la classe (ou la race) n'est pas, ou plus, dans « Mon contenu ». */
+    const orphelins = (type) => { const la = new Set(HB().list(type).map(e => e.id)); return HB().list(SOUS[type]).filter(e => !la.has(e.parent)).sort((a, b) => francais(a.name, b.name)); };
+    const combienDe = (type, e) => { const n = SOUS[type] ? enfants(type, e.id).length : 0; return n ? `${n} ${PLURIEL[SOUS[type]].toLowerCase().slice(0, n > 1 ? undefined : -1)}` : ''; };
+    /** En haut d'une classe ouverte : ses sous-classes. */
+    function dessinerSous() {
+        const box = $('hb-sous'); if (!box || !editing) return;
+        const sous = SOUS[editing.type], l = enfants(editing.type, editing.entry.id);
+        box.innerHTML = `<h3 class="hb-lbl">${PLURIEL[sous]}</h3>${l.length ? lignes(sous, l) : `<p class="hb-note">Pas encore de ${PLURIEL[sous].toLowerCase().slice(0, -1)}.</p>`}
+            <div class="rg-actions"><button type="button" class="bb-btn" data-sous="nouveau">Créer ${UN[sous]}</button><button type="button" class="bb-lien" data-sous="coller">Coller un texte</button></div>`;
+    }
+    function clicSous(e) {
+        const b = e.target.closest('[data-sous]');
+        if (b) aller({ type: SOUS[editing.type], vue: b.dataset.sous, parent: editing.entry.id, mere: numero });
+        else if (e.target.closest('#hb-sous')) onListClick(e);
+    }
+
     function openType(type) {
         currentType = type;
         editing = null;
         $('hb-editor').innerHTML = '';
-        $('hb-rubrique').textContent = PLURIEL[type];
-        $('hb-new').textContent = 'Créer ' + UN[type];
-        $('hb-coller').hidden = !LECTURES[type];
+        $('hb-rubrique').textContent = PLURIEL[rubrique()];
+        $('hb-new').textContent = 'Créer ' + UN[rubrique()];
+        $('hb-coller').hidden = !LECTURES[rubrique()];
         $('hb-dup').hidden = !MODELES.includes(type);
         renderList();
         montrer(false);
     }
 
     function renderList() {
-        $('hb-types').innerHTML = HB().TYPES.map(t => `<div class="rg-rayon${t.id === currentType ? ' is-on' : ''}"><a href="#" data-type="${t.id}"${t.id === currentType ? ' aria-current="page"' : ''}>${window.Icones.svg(t.id)}${PLURIEL[t.id]}<span>${HB().list(t.id).length || ''}</span></a></div>`).join('');
+        $('hb-types').innerHTML = HB().TYPES.filter(t => !DANS[t.id]).map(t => `<div class="rg-rayon${t.id === rubrique() ? ' is-on' : ''}"><a href="#" data-type="${t.id}"${t.id === rubrique() ? ' aria-current="page"' : ''}>${window.Icones.svg(t.id)}${PLURIEL[t.id]}<span>${HB().list(t.id).length || ''}</span></a></div>`).join('');
         const on = $('hb-types').querySelector('.is-on');
         $('hb-types').scrollLeft = on.offsetLeft - 60;           // sur téléphone, les rubriques défilent de côté
         $('hb-tri').innerHTML = TRIS.filter(t => !t.pour || t.pour === currentType).map(t => `<option value="${t.id}">${t.nom}</option>`).join('');
         $('hb-tri').value = triActif().id;
         renderEntries();
+        dessinerSous();
     }
 
     // ---------- Chercher et ranger ----------
@@ -396,29 +422,31 @@
         return HB().list(type).map((e, i) => [e, t.de(e, i)]).filter(([e]) => mots.every(m => texteDe(type, e).includes(m)))
             .sort((a, b) => devant(a[0]) - devant(b[0]) || a[1] - b[1] || francais(a[0].name, b[0].name)).map(x => x[0]);
     }
-    const ligne = (type, e) => `<li><button type="button" data-act="edit" data-type="${type}" data-id="${esc(e.id)}" title="Modifier">${window.Icones.svg(type)}<strong>${esc(e.name)}</strong><span>${esc([HB().subtitle(type, e), ED_COURT[e.edition || '']].filter(Boolean).join(', '))}</span></button>
+    const ligne = (type, e) => `<li><button type="button" data-act="edit" data-type="${type}" data-id="${esc(e.id)}" title="Modifier">${window.Icones.svg(type)}<strong>${esc(e.name)}</strong><span>${esc([HB().subtitle(type, e), combienDe(type, e), ED_COURT[e.edition || '']].filter(Boolean).join(', '))}</span></button>
                 <button type="button" class="bb-lien" data-act="del" data-type="${type}" data-id="${esc(e.id)}" aria-label="Supprimer ${esc(e.name)}">Supprimer</button></li>`;
     const lignes = (type, l) => `<ul class="rg-livres hb-lignes">${l.map(e => ligne(type, e)).join('')}</ul>`;
 
     function renderEntries() {
         $('hb-outils').hidden = !HB().count();
-        const l = trouver(currentType);
+        const type = rubrique(), l = trouver(type);
         if (!mot.trim()) {
-            $('hb-entries').innerHTML = l.length ? lignes(currentType, l)
-                : `<p class="hb-rien">Rien ici pour l’instant. Crée ${UN[currentType]}, colle un texte que tu as déjà, ou importe le pack d’un ami.</p>`;
+            const seules = SOUS[type] ? orphelins(type) : [];
+            $('hb-entries').innerHTML = (l.length ? lignes(type, l)
+                : `<p class="hb-rien">Rien ici pour l’instant. Crée ${UN[type]}, colle un texte que tu as déjà, ou importe le pack d’un ami.</p>`)
+                + (seules.length ? `<h3 class="hb-ailleurs">${PLURIEL[SOUS[type]]} sans leur ${type === 'classes' ? 'classe' : 'race'}</h3>${lignes(SOUS[type], seules)}` : '');
             return;
         }
         // Ce qu'on cherche est peut-être dans une autre rubrique : on le montre à la suite.
-        const ailleurs = HB().TYPES.filter(t => t.id !== currentType).map(t => [t.id, trouver(t.id)]).filter(x => x[1].length);
-        $('hb-entries').innerHTML = (l.length ? lignes(currentType, l) : `<p class="hb-rien">${ailleurs.length ? 'Rien dans cette rubrique, mais regarde dessous.' : `Aucune de tes créations ne contient « ${esc(mot.trim())} ».`}</p>`)
-            + ailleurs.map(([type, x]) => `<h3 class="hb-ailleurs">${PLURIEL[type]}</h3>${lignes(type, x)}`).join('');
+        const ailleurs = HB().TYPES.filter(t => t.id !== type).map(t => [t.id, trouver(t.id)]).filter(x => x[1].length);
+        $('hb-entries').innerHTML = (l.length ? lignes(type, l) : `<p class="hb-rien">${ailleurs.length ? 'Rien dans cette rubrique, mais regarde dessous.' : `Aucune de tes créations ne contient « ${esc(mot.trim())} ».`}</p>`)
+            + ailleurs.map(([t, x]) => `<h3 class="hb-ailleurs">${PLURIEL[t]}</h3>${lignes(t, x)}`).join('');
     }
 
     function onListClick(e) {
         const b = e.target.closest('[data-act]'); if (!b) return;
         const type = b.dataset.type, entry = HB().get(type, b.dataset.id);
         if (!entry) return;
-        if (b.dataset.act === 'edit') { aller({ type, vue: 'modifier', id: entry.id }); return; }
+        if (b.dataset.act === 'edit') { aller({ type, vue: 'modifier', id: entry.id, mere: b.closest('#hb-sous') ? numero : undefined }); return; }
         const index = HB().indexOf(type, entry.id);
         HB().remove(type, entry.id);
         renderList();
@@ -437,7 +465,8 @@
     }
 
     function startNew(parent) {
-        openEditor(currentType, { name: '', parent }, true);
+        const p = parent && DANS[currentType] && HB().get(DANS[currentType], parent);
+        openEditor(currentType, { name: '', parent, ...(p ? { edition: p.edition } : {}) }, true);
     }
 
     // =====================================================
@@ -460,6 +489,7 @@
             <div class="hb-form" data-type="${type}">
                 <h2 class="rg-titre">${isNew ? 'Créer ' + UN[type] : 'Modifier « ' + esc(entry.name) + ' »'}</h2>
                 ${isNew && LECTURES[type] ? '<div class="hb-autre"><span>Tu as déjà son texte ? Les cases se remplissent toutes seules.</span><button type="button" class="bb-btn" data-hb="coller">Coller un texte</button></div>' : ''}
+                ${SOUS[type] && !isNew && !apres ? '<div class="hb-field hb-large" id="hb-sous"></div>' : ''}
                 <div class="hb-field hb-large">
                     <label class="hb-lbl">Nom</label>
                     <input class="hb-in" data-k="name" value="${esc(entry.name || '')}" placeholder="Son nom">
@@ -473,6 +503,7 @@
                 </div>
             </div>`;
         wireForm(box, type);
+        dessinerSous();
         montrer(true);
         allongerTout();
     }
@@ -974,10 +1005,11 @@
                 if (r.speed) HB().save('races', r); else HB().save('subraces', { ...r, parent: saved.id, parent_name: saved.name });
             });
             if (apres) { finir(saved); return; }
+            const mere = (A().ici() || {}).mere;
             // Créé depuis une rubrique des règles : on y retourne, sur la nouvelle fiche.
-            ranges.clear();
+            if (!mere) ranges.clear();
             mot = $('hb-mot').value = '';                // la création qu'on vient d'enregistrer doit se voir dans la liste
-            if (retour) {
+            if (retour && !mere) {
                 const e = A().ici();
                 if (e) await A().reculer(e.n - 1);
                 const t = HB().TYPES.find(x => x.id === type) || {};
@@ -1127,6 +1159,8 @@
                 msg(L.refus, true);
                 return;
             }
+            const e = A().ici(), p = !apres && e && e.mere && HB().get(DANS[type], e.parent);
+            if (p) Object.assign(entree, { parent: p.id }, entree.edition == null ? { edition: p.edition } : {});
             remplir(type, entree);
             const form = box.querySelector('.hb-form');
             form.querySelector('h2').insertAdjacentHTML('afterend', `<p class="hb-colle-bilan">${manque.length
