@@ -35,14 +35,22 @@
     const fen = document.getElementById('fenetre'); let fini = null, avantFen = '';
     function ouvrir(titre, corps, { valider, garder = 'Garder', fermer = 'Annuler', suite } = {}) {
         if (!fen.open) window.FICHE.garder();           // ce qui précède est à l'abri, même si la page se ferme pendant la fenêtre
-        avantFen = copie(); fini = valider || (() => {}); sansRetour = !fermer; fen.dataset.garde = sansRetour ? '1' : '';
+        avantFen = copie(); touche = false; fini = valider || (() => {}); sansRetour = !fermer; fen.dataset.garde = sansRetour ? '1' : '';
         fen.innerHTML = `<form method="dialog"><h2>${titre}</h2><div class="corps-fen">${corps}</div><p class="valider">${suite || ''}<button type="button" class="bb-lien" data-fen="annuler">${fermer}</button><button type="submit" class="bb-btn bb-btn-plein">${garder}</button></p></form>`;
         if (!fen.open) fen.showModal();
     }
+    let touche = false;                             // quelque chose y a été rempli
     let sansRetour = false;                         // la fenêtre n'a qu'un bouton « Fermer » : la quitter avec Échap garde ce qu'on y a fait
     function annulerFen() { if (!sansRetour) M.P = JSON.parse(avantFen); fen.close(); M.dessiner(); }
     fen.addEventListener('submit', (e) => { e.preventDefault(); const f = Object.fromEntries(new FormData(e.target)); fen.querySelectorAll('input[type=checkbox][name]').forEach(c => { f[c.name] = c.checked; }); const rester = fini(f) === true; if (!rester) fen.close(); M.dessiner(); });
     fen.addEventListener('cancel', (e) => { e.preventDefault(); annulerFen(); });
+    ['input', 'change'].forEach(x => fen.addEventListener(x, () => { touche = true; }));
+    // Un clic à côté ferme. Si tu as commencé à remplir, on ne jette rien : la fenêtre montre ses boutons.
+    M.fermerDehors(fen, () => {
+        if (sansRetour || !(touche || copie() !== avantFen)) return annulerFen();
+        const p = fen.querySelector('.valider'); if (!p.querySelector('.reste')) p.insertAdjacentHTML('afterbegin', '<span class="reste" role="status">Tu as changé quelque chose : tu le gardes ?</span>');
+        p.scrollIntoView({ block: 'nearest' }); p.classList.remove('rappel'); void p.offsetWidth; p.classList.add('rappel');
+    });
     const champ = ([nom, titre, genre = 'text', opt], x) => genre === 'long' ? `<label class="champ">${titre}<textarea name="${nom}" rows="5">${esc(x[nom])}</textarea></label>`
         : genre === 'choix' ? `<label class="champ">${titre}<select name="${nom}">${opt.map(([v, t]) => `<option value="${v}"${String(x[nom] ?? '') === String(v) ? ' selected' : ''}>${t}</option>`).join('')}</select></label>`
         : genre === 'oui' ? `<label class="case-oui"><input type="checkbox" name="${nom}"${x[nom] ? ' checked' : ''}>${titre}</label>`
@@ -144,7 +152,7 @@
         'oter-temp': () => { const a = copie(); M.P.temp = 0; annoncer('PV temporaires retirés', null, '', a); },
         chercher: () => M.ouvrirRecherche(), regles: () => M.partir('regles'),
         bonus: () => ouvrirBonus(),
-        identite: () => ouvrir('Qui est-ce ?', `<div class="grille">${[['nom', 'Nom', 'text', 'required'], ['classe', 'Classe'], ['sousClasse', 'Sous-classe'], ['espece', M.edition === '5.5e' ? 'Espèce' : 'Race'], ['historique', 'Historique', 'text', 'list="mes-historiques" autocomplete="off"'], ['niveau', 'Niveau total', 'number', 'min="1" max="20"'], ['xp', 'Expérience', 'number', 'min="0"'], ['alignement', 'Alignement'], ['taille', 'Taille'], ['dvMax', 'Dés de vie', 'number', 'min="1" max="20"'], ['dvDe', 'Type de dé de vie', 'choix', [[6, 'd6'], [8, 'd8'], [10, 'd10'], [12, 'd12']]]].map(c => champ(c, M.P)).join('')}</div>${M.listeHistoriques()}`, { suite: M.historiqueConnu(M.P.historique) ? '<button type="button" class="bb-lien" data-equiper="1">Recevoir l’équipement de l’historique</button>' : '', valider: (f) => { const neuf = f.historique !== M.P.historique && f.historique; if (neuf) setTimeout(() => M.equiperHistorique(neuf)); ['niveau', 'dvMax', 'dvDe'].forEach(k => { f[k] = +f[k] || 1; }); if (f.niveau !== M.P.niveau && f.dvMax === M.P.dvMax && M.P.dvMax === M.P.niveau) f.dvMax = f.niveau; Object.assign(M.P, f); } }),
+        identite: () => ouvrir('Qui est-ce ?', `<div class="grille">${[['nom', 'Nom', 'text', 'required'], ['classe', 'Classe'], ['sousClasse', 'Sous-classe'], ['espece', M.edition === '5.5e' ? 'Espèce' : 'Race'], ['historique', 'Historique', 'text', 'list="mes-historiques" autocomplete="off"'], ['niveau', 'Niveau total', 'number', 'min="1" max="20"'], ['xp', 'Expérience', 'number', 'min="0"'], ['alignement', 'Alignement'], ['taille', 'Taille'], ['dvMax', 'Dés de vie', 'number', 'min="1" max="20"'], ['dvDe', 'Type de dé de vie', 'choix', [[6, 'd6'], [8, 'd8'], [10, 'd10'], [12, 'd12']]]].map(c => champ(c, M.P)).join('')}</div>${M.listeHistoriques()}`, { suite: M.historiqueConnu(M.P.historique) ? '<button type="button" class="bb-lien" data-equiper="1">Recevoir ce que donne l’historique</button>' : '', valider: (f) => { const neuf = f.historique !== M.P.historique && f.historique; if (neuf) setTimeout(() => M.equiperHistorique(neuf)); ['niveau', 'dvMax', 'dvDe'].forEach(k => { f[k] = +f[k] || 1; }); if (f.niveau !== M.P.niveau && f.dvMax === M.P.dvMax && M.P.dvMax === M.P.niveau) f.dvMax = f.niveau; Object.assign(M.P, f); } }),
         bourse: () => V.modifier ? ouvrir('Ma bourse', `<div class="grille">${Object.entries(M.P.pieces).map(([n, q]) => champ([n, n, 'number', 'min="0"'], { [n]: q })).join('')}</div>`, { valider: (f) => { Object.keys(f).forEach(k => { M.P.pieces[k] = +f[k] || 0; }); } }) : M.ouvrirBourse(),
         'ajouter-bonus': () => {
             const f = new FormData(fen.querySelector('form')), nom = f.get('nom').trim(), cibles = M.CIBLES.map(c => c[0]).filter(c => f.get('c-' + c)), valeur = f.get('combien') || +f.get('nombre');

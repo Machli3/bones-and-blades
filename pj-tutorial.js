@@ -310,8 +310,7 @@
 
     // ---------- Traits et dons ----------
     function findFeat(label) {
-        const base = fold(String(label || '').replace(/\(.*?\)/g, ''));
-        return list('feats').find(f => fold(f.name) === base) || null;
+        return window.Dons.trouver(list('feats'), label || '');
     }
     function classTraits() {
         const out = [], seen = new Set();
@@ -332,11 +331,11 @@
         (src.traits || []).filter(t => !GENERIC_TRAITS.includes(fold(t.name)))
             .map(t => ({ name: t.name, type: 'race', desc: t.text })));
     function featTraits() {
-        const b = bg();
-        if (!b || !b.feat) return [];
-        const ft = findFeat(b.feat);
-        const precision = (String(b.feat).match(/\(.*?\)/) || [''])[0];
-        return [{ name: (ft ? ft.name : b.feat.replace(/\(.*?\)/g, '').trim()) + (precision ? ' ' + precision : ''),
+        const b = bg(), don = window.Dons.donne(b);
+        if (!don) return [];
+        const ft = findFeat(don);
+        const precision = (don.match(/\(.*?\)/) || [''])[0];
+        return [{ name: (ft ? ft.name : don.replace(/\(.*?\)/g, '').trim()) + (precision && !(ft && ft.name.includes('(')) ? ' ' + precision : ''),
                   type: FEAT_TYPE, aChoisir: !!ft, desc: ft ? ft.desc : [`Don accordé par l’historique ${b.name}.`] }];
     }
     const FEAT_TYPE = 'feat';
@@ -432,8 +431,8 @@
             }
             if (rows.length) top = `<div class="pjw-atlevel"><b>Jusqu’au niveau ${L()}</b><ul>${rows.join('')}</ul></div>`;
         }
-        if (f.cat === 'backgrounds' && entry.feat) {
-            const ft = findFeat(entry.feat);
+        if (f.cat === 'backgrounds' && window.Dons.donne(entry)) {
+            const ft = findFeat(window.Dons.donne(entry));
             if (ft) extra = `<h4 class="rw-h">Don : ${esc(ft.name)}</h4><div class="pjw-rules">${window.SRD.renderEntry('feats', ft)}</div>`;
         }
         const avant = f.avant && findEntry(f.avant.cat, f.avant.id);
@@ -588,7 +587,7 @@
     function originStep() {
         const r = race();
         const bgSub = (x) => (x.ability_scores || []).length
-            ? `${x.ability_scores.map(n => (STATS.find(s => s[0] === ABIL[fold(n)]) || [])[2]).filter(Boolean).join(', ')}${x.feat ? ', ' + x.feat.replace(/\s*\(cf\..*$/, '') : ''}`
+            ? `${x.ability_scores.map(n => (STATS.find(s => s[0] === ABIL[fold(n)]) || [])[2]).filter(Boolean).join(', ')}${window.Dons.donne(x) ? ', ' + window.Dons.donne(x) : ''}`
             : 'Historique';
         const races = list('races').length, fonds = list('backgrounds').length;
         const maRace = champ('race', races ? 'Ou une autre' : (is2024() ? 'Ton espèce' : 'Ta race'), 'Elfe, Naine, Humain…');

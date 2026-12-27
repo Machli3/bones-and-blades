@@ -154,7 +154,7 @@
             else if (!e.tools && (v = valeur(l, "(?:maitrises? (?:d'|des |de |d’))?outils?|tool proficienc(?:y|ies)")) !== null) e.tools = v;
             else if (!e.languages && (v = valeur(l, 'langues?|languages?')) !== null) e.languages = v;
             else if (!e.equipment_text && (v = valeur(l, 'equipement|equipment')) !== null) e.equipment_text = v;
-            else if (!e.feat && (v = valeur(l, 'don|feat')) !== null) e.feat = v.replace(/\s*\((?:cf|voir)[^)]*\)+\s*$/i, '');
+            else if (!e.feat && (window.Dons.TITRE_DON.test(l) || valeur(l, 'don|feat') !== null)) e.feat = window.Dons.donne({ feat: window.Dons.TITRE_DON.test(l) ? l : valeur(l, 'don|feat') });
             else if (!e.ability_scores && (v = valeur(l, 'valeurs? de caracteristiques?|caracteristiques?|ability scores?')) !== null && caracsDans(v).length) e.ability_scores = caracsDans(v);
             else e.desc.push(l);
         });

@@ -41,11 +41,11 @@
     const fermer = () => { chemin = []; fen.close(); };
     // En premier (« true ») : le lien ne doit ni tourner une carte, ni déplier la ligne où il se trouve.
     document.addEventListener('click', (e) => {
-        const b = e.target.closest?.('[data-lien], [data-lien-retour], [data-lien-fermer]'); if (!b && e.target !== fen) return;
-        e.preventDefault(); e.stopImmediatePropagation(); if (!b || b.dataset.lienFermer) return fermer();
+        const b = e.target.closest?.('[data-lien], [data-lien-retour], [data-lien-fermer]'); if (!b) return;
+        e.preventDefault(); e.stopImmediatePropagation(); if (b.dataset.lienFermer) return fermer();
         if (b.dataset.lienRetour) { chemin.pop(); return montrer(); }
         const x = fiches.get(b.dataset.lien); if (!x) return;
-        if (!fen) { fen = document.createElement('dialog'); fen.id = 'lien-lu'; fen.className = 'bb'; fen.addEventListener('close', () => { chemin = []; }); document.body.append(fen); }
+        if (!fen) { fen = document.createElement('dialog'); fen.id = 'lien-lu'; fen.className = 'bb'; fen.addEventListener('close', () => { chemin = []; }); M.fermerDehors(fen, fermer); document.body.append(fen); }
         if (!fen.open) chemin = []; chemin.push(x); montrer();
     }, true);
 })();

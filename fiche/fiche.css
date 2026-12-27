@@ -44,3 +44,8 @@ body.theme-dark:has(> #fiche > .attente) { background: radial-gradient(ellipse a
 .lien-texte { display: inline; min-height: 0; padding: 0; background: none; border: 0; color: var(--or); font: inherit; text-align: inherit; white-space: normal; cursor: pointer; text-decoration: underline dotted 1.5px; text-underline-offset: 4px; }
 .lien-texte:hover { text-decoration-style: solid; }
 dialog#lien-lu { border: 2px solid transparent; border-radius: 9px; border-image: var(--t-doux) 15 / 15px / 0 round; }
+
+/* Un clic à côté d'une fenêtre déjà remplie : on montre les boutons au lieu de tout perdre. */
+.valider .reste { flex: 1 1 100%; color: var(--or); text-align: right; }
+.valider.rappel { animation: rappel .35s ease-out; } @keyframes rappel { 30% { transform: translateX(-6px); } 65% { transform: translateX(5px); } }
+@media (prefers-reduced-motion: reduce) { .valider.rappel { animation: none; } }

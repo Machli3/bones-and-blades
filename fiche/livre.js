@@ -23,6 +23,7 @@
     let ferme = false;
     const fermer = async () => { if (ferme) return; ferme = true; await M.livreAnime.fermer(boite); ferme = false; boite.close(); M.dessiner(); };
     boite.addEventListener('cancel', (e) => { e.preventDefault(); fermer(); });
+    M.fermerDehors(boite, fermer, () => boite.querySelector('.livre'));       // le texte s'enregistre en écrivant : rien à perdre
     boite.addEventListener('input', () => { const c = M.P.livre[n]; if (!c) return; c.titre = document.getElementById('ch-titre').value; c.date = document.getElementById('ch-date').value; c.texte = document.getElementById('ch-texte').innerHTML;
         const l = boite.querySelector('[aria-current] span'); if (l) l.textContent = c.titre || 'Sans titre'; });
     // Un texte collé arrive sans sa mise en forme d'origine : la page reste propre.

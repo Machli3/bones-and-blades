@@ -61,6 +61,8 @@
                     return true;
                 });
                 if (!x) continue;
+                // « une Lumière vive », « la lumière du jour » : c'est l'éclairage, pas le sort Lumière.
+                if (x.cle === 'lumière' && /^\s+(?:vive|faible|naturelle|du (?:jour|soleil)|solaire)/i.test(t.slice(m[i].f))) continue;
                 const d = m[i].d, f = m[i + x.n - 1].f, avant = t.slice(0, d), dits = quoi ? [quoi] : indices(avant), cats = x.fiches.map(y => y.cat);
                 const cite = /[«"“]\s*$/.test(avant) && /^\s*[»"”]/.test(t.slice(f)), majuscule = /^[A-ZÀ-ÖØ-ÞŒ]/.test(t[d]) && /[a-zà-öø-ÿ,'’]\s*$/.test(avant);
                 const dit = dits.find(c => cats.includes(c));

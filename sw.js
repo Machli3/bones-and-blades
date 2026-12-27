@@ -19,7 +19,7 @@
 // `srd-data-v3` appartient à srd-data.js (les règles hors connexion) : on n'y
 // touche jamais, ni pour écrire ni pour purger.
 // =====================================================
-const VERSION = 'v52';
+const VERSION = 'v53';
 const CACHE = 'dnd-companion-' + VERSION;
 const DELAI_RESEAU = 2500;
 // Le seul fichier d'ailleurs qu'on garde : sans lui, un joueur connecté ne retrouve pas ses personnages hors ligne.
@@ -50,7 +50,7 @@ const ESSENTIEL = [
     './fiche/lien.js', './fiche/invite.js', './fiche/ecran.js', './fiche/table.js', './fiche/etats.js', './fiche/livre-anime.js', './fiche/livre.js', './fiche/recherche.js', './fiche/reserves.js', './fiche/preparer.js',
     './fiche/cartes.js', './fiche/betes.js', './fiche/ligne.js', './fiche/ligne-mj.js', './fiche/ligne-joueur.js', './fiche/groupe.js', './fiche/glisser.js', './fiche/pieces.js',
     './fiche/seance.js', './fiche/butin.js', './fiche/mj.js', './fiche/mj-tables.js', './fiche/mj-combat.js', './fiche/mj-banque.js', './fiche/monstres.js', './fiche/rencontres.js',
-    './fiche/sac.js', './fiche/armes.js', './fiche/sorts.js', './fiche/dons.js', './fiche/liens.js', './fiche/equipement.js', './sorts-niveaux.js', './fiche/arranger.js', './fiche/complements.js', './fiche/menu.js', './fiche/atelier.js', './fiche/personnage.js', './fiche/carte-image.js', './fiche/arcanes.js',
+    './fiche/sac.js', './fiche/armes.js', './fiche/sorts.js', './fiche/dons.js', './fiche/liens.js', './fiche/dehors.js', './fiche/equipement.js', './sorts-niveaux.js', './fiche/arranger.js', './fiche/complements.js', './fiche/menu.js', './fiche/atelier.js', './fiche/personnage.js', './fiche/carte-image.js', './fiche/arcanes.js',
     './fiche/lecture.js', './fiche/notifs.js', './fiche/mouvement.js', './fiche/trajet.js', './fiche/des-3d.js', './fiche/historique.js', './fiche/deplacer.js', './fiche/resultat.js',
     './fiche/trophees.js', './fiche/gestes.js', './fiche/ecran.css', './fiche/livre.css', './fiche/groupe.css', './fiche/mj.css', './fiche/persos.css',
     './fiche/clair.css', './fiche/mouvement.css', './fiche/des-3d.css', './fiche/resultat.css', './fiche/fiche.css', './fiche/personnage.css', './fiche/trophees.css', './fiche/menu.css',

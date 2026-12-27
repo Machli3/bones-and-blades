@@ -136,7 +136,7 @@
             facettes: [
                 { k: 'comp', nom: 'Compétence', forme: 'mots', get: competences },
                 { k: 'carac', nom: 'Augmente', forme: 'mots', ordre: CARACS, plus: true, get: e => e.ability_scores || [] },
-                { k: 'don', nom: 'Donne le don', forme: 'mots', icone: 'feats', plus: true, get: e => String(e.feat || '').replace(/\s*\(.*$/, '') }],
+                { k: 'don', nom: 'Donne le don', forme: 'mots', icone: 'feats', plus: true, get: e => window.Dons.donne(e).replace(/\s*\(.*$/, '') }],
             resume: e => [competences(e).join(', ')] },
         feats: {
             un: 'un don', plusieurs: 'dons', icone: e => [sorte(e)],

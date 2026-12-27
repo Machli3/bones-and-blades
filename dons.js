@@ -100,6 +100,14 @@
         const net = (s) => plat(s).replace(/\s+/g, ' '), sans = net(nom).replace(/\s*\([^)]*\)\s*$/, '');
         return liste.find(d => net(d.name) === net(nom)) || liste.find(d => net(d.name).replace(/\s*\([^)]*\)\s*$/, '') === sans) || null;
     }
+    // Le don d'un historique : « Don : Guérisseur », « Don d'origine : Guérisseur. », « Guérisseur (cf. chapitre 5) »…
+    const TITRE_DON = /^\s*(?:dons?(?:\s*(?:d\s*['’]\s*|de\s+|des\s+)?origines?|\s+(?:accordée?s?|re[çc]us?))?|(?:origin\s+)?feats?)\s*[:|]\s*/i;
+    const nomDonne = (s) => String(s || '').normalize('NFC').replace(TITRE_DON, '').replace(/\s*\((?:cf|voir)\b[^)]*\)*/gi, '').replace(/^[\s«"“]+|[\s.;,»"”]+$/g, '');
+    /** Le nom du don qu'un historique donne, sa précision gardée ; '' s'il n'en donne pas. Un vieux collage l'a parfois laissé dans la description. */
+    function donne(h) {
+        if (!h) return '';
+        return nomDonne(h.feat) || nomDonne(lignes(h.desc).find(l => l.length < 90 && TITRE_DON.test(l)));
+    }
     /** Range un don d'avant dans les nouvelles cases ; la ligne « Don général » seule quitte la description. */
     function ranger(e) {
         if (!e.categorie) e.categorie = categorie(e);
@@ -107,5 +115,5 @@
         if (Array.isArray(e.desc) && e.desc.length > 1 && e.desc[0].length < 40 && deTitre(e.desc[0])) e.desc = e.desc.slice(1);
         return e;
     }
-    window.Dons = { CATEGORIES, TYPES, CARACS, COMPS, categorie, deTitre, duNom, nommer, lire, choix, dire, trouver, ranger };
+    window.Dons = { CATEGORIES, TYPES, CARACS, COMPS, categorie, deTitre, duNom, nommer, lire, choix, dire, trouver, ranger, donne, TITRE_DON };
 })();

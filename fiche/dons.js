@@ -73,6 +73,18 @@
     /** Un don pris deux fois garde ses deux lignes : « Doué », puis « Doué (2) ». */
     const nomLibre = (nom) => { const pris = M.P.capacites.map(c => c.nom); let n = 1, x = nom; while (pris.includes(x)) x = `${nom} (${++n})`; return x; };
 
+    /** Le don que donne un historique : son nom, celui de « Mon contenu » s'il y est, et s'il est déjà sur la fiche. */
+    M.donDeHistorique = (h) => {
+        const dit = D.donne(h); if (!dit) return null;
+        const d = D.trouver(rangs('feats'), dit), precision = (dit.match(/\([^)]*\)/) || [''])[0], nom = d ? d.name + (precision && !d.name.includes('(') ? ' ' + precision : '') : dit;
+        return { nom, d, deja: M.P.capacites.some(c => c.type === 'don' && (plat(c.nom) === plat(nom) || (d && !precision && D.trouver([d], c.nom)))) };
+    };
+    /** Il arrive dans les capacités ; ses choix sont demandés aussitôt après. */
+    M.recevoirDon = ({ nom, d }, h) => {
+        M.P.capacites.push({ nom, type: 'don', desc: d ? texte(d) : `Don accordé par l’historique ${h.name}.`, max: 0, actuel: 0, repos: '', src: { name: '', type: 'feat', level: M.P.niveau, desc: '', pinned: false, ...(d ? { aChoisir: true } : {}) } });
+        V.ouverts.add('capacites/' + nom); setTimeout(M.demanderDons, 600);
+    };
+
     M.prendreDon = () => {
         const l = rangs('feats'); if (!l.length) return M.outils.ouvrirFiche('capacites', -1, { type: 'don' });
         const groupes = [...D.CATEGORIES.filter(c => c[0] !== 'autre'), ['', 'Autres dons']].map(([k, t]) => [t, l.filter(d => { const c = D.categorie(d); return k ? c === k : !c || c === 'autre'; })]).filter(g => g[1].length);
