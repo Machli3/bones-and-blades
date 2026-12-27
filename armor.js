@@ -124,11 +124,6 @@
         try { el.checked = on; el.dispatchEvent(new Event('change', { bubbles: true })); }
         finally { writing = false; }
     }
-    function badge(d) {
-        const cell = document.querySelector('.ac-cell');
-        if (cell) cell.classList.toggle('is-auto', !!d.auto);
-        document.querySelector('.ac-auto-badge')?.classList.toggle('hidden', !d.auto);
-    }
     function applyToSheet(d) {
         if (d.auto) {
             const r = compute(d);
@@ -136,7 +131,6 @@
             setCheck('has-shield', !!r.shield);
         }
         DEF.forEach(([k, field]) => setInput(field, effective(d, k).join(', ')));
-        badge(d);
     }
 
     // ---------- Fenêtre ----------
@@ -398,7 +392,7 @@
         if (t.id === 'armor-class' && e.type === 'input' && e.isTrusted) {
             const d = load();
             if (!d.auto) return;
-            d.auto = false; save(d); badge(d);
+            d.auto = false; save(d);
             toast('✍️ CA saisie à la main : calcul automatique désactivé. Le bouton CA le réactive.');
             if (isOpen()) render();
             return;
@@ -412,12 +406,6 @@
             applyToSheet(d);
         }
     }
-
-    document.addEventListener('click', (e) => {
-        if (e.target.closest('#btn-open-armor')) { e.preventDefault(); open(); return; }
-        const cell = e.target.closest('.ac-cell');
-        if (cell && !e.target.closest('input, button, label')) open();
-    });
 
     document.addEventListener('DOMContentLoaded', () => {
         document.body.addEventListener('input', onSheetEvent);

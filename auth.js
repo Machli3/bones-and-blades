@@ -393,7 +393,6 @@ window.SyncQueue = {
         const o = this.attente(charId);
         o[key] = String(value);
         this._ecrire(charId, o);
-        this.signaler();
         clearTimeout(this.timer);
         this.timer = setTimeout(() => this.flush(), 800);
     },
@@ -403,12 +402,11 @@ window.SyncQueue = {
         clearTimeout(this.reprise); this.reprise = null;
         if (this.enVol) return;                          // un envoi est déjà en cours
         const ids = this.personnages();
-        if (!ids.length) { this.echecs = 0; this.signaler(); return; }
+        if (!ids.length) { this.echecs = 0; return; }
         // Sans compte connecté, la file attend simplement son heure.
-        if (!window.SupaAuth?.currentUser) { this.signaler(); return; }
+        if (!window.SupaAuth?.currentUser) return;
 
         this.enVol = true;
-        this.signaler();
         let echec = false;
         for (const id of ids) {
             const instantane = this.attente(id);
@@ -434,7 +432,6 @@ window.SyncQueue = {
         } else {
             this.echecs = 0;
         }
-        this.signaler();
     },
 
     /** Relance demandée par le joueur (clic sur l'icône) : on repart de zéro. */
@@ -449,71 +446,12 @@ window.SyncQueue = {
         ]).catch(() => {});
     },
 
-    signaler() { try { window.SyncEtat?.maj(); } catch (e) {} }
-};
-
-// =====================================================
-// ÉTAT DE LA SYNCHRO — une icône discrète près du nom
-//
-// Cinq états : à jour, envoi, en attente (N), hors ligne, erreur.
-// L'icône garde sa place et ne recouvre rien. Tant qu'il reste quelque chose
-// à envoyer, un clic relance l'envoi tout de suite.
-// =====================================================
-window.SyncEtat = {
-    ETATS: {
-        ajour:        { icone: '✓', titre: 'Tout est enregistré.' },
-        envoi:        { icone: '↻', titre: 'Envoi en cours…' },
-        attente:      { icone: '⇡', titre: 'modification(s) en attente d’envoi. Clique pour envoyer maintenant.' },
-        'hors-ligne': { icone: '⊘', titre: 'Hors ligne : tout est gardé sur cet appareil et partira au retour du réseau.' },
-        erreur:       { icone: '!', titre: 'L’envoi a échoué. Clique pour réessayer.' }
-    },
-
-    /** L'état, maintenant. */
-    lire() {
-        const q = window.SyncQueue;
-        const n = q ? q.enAttente() : 0;
-        if (q && q.enVol) return { etat: 'envoi', n };
-        if (!navigator.onLine) return { etat: n ? 'hors-ligne' : 'ajour', n };
-        if (n && q && q.echecs > 0) return { etat: 'erreur', n };
-        if (n) return { etat: 'attente', n };
-        return { etat: 'ajour', n: 0 };
-    },
-
-    maj() {
-        const el = document.getElementById('sync-etat');
-        if (!el) return;
-        const { etat, n } = this.lire();
-        const def = this.ETATS[etat];
-        el.dataset.etat = etat;
-        const icone = el.querySelector('.sync-icone');
-        const nb = el.querySelector('.sync-nb');
-        if (icone) icone.textContent = def.icone;
-        if (nb) nb.textContent = (etat !== 'ajour' && etat !== 'envoi' && n) ? String(n) : '';
-        const texte = etat === 'attente' ? n + ' ' + def.titre : def.titre;
-        el.title = texte;
-        el.setAttribute('aria-label', 'Sauvegarde : ' + texte);
-        el.disabled = (etat === 'ajour' || etat === 'envoi');
-        // La zone annoncée vit À CÔTÉ du bouton : à l'état « à jour » celui-ci est
-        // désactivé, et un lecteur d'écran ne lirait pas ce qu'il contient.
-        const annonce = document.querySelector('.sync-annonce');
-        if (annonce && annonce.textContent !== texte) annonce.textContent = texte;
-    },
-
-    brancher() {
-        const el = document.getElementById('sync-etat');
-        if (el && !el.dataset.branche) {
-            el.dataset.branche = '1';
-            el.addEventListener('click', () => { window.SyncQueue?.reessayer(); });
-        }
-        this.maj();
-    }
 };
 
 // Les rendez-vous où l'on tente d'envoyer : retour du réseau, retour sur
 // l'onglet, et départ de la page (sur téléphone, un onglet qu'on quitte passe
 // par `pagehide`, jamais par `beforeunload`).
 window.addEventListener('online',  () => { window.SyncQueue.reessayer(); });
-window.addEventListener('offline', () => { window.SyncEtat.maj(); });
 document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'hidden') window.SyncQueue.flush();
     else window.SyncQueue.reessayer();
@@ -566,9 +504,6 @@ async function loadUserDataIntoLocalStorage(userId) {
     // L'édition du personnage est une clé comme les autres : elle vient
     // d'arriver du cloud, on la remet en vigueur (edition.js).
     window.Edition?.relire();
-    // Les classes du personnage sont une cle comme les autres : la pastille
-    // multiclasse du champ Classe se remet d'accord avec ce qui vient d'arriver.
-    window.majPastilleClasses?.();
     if (typeof window.renderHomeScreen === 'function') window.renderHomeScreen();
 }
 
@@ -578,9 +513,6 @@ async function loadCharacterDataIntoLocalStorage(charId) {
         poserCleCloud(charId, key, value);
     });
     window.Edition?.relire();
-    // Les classes du personnage sont une cle comme les autres : la pastille
-    // multiclasse du champ Classe se remet d'accord avec ce qui vient d'arriver.
-    window.majPastilleClasses?.();
     return data;
 }
 
@@ -939,10 +871,8 @@ document.addEventListener('DOMContentLoaded', async () => {
         window.addEventListener('pageshow', (e) => { if (e.persisted) liberer(); });
     }
 
-    // L'icône d'état vit dans la fiche : on la branche une fois la page prête.
-    // Les envois, eux, sont déclenchés plus haut par `online`, `visibilitychange`
+    // Les envois sont déclenchés plus haut par `online`, `visibilitychange`
     // et `pagehide`.
-    window.SyncEtat.brancher();
     SyncQueue.flush();   // ce qui restait d'une session précédente part maintenant
 
     // Les formulaires de connexion répondent : la vitrine, qui a pu les montrer plus

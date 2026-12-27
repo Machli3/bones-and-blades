@@ -1337,7 +1337,7 @@
     }
 
     document.addEventListener('click', (e) => {
-        if (e.target.closest('#btn-hero-card, #btn-menu-hero-card')) { e.preventDefault(); ouvrir(); }
+        if (e.target.closest('#btn-menu-hero-card')) { e.preventDefault(); ouvrir(); }
     });
 
     // =====================================================

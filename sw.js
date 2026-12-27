@@ -19,7 +19,7 @@
 // `srd-data-v3` appartient à srd-data.js (les règles hors connexion) : on n'y
 // touche jamais, ni pour écrire ni pour purger.
 // =====================================================
-const VERSION = 'v43';
+const VERSION = 'v44';
 const CACHE = 'dnd-companion-' + VERSION;
 const DELAI_RESEAU = 2500;
 // Le seul fichier d'ailleurs qu'on garde : sans lui, un joueur connecté ne retrouve pas ses personnages hors ligne.
@@ -33,10 +33,10 @@ const CONNEXION = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
 const ESSENTIEL = [
     './', './index.html',
     './style.css', './style-modele.css', './style-menu.css', './style-decor.css', './style-vitrine.css', './style-connexion.css', './fiche/traits.css', './style-accueil.css', './accueil-persos.js', './fiche/index.html',
-    './toasts.js', './charger.js', './dialogues.js', './arrivees.js', './auth.js', './effets.js',
+    './toasts.js', './charger.js', './dialogues.js', './arrivees.js', './auth.js',
     './srd-data.js', './contenu-compte.js', './edition.js', './srd-autocomplete.js', './calcul.js', './script.js',
-    './armor.js', './etats.js', './menu-imprimer.js', './menu.js', './cosmetics.js', 
-    './multiclasse.js', './effets-actifs.js', './formes.js',
+    './armor.js', './menu-imprimer.js', './menu.js', './cosmetics.js', 
+    './multiclasse.js',
     './confort.js', './coffre.js', './seance.js', './vitrine.js',
     // À la demande (LOT 10)
     './hero-card.js',
@@ -44,7 +44,7 @@ const ESSENTIEL = [
     './classes-connues.js', './assistant-objets.js', './pj-tutorial.js', './legal.js',
     './style-carte-heros.css', './style-regles.css', './style-contenu-perso.css', './style-createur.css', './style-export-import.css',
     './style-legal.css', './style-assistant.css', './style-multiclasse.css',
-    './style-effets-actifs.css', './style-formes.css', 
+    
     './style-imprimer.css', './style-fiche.css',
     // La fiche elle-même (dossier fiche/). Les dés 3D, trop lourds, entrent dans le cache quand ils servent.
     './fiche/encre.js', './fiche/dessins.js', './fiche/betes-donnees.js', './fiche/objets-donnees.js', './fiche/calculs.js', './fiche/nettoyer.js', './fiche/donnees.js', './fiche/contenu.js',

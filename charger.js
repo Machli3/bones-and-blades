@@ -25,8 +25,6 @@
     const MODULES = {
         dialogues: { js: ['dialogues.js'] },
         multiclasse: { js: ['multiclasse.js'], css: ['style-multiclasse.css'] },
-        'effets-actifs': { js: ['effets-actifs.js'], css: ['style-effets-actifs.css'] },
-        formes: { js: ['formes.js'], css: ['style-formes.css'] },
         confort: { js: ['confort.js'] },
         coffre: { js: ['coffre.js'] },
         seance: { js: ['seance.js'] },
@@ -197,7 +195,7 @@
     // =====================================================
     const fermerMenu = () => { const m = document.getElementById('settings-dropdown'); if (m) m.classList.add('hidden'); };
     const PORTES = [
-        { sel: '#btn-hero-card, #btn-menu-hero-card', module: 'carte-heros', faire: () => window.HeroCard.open() },
+        { sel: '#btn-menu-hero-card', module: 'carte-heros', faire: () => window.HeroCard.open() },
         { sel: '#btn-open-rules', module: 'regles', toujours: true, faire: () => window.RulesPage.open('home-screen') },
         { sel: '#btn-pj-wizard-replay', module: 'assistant', faire: () => { fermerMenu(); return window.PjTutorial.startWizard(); } },
         { sel: '[data-legal-open]', module: 'legal', faire: (b) => { fermerMenu(); return window.Legal.open(b.dataset.legalOpen); } },

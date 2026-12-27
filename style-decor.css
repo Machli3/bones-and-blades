@@ -25,12 +25,6 @@ body[data-bg="velin"]::before, body[data-bg="carte"]::before {
 [data-frame-sheet="oxblood"]  { --cadre-fiche: url("IMG/cadres/fiche-oxblood.svg"); }
 [data-frame-sheet="runes"]    { --cadre-fiche: url("IMG/cadres/fiche-runes.svg"); }
 [data-frame-sheet="feuilles"] { --cadre-fiche: url("IMG/cadres/fiche-feuilles.svg"); }
-@media screen {
-    body[data-frame-sheet]:not([data-frame-sheet=""]) .sheet-container { border-image: var(--cadre-fiche) 30 / 20px / 18px round; border-radius: 3px; }
-}
-@media screen and (max-width: 768px) {
-    body[data-frame-sheet]:not([data-frame-sheet=""]) .sheet-container { border-image-width: 10px; border-image-outset: 8px; }
-}
 
 /* --- Autour du portrait : un anneau, en haut de la fiche et dans « Identité » --- */
 [data-frame-portrait="laiton"]   { --cadre-portrait: url("IMG/cadres/portrait-laiton.svg"); }

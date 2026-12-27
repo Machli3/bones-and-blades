@@ -224,18 +224,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const edition2024 = () => (window.Edition ? window.Edition.est2024() : true);
 
     // ==========================================
-    // EFFETS VISUELS ET ÉTATS
-    // ==========================================
-    // Le catalogue des états, les pastilles, le widget « Tous les états » et
-    // les effets sur le moteur de calcul vivent dans etats.js. Ce point
-    // d’entrée garde son nom : toute la fiche l’appelle déjà dès qu’un état
-    // change, et les voiles plein écran (effets.js) suivent derrière.
-    function updateStatusEffects() {
-        if (window.Etats) window.Etats.rendre();
-        else if (window.StatusFX) window.StatusFX.refresh();
-    }
-
-    // ==========================================
     // 2. ÉCOUTEURS GLOBAUX INDÉPENDANTS
     // ==========================================
     
@@ -320,36 +308,6 @@ document.addEventListener('DOMContentLoaded', () => {
     // Posé avant le premier affichage par le script de démarrage (index.html,
     // window.Demarrage), qui suit aussi l'appareil en mode auto. Les commandes du
     // menu ☰ vivent dans confort.js, chargé à l'ouverture du menu.
-
-    // --- Préférences d'affichage des modules (menu ☰) ---
-    // Câblées ICI, hors des branches accueil / fiche, pour être utilisables depuis les
-    // DEUX écrans. Les boutons ciblés n'existent que sur la fiche : chaque application
-    // est donc protégée, et la préférence est enregistrée dans tous les cas.
-    const applyPrefTo = (id, on) => { const el = document.getElementById(id); if (el) el.classList.toggle('hidden', !on); };
-
-    const toggleSearchBtn = document.getElementById('toggle-search-btn');
-    if (toggleSearchBtn) {
-        const shown = (DB.get('dnd-show-search-btn') || 'true') === 'true';
-        toggleSearchBtn.checked = shown;
-        applyPrefTo('btn-global-search-trigger', shown);
-        toggleSearchBtn.addEventListener('change', (e) => {
-            DB.set('dnd-show-search-btn', e.target.checked);
-            applyPrefTo('btn-global-search-trigger', e.target.checked);
-        });
-    }
-
-    const toggleFloatingDice = document.getElementById('toggle-floating-dice');
-    if (toggleFloatingDice) {
-        const shown = (DB.get('dnd-show-floating-dice') || 'true') === 'true';
-        toggleFloatingDice.checked = shown;
-        applyPrefTo('btn-toggle-dice', shown);
-        toggleFloatingDice.addEventListener('change', (e) => {
-            DB.set('dnd-show-floating-dice', e.target.checked);
-            applyPrefTo('btn-toggle-dice', e.target.checked);
-            const drawer = document.getElementById('dice-drawer');
-            if (!e.target.checked && drawer) drawer.classList.remove('open');
-        });
-    }
 
     // ===== SAUVEGARDE COMPLÈTE (toutes les fiches en un fichier) =====
     // Filet de sécurité : le stockage local peut être vidé par le navigateur ou
@@ -446,7 +404,6 @@ document.addEventListener('DOMContentLoaded', () => {
     if(bgInput) { bgInput.addEventListener('change', (e) => { const file = e.target.files[0]; if(!file || !file.type.startsWith('image/')) return; const reader = new FileReader(); reader.onload = (event) => { const img = new Image(); img.onload = () => { const canvas = document.createElement('canvas'); const MAX_WIDTH = 1920; let width = img.width; let height = img.height; if(width > MAX_WIDTH) { height = Math.round((height * MAX_WIDTH) / width); width = MAX_WIDTH; } canvas.width = width; canvas.height = height; const ctx = canvas.getContext('2d'); ctx.drawImage(img, 0, 0, width, height); try { DB.set(CUSTOM_BG_KEY, canvas.toDataURL('image/jpeg', 0.7)); applySavedBackground(); window.Cosmetics?.maj(); } catch (err) { window.Dialogue.informer({ titre: 'Image trop lourde', message: "Même réduite, cette image ne tient pas dans la mémoire du navigateur. Essaie une image plus petite.", type: 'erreur' }); } bgInput.value = ''; }; img.src = event.target.result; }; reader.readAsDataURL(file); }); }
     const btnResetBg = document.getElementById('btn-reset-bg'); if(btnResetBg) { btnResetBg.addEventListener('click', () => { DB.remove(CUSTOM_BG_KEY); applySavedBackground(); window.Cosmetics?.maj(); }); }
 
-    const btnGoHome = document.getElementById('btn-go-home'); if(btnGoHome) btnGoHome.addEventListener('click', () => { DB.remove('dnd-active-char'); rechargerApresEnvoi(); });
 
     const btnCreateChar = document.getElementById('btn-create-char');
     if(btnCreateChar) {
@@ -3009,9 +2966,6 @@ document.addEventListener('DOMContentLoaded', () => {
             //     toute attente : l'écran se referme pendant l'écriture.
             const spellPick = lvupReadSpells(ov, plan);
 
-            // Le champ Niveau pulse en or.
-            const grp = lvlEl.closest('.level-group');
-            if (grp) { grp.classList.remove('is-levelling'); void grp.offsetWidth; grp.classList.add('is-levelling'); }
 
             const spellsDone = await lvupWriteSpells(spellPick);
 
@@ -3084,11 +3038,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 return;
             }
             if (document.getElementById('levelup-plan')) return;
-            if (getStore('dnd-forme-active')) {
-                window.Dialogue.informer({ titre: 'Reprends ta forme d’abord', icone: '🐾',
-                    message: 'Tu es sous une autre forme : ses caractéristiques s’affichent à la place des tiennes. Reprends ta forme avant de monter de niveau.' });
-                return;
-            }
             btnLevelUp.disabled = true;
             try {
                 openLevelUpScreen(await buildLevelUpPlan(lvl));
@@ -3138,7 +3087,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (!hidden) return false;
                 hidden.value = level;
                 setStore('dnd-sheet-prof-' + skillId, level, false);
-                updateSkillProfBtn(skillId);
                 updateStatsAndSkills();
                 return true;
             },
@@ -3380,44 +3328,12 @@ document.addEventListener('DOMContentLoaded', () => {
         if(profInput) { profInput.addEventListener('input', () => { updateStatsAndSkills(); }); }
         const classInput = document.getElementById('char-class'); if(classInput) { classInput.addEventListener('input', () => { syncCharMeta(); }); }
 
-        // ---------- Multiclassage : la roue à côté du champ « Classe » ----------
-        // Le module qui sait lire les tables de multiclassage (multiclasse.js)
-        // ne se charge qu'au clic : une fiche à classe unique ne le paie jamais.
-        // Ici on ne garde que le strict nécessaire — savoir s'il y a plusieurs
-        // classes pour poser la pastille, sans rien calculer.
-        function majPastilleClasses() {
-            const groupe = classInput && classInput.closest('.class-group');
-            if (!groupe) return;
-            const l = getStore('dnd-classes');
-            const plusieurs = Array.isArray(l) && l.length > 1;
-            groupe.classList.toggle('is-multi', plusieurs);
-            const pastille = groupe.querySelector('.class-multi');
-            if (pastille) {
-                pastille.classList.toggle('hidden', !plusieurs);
-                if (plusieurs) pastille.title = l.map(c => `${c.nom} ${c.niveau}`).join(' / ');
-            }
-        }
-        window.majPastilleClasses = majPastilleClasses;
-        const btnClasses = document.getElementById('btn-classes');
-        if (btnClasses) btnClasses.addEventListener('click', async () => {
-            btnClasses.disabled = true;
-            try {
-                await window.charger('multiclasse');
-                await window.Multiclasse.ouvrir();
-            } catch (e) {
-                console.error('[classes]', e);
-                if (window.showAppToast) window.showAppToast('Le module des classes n’a pas pu se charger.', 'erreur');
-            } finally { btnClasses.disabled = false; }
-        });
-        document.addEventListener('classes:change', majPastilleClasses);
-        majPastilleClasses();
-
         const skillsMap = [{ id: 'str', name: 'Force', skills: [{id: 'save-str', name: 'Sauvegarde', type: 'save'}, {id: 'athletics', name: 'Athlétisme'}] }, { id: 'dex', name: 'Dextérité', skills: [{id: 'save-dex', name: 'Sauvegarde', type: 'save'}, {id: 'acrobatics', name: 'Acrobaties'}, {id: 'sleight', name: 'Escamotage'}, {id: 'stealth', name: 'Discrétion'}] }, { id: 'con', name: 'Constitution', skills: [{id: 'save-con', name: 'Sauvegarde', type: 'save'}] }, { id: 'int', name: 'Intelligence', skills: [{id: 'save-int', name: 'Sauvegarde', type: 'save'}, {id: 'arcana', name: 'Arcanes'}, {id: 'history', name: 'Histoire'}, {id: 'investigation', name: 'Investigation'}, {id: 'nature', name: 'Nature'}, {id: 'religion', name: 'Religion'}] }, { id: 'wis', name: 'Sagesse', skills: [{id: 'save-wis', name: 'Sauvegarde', type: 'save'}, {id: 'animal', name: 'Dressage'}, {id: 'insight', name: 'Intuition'}, {id: 'medicine', name: 'Médecine'}, {id: 'perception', name: 'Perception'}, {id: 'survival', name: 'Survie'}] }, { id: 'cha', name: 'Charisme', skills: [{id: 'save-cha', name: 'Sauvegarde', type: 'save'}, {id: 'deception', name: 'Tromperie'}, {id: 'intimidation', name: 'Intimidation'}, {id: 'performance', name: 'Représentation'}, {id: 'persuasion', name: 'Persuasion'}] }];
         const attributesContainer = document.getElementById('attributes-list');
         if(attributesContainer) {
             skillsMap.forEach(attr => {
-                let skillsHTML = attr.skills.map(skill => `<div class="skill-row ${skill.type === 'save' ? 'saving-throw' : ''}"><button type="button" class="skill-prof-btn" id="profbtn-${skill.id}" data-stat="${attr.id}" data-skill="${skill.id}" title="Clic: maîtrise / Double-clic: expertise">○</button><input type="hidden" id="prof-${skill.id}" class="skill-prof" data-stat="${attr.id}" value="0"><span class="skill-mod" id="skill-val-${skill.id}">+0</span><label class="rollable" data-name="${skill.name}" data-target="skill-val-${skill.id}">${skill.name}</label></div>`).join('');
-                attributesContainer.innerHTML += `<div class="attribute-block"><h3 class="rollable" data-name="${attr.name}" data-target="mod-${attr.id}">${attr.name}</h3><div class="stat-main-row"><div class="stat-score-circle"><input type="number" id="stat-${attr.id}" class="stat-score stat-score-input" value="8"></div><div class="stat-mod-box" id="mod-${attr.id}">-1</div></div><button class="stat-expand no-print" type="button" title="Voir sauvegardes et compétences">▾ Compétences</button><div class="nested-skills-list">${skillsHTML}</div></div>`;
+                const lignes = attr.skills.map(s => `<input type="hidden" id="prof-${s.id}" class="skill-prof" data-stat="${attr.id}" value="0"><span id="skill-val-${s.id}" data-name="${s.name}" data-target="skill-val-${s.id}">+0</span>`).join('');
+                attributesContainer.innerHTML += `<input type="number" id="stat-${attr.id}" class="stat-score" value="8"><span id="mod-${attr.id}">-1</span>${lignes}`;
             });
         }
 
@@ -3432,7 +3348,6 @@ document.addEventListener('DOMContentLoaded', () => {
             document.getElementById('spell-modifier').value = signedNum(mod.total); document.getElementById('spell-save-dc').value = dd; document.getElementById('spell-attack-bonus').value = atk;
             setStore('dnd-sheet-spell-save-dc', dd, false); setStore('dnd-sheet-spell-attack-bonus', atk, false); setStore('dnd-sheet-spell-modifier', mod.total, false);
         }
-        function updateSkillProfBtn(skillId) { const hiddenInput = document.getElementById('prof-' + skillId); const btn = document.getElementById('profbtn-' + skillId); if(!hiddenInput || !btn) return; const level = parseInt(hiddenInput.value) || 0; if(level === 0) { btn.textContent = '○'; btn.classList.remove('prof-active', 'exp-active'); btn.title = 'Clic : ajouter maîtrise'; } else if(level === 1) { btn.textContent = '●'; btn.classList.add('prof-active'); btn.classList.remove('exp-active'); btn.title = 'Maîtrise — clic : expertise'; } else { btn.textContent = '★'; btn.classList.remove('prof-active'); btn.classList.add('exp-active'); btn.title = 'Expertise — clic : retirer'; } }
 
         function updateStatsAndSkills() {
             const profEl = document.getElementById('prof-bonus'); if(!profEl) return;
@@ -3443,8 +3358,6 @@ document.addEventListener('DOMContentLoaded', () => {
                     const valEl = document.getElementById(`skill-val-${skill.id}`); if(!valEl) return;
                     const r = window.Calcul.valeur('competence:' + skill.id); if(!r) return;
                     valEl.textContent = signedNum(r.total);
-                    valEl.classList.toggle('manual-bonus', r.manuel !== 0);
-                    valEl.title = r.manuel !== 0 ? `Bonus manuel ${r.manuel > 0 ? '+' + r.manuel : r.manuel} inclus — clic pour modifier` : 'Clic : bonus manuel (ex : Touche-à-tout)';
                 });
             });
             updateAutoMagicStats();
@@ -3510,11 +3423,6 @@ document.addEventListener('DOMContentLoaded', () => {
         });
         document.body.addEventListener('input', (e) => { if(e.target.classList.contains('stat-score')) updateStatsAndSkills(); });
         document.body.addEventListener('change', (e) => { if(e.target.classList.contains('stat-score')) updateStatsAndSkills(); });
-        document.body.addEventListener('click', (e) => { const btn = e.target.closest('.skill-prof-btn'); if(!btn) return; const skillId = btn.dataset.skill; const hiddenInput = document.getElementById('prof-' + skillId); if(!hiddenInput) return; let level = (parseInt(hiddenInput.value) || 0) + 1; if(level > 2) level = 0; hiddenInput.value = level; setStore('dnd-sheet-prof-' + skillId, level, false); updateSkillProfBtn(skillId); updateStatsAndSkills(); });
-        // Bonus manuel par compétence (demi-maîtrise « Touche-à-tout », objet magique...) :
-        // additionné au calcul automatique, jamais écrasé par lui.
-        const skillNameById = {}; skillsMap.forEach(attr => attr.skills.forEach(s => { skillNameById[s.id] = s.type === 'save' ? `${s.name} ${attr.name}` : s.name; }));
-        document.body.addEventListener('click', (e) => { const span = e.target.closest('.skill-mod'); if(!span || !span.id || !span.id.startsWith('skill-val-')) return; const skillId = span.id.replace('skill-val-', ''); if(!(skillId in skillNameById)) return; const current = parseInt(getStore('dnd-sheet-skill-bonus-' + skillId, false)) || 0; window.Dialogue.demander({ titre: 'Bonus manuel', etiquette: `« ${skillNameById[skillId]} »`, message: 'Ajouté au calcul automatique (ex : 1 ou -2). Vide ou 0 pour le retirer.', type: 'number', valeur: current || '', placeholder: '0' }).then((raw) => { if(raw === null) return; const n = String(raw).trim() === '' ? 0 : parseInt(raw, 10); if(isNaN(n)) return; setStore('dnd-sheet-skill-bonus-' + skillId, n, false); updateStatsAndSkills(); }); });
         const spellCastingAbility = document.getElementById('spellcasting-ability'); if(spellCastingAbility) spellCastingAbility.addEventListener('change', () => { setStore('dnd-sheet-spellcasting-ability', spellCastingAbility.value, false); updateAutoMagicStats(); });
 
         // ===== EMPLACEMENTS DE SORTS =====
@@ -3671,11 +3579,6 @@ document.addEventListener('DOMContentLoaded', () => {
         // depuis le SRD et le contenu personnel via l'autocomplétion.
         // ==========================================
         let inventory = getStore('dnd-inventory') || [];    
-        // Le sac vu par bourse.js : achat, vente et leur annulation.
-        window.SheetSac = {
-            liste: () => inventory,
-            enregistrer() { setStore('dnd-inventory', inventory);  }
-        };
 
         const crudIgnoredPrefixes = ['new-', 'edit-', 'qa-', 'inv-name', 'inv-qty', 'inv-weight', 'inv-category', 'init-add', 'macro-', 'input-custom', 'pay-amount', 'new-atk', 'new-spell', 'new-ability', 'new-journal', 'new-trait', 'rest-hd-to-roll', 'hp-quick'];
 
@@ -3732,11 +3635,10 @@ document.addEventListener('DOMContentLoaded', () => {
                     input.addEventListener('change', () => { 
                         setStore('dnd-sheet-'+input.id, input.checked, false); 
                         updateStatsAndSkills(); 
-                        if(input.id.startsWith('cond-')) updateStatusEffects();
                     });
                 } else {
                     const savedValue = getStore('dnd-sheet-'+input.id, false); if (savedValue !== null) input.value = savedValue;
-                    input.addEventListener('input', () => { setStore('dnd-sheet-'+input.id, input.value, false); if(input.id === 'hp-current' || input.id === 'hp-max' || input.id === 'hp-temp') {} });
+                    input.addEventListener('input', () => { setStore('dnd-sheet-'+input.id, input.value, false); });
                 }
             });
             const hdSizeInput = document.getElementById('hd-size'); const savedHdSize = getStore('dnd-sheet-hd-size', false); if(savedHdSize !== null && hdSizeInput) hdSizeInput.value = savedHdSize; 
@@ -3745,7 +3647,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         function initSkillProfSave() {
-            document.querySelectorAll('.skill-prof').forEach(input => { const skillId = input.id.replace('prof-', ''); const saved = getStore('dnd-sheet-' + input.id, false); if(saved !== null) { input.value = parseInt(saved) || 0; } updateSkillProfBtn(skillId); });
+            document.querySelectorAll('.skill-prof').forEach(input => { const skillId = input.id.replace('prof-', ''); const saved = getStore('dnd-sheet-' + input.id, false); if(saved !== null) { input.value = parseInt(saved) || 0; } });
             document.querySelectorAll('#prof-armor-light, #prof-armor-med, #prof-armor-heavy, #prof-armor-shield, #prof-weapon-simple, #prof-weapon-martial, #prof-weapon-other').forEach(input => { const saved = getStore('dnd-sheet-'+input.id, false); if (saved !== null) input.checked = (saved === 'true'); input.addEventListener('change', () => { setStore('dnd-sheet-'+input.id, input.checked, false); updateStatsAndSkills(); }); });
         }
 
@@ -3756,45 +3658,10 @@ document.addEventListener('DOMContentLoaded', () => {
         if(levelInput && getStore('dnd-sheet-prof-bonus', false) === null) { const prof = Math.floor(((parseInt(levelInput.value) || 1) - 1) / 4) + 2; const pInp = document.getElementById('prof-bonus'); if(pInp) pInp.value = prof; }
         if(spellCastingAbility) spellCastingAbility.value = getStore('dnd-sheet-spellcasting-ability', false) || "";
         
-         updateStatsAndSkills();         updateStatusEffects();   
+         updateStatsAndSkills();
 
-        // ---------- Lier les capacités à leurs traits ----------
-        // Une fiche d'avant a souvent le même nom des deux côtés : « Rage » dans
-        // « Capacités limitées » ET dans « Capacités ». On propose de les relier —
-        // une seule fois, et seulement si le joueur le veut. Rien n'est fait dans
-        // son dos, et la réponse est retenue pour ne plus jamais redemander.
-        async function proposerLiaisons() {
-            if (getStore('dnd-liaisons-proposees', false)) return;
-            const paires = abilities
-                .map((ab, i) => ({ ab, i, trait: traits.find(t => t.name === ab.name) }))
-                .filter(p => p.trait && !p.ab.trait);
-            if (!paires.length) return;
-            setStore('dnd-liaisons-proposees', '1', false);   // on ne redemande pas, quelle que soit la réponse
-            const noms = paires.map(p => '« ' + p.ab.name + ' »').join(', ');
-            const ok = await window.Dialogue.confirmer({
-                titre: paires.length > 1 ? 'Relier ces capacités à leurs traits ?' : 'Relier cette capacité à son trait ?',
-                icone: '🔗', confirmer: 'Relier', annuler: 'Non merci',
-                message: `${noms} ${paires.length > 1 ? 'existent' : 'existe'} des deux côtés : dans « Capacités limitées » et dans « Capacités ».\n\n`
-                    + 'En les reliant, la ligne du trait affichera ses charges et un bouton « Utiliser ». Tu pourras défaire ce lien à tout moment dans ⚙️ Gérer.'
-            });
-            if (!ok) return;
-            paires.forEach(p => { abilities[p.i].trait = p.trait.name; });
-            setStore('dnd-abilities', abilities);
-             
-            if (window.showAppToast) window.showAppToast(`🔗 ${paires.length} capacité${paires.length > 1 ? 's reliées' : ' reliée'}.`, 'reussite');
-        }
-        // Après le premier affichage : la proposition ne retarde pas l'ouverture.
-        setTimeout(() => { proposerLiaisons(); majDesAutos(); }, 1200);
-
-        // ===== EFFETS ACTIFS ET FORMES (LOT 4.8, 4.9) =====
-        // Les modules arrivent à la demande : au clic sur « ✦ Effet », ou tout de suite
-        // si la fiche porte déjà un effet ou une forme — le moteur de calcul doit les
-        // compter dès l'ouverture.
-        function chargerEffets() { return window.charger ? window.charger('effets-actifs') : Promise.reject(new Error('charger.js absent')); }
-        if ((getStore('dnd-effets-actifs') || []).length || getStore('dnd-forme-active')) {
-            chargerEffets().then(() => (getStore('dnd-forme-active') ? window.charger('formes') : null))
-                .catch((err) => console.warn('[effets]', err));
-        }
+        // Après le premier affichage, pour ne pas retarder l'ouverture.
+        setTimeout(majDesAutos, 1200);
 
         // ===== VIGNETTE DE LA CARTE DE HÉROS, POUR L'ACCUEIL (LOT 6.3) =====
         // L'accueil ne charge pas l'atelier : il montre un petit aperçu, peint

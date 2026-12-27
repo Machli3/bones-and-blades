@@ -28,7 +28,7 @@
         creer: async () => {
             const q = new URLSearchParams(location.search), n = (k) => q.has(k) ? +q.get(k) : null, liste = (k) => { try { return JSON.parse(localStorage.getItem(q.get('perso') + '_' + k)) || []; } catch { return []; } };
             const a = n('attaque'), o = n('objet'), objet = o === null ? null : liste('dnd-inventory')[o], item = a !== null ? liste('dnd-attacks')[a] : objet?.arme ? Object.assign({}, objet.arme, { name: objet.name }) : objet, arme = a !== null || !!objet?.arme;
-            await window.charger('createur'); window.CreateurObjet.ouvrir({ sac: true, onglet: q.get('onglet') || '', genre: arme ? 'arme' : q.get('genre') || '', item, index: arme ? a : o, dansSac: arme ? o : null }); await suivre();
+            await window.charger('createur'); window.CreateurObjet.ouvrir({ onglet: q.get('onglet') || '', genre: arme ? 'arme' : q.get('genre') || '', item, index: arme ? a : o, dansSac: arme ? o : null }); await suivre();
             const cree = window.CreateurObjet.fait; if (cree) finir({ cree });
         },
         importer: async () => { await window.charger('export-import'); window.SheetIO.open('import'); await suivre(); }

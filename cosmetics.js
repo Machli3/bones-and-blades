@@ -73,9 +73,7 @@
         $('deco-palettes').innerHTML = PALETTES.map(([c, n, a, b]) => carte('palette', c, n, c === palette, `<span class="mn-apercu mn-duo"><i style="background:${a}"></i><i style="background:${b}"></i></span>`)).join('');
         $('deco-themes').innerHTML = themes().map(t => `<span><button type="button" class="bb-lien" data-deco="theme" data-cle="${esc(t.id)}">${esc(t.nom)}</button><button type="button" class="mn-oter" data-deco="oter" data-cle="${esc(t.id)}" aria-label="Supprimer ${esc(t.nom)}">×</button></span>`).join('');
 
-        // Le vrai portrait du personnage ouvert, sinon une silhouette.
-        const photo = $('app-screen')?.classList.contains('hidden') ? '' : ($('header-avatar')?.style.backgroundImage || '');
-        const portrait = (k) => `<span class="mn-portrait" data-frame-portrait="${k}"${photo ? ` style="background-image:${esc(photo)}"` : ''}>${photo ? '' : SILHOUETTE}</span>`;
+        const portrait = (k) => `<span class="mn-portrait" data-frame-portrait="${k}">${SILHOUETTE}</span>`;
         const fiche = (k) => `<span class="mn-apercu mn-fiche" data-frame-sheet="${k}"></span>`;
         [['portrait', 'deco-cadre-portrait', portrait], ['sheet', 'deco-cadre-fiche', fiche]].forEach(([quoi, id, apercu]) => {
             const c = get('dnd-frame-' + quoi) || '';
