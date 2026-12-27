@@ -1,0 +1,17 @@
+{
+  "name": "Le Cartographe — Carte de nuit, encre d’argent",
+  "systemName": "cartographe-bleu",
+  "author": "Bones & Blades",
+  "version": 0.1,
+  "meshName": "d20-cartographe",
+  "meshFile": "d20-cartographe.json",
+  "material": {
+    "type": "standard",
+    "diffuseTexture": "couleur.webp",
+    "diffuseLevel": 1.25,
+    "specularTexture": "brillance.webp"
+  },
+  "diceAvailable": [
+    "d20"
+  ]
+}

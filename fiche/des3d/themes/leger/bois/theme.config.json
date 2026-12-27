@@ -1,0 +1,17 @@
+{
+  "name": "L’Olivier",
+  "systemName": "bois",
+  "author": "Bones & Blades",
+  "version": 0.1,
+  "meshName": "d20-bois",
+  "meshFile": "d20-bois.json",
+  "material": {
+    "type": "standard",
+    "diffuseTexture": "couleur.webp",
+    "diffuseLevel": 1.18,
+    "specularTexture": "brillance.webp"
+  },
+  "diceAvailable": [
+    "d20"
+  ]
+}

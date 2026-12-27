@@ -1,0 +1,17 @@
+{
+  "name": "Le Laiton",
+  "systemName": "laiton",
+  "author": "Bones & Blades",
+  "version": 0.1,
+  "meshName": "d20-laiton",
+  "meshFile": "d20-laiton.json",
+  "material": {
+    "type": "standard",
+    "diffuseTexture": "couleur.webp",
+    "diffuseLevel": 1.15,
+    "specularTexture": "brillance.webp"
+  },
+  "diceAvailable": [
+    "d20"
+  ]
+}

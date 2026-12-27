@@ -1,0 +1,25 @@
+{
+  "name": "L’Olivier (d4 à d100)",
+  "systemName": "bois-des",
+  "author": "Bones & Blades",
+  "version": 0.1,
+  "meshName": "des-bois",
+  "extends": "bois",
+  "meshFile": "des-bois.json",
+  "material": {
+    "type": "standard",
+    "diffuseTexture": "couleur.webp",
+    "diffuseLevel": 1.18,
+    "specularTexture": "brillance.webp",
+    "bumpTexture": "relief.webp",
+    "bumpLevel": 1
+  },
+  "diceAvailable": [
+    "d4",
+    "d6",
+    "d8",
+    "d10",
+    "d12",
+    "d100"
+  ]
+}

@@ -1,0 +1,72 @@
+/* Munitions, bourse, sorts préparés, bêtes, et l'onglet Groupe. */
+.mun { display: inline-block; margin-left: .6rem; color: var(--or); } .mun.vide { color: var(--sang); }
+.ramasser { padding-top: .5rem; }
+.mouvements { margin: .3rem 0 0; padding: 0; list-style: none; } .mouvements li { display: flex; justify-content: space-between; gap: 1rem; padding: .25rem 0; } .bb .mouvements b { font: inherit; white-space: nowrap; } .bb .mouvements .entre { color: var(--reussite); } .bb .mouvements .sort { color: var(--sang); }
+.monnaie { display: grid; grid-template-columns: repeat(auto-fit, minmax(6rem, 1fr)); gap: 0 .8rem; } .sens { margin-bottom: .8rem; }
+[hidden] { display: none !important; }
+
+/* --- Préparer --- */
+.prepa { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; margin-bottom: .6rem; } .bb .prepa b { font: 1.35rem var(--bb-texte); } .bb .trop { color: var(--sang); }
+.dort { opacity: .6; }
+.prepa-tete { position: sticky; z-index: 3; top: -1.3rem; display: flex; align-items: center; gap: 1.2rem; padding: .7rem 0; background: var(--fond); }
+.sorts-choix { display: grid; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); gap: 0 1.4rem; }
+.sort-choix { display: flex; align-items: flex-start; gap: .7rem; padding: .5rem 0; cursor: pointer; } .sort-choix input { flex: none; margin-top: .2rem; } .sort-choix .marque { margin-left: .5rem; } .fixe { cursor: default; }
+
+/* --- Bêtes --- */
+#betes { max-height: 46dvh; overflow-y: auto; margin-top: .6rem; scrollbar-width: thin; } #quelle-bete { width: 100%; } .licence { font-size: .9rem; margin-top: .6rem; }
+.bete { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0 1rem; width: 100%; min-height: 2.9rem; padding: .3rem .5rem; text-align: left; } .bete:hover, .bete:focus-visible { background: var(--creux); color: var(--or); }
+.portrait[data-bete] svg { width: 80%; height: 80%; } .forme p + p, .forme .bb-btn { margin-top: .5rem; } .forme { max-height: 60dvh; overflow-y: auto; }
+.attaque.de-bete .note { grid-column: 1 / -1; grid-row: auto; }
+
+/* --- Groupe --- */
+.tete-groupe { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; margin-top: 1rem; padding: .6rem .9rem; background: var(--fond); border: 1.5px solid transparent; border-image: var(--t-doux-petit) 11 / 11px / 0 stretch; }
+.image { display: grid; place-items: center; } .image svg, .image .photo { width: 5.4rem; height: 5.4rem; }
+.carte-recue { display: grid; grid-template-columns: auto 1fr; gap: 1rem; align-items: start; } .carte-recue + .carte-recue { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid color-mix(in srgb, var(--trait) 45%, transparent); } .carte-recue h3 { margin: 0; font-size: 1.3rem; } .carte-recue .choix { margin-top: .7rem; }
+.secret { margin-top: .3rem; padding-left: .7rem; border-left: 2px solid var(--sang); }
+.ordre { margin: .3rem 0 .8rem; padding: 0; list-style: none; } .ordre li { display: flex; align-items: center; gap: .8rem; min-height: 2.6rem; padding: 0 .6rem; } .bb .ordre b { width: 2rem; font: 1.25rem var(--bb-texte); text-align: center; } .ordre .nom { flex: 1; } .ordre .ennemi .nom { color: var(--sang); } .ordre .actif { background: var(--creux); border: 1.5px solid transparent; border-image: var(--t-doux-or) 11 / 11px / 0 stretch; } .ordre .oter { min-width: 2.5rem; min-height: 2.5rem; font-size: 1.3rem; }
+.allie { padding: .5rem 0; } .allie + .allie { border-top: 1px solid color-mix(in srgb, var(--trait) 45%, transparent); } .allie .tete { display: flex; align-items: baseline; gap: .7rem; }
+.ses-etats { display: flex; flex-wrap: wrap; gap: .3rem 1rem; margin-top: .3rem; } .ses-etats > span { display: inline-flex; align-items: center; gap: .3rem; } .ses-etats svg, .ses-etats .photo { width: 2.2rem; height: 2.2rem; }
+.marque.accepte, .marque.depose { color: var(--reussite); } .marque.refuse { color: var(--sang); }
+#rejoindre { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .8rem; } #rejoindre input { flex: 1; min-width: 0; max-width: 16rem; }
+.docs { display: block; } .doc { display: inline-flex; align-items: center; gap: .5rem; min-height: 3rem; margin-right: 1rem; } .doc:hover { color: var(--or); } .doc .image svg, .doc .photo { width: 3.2rem; height: 3.2rem; } .lettre { display: grid; justify-items: center; gap: 1rem; } .lettre .recit { justify-self: stretch; font-size: 1.25rem; }
+@media (max-width: 620px) {
+    .en-groupe .onglets span { font-size: .72rem; letter-spacing: -.035em; } .image svg, .image .photo { width: 4.2rem; height: 4.2rem; } .carte-recue { gap: .7rem; }
+}
+/* Huit onglets : on serre un peu, puis on retire les icônes quand la place manque. */
+@media (min-width: 961px) {
+    .en-groupe .onglets { flex-wrap: nowrap; } .en-groupe .onglets button { padding-inline: .75rem; white-space: nowrap; }
+    @container (max-width: 52rem) { .en-groupe .onglets svg { display: none; } }
+    @container (max-width: 40rem) { .en-groupe .onglets button { padding-inline: .45rem; font-size: 1.05rem; } }
+}
+.pieces + h3:first-of-type { margin-top: .9rem; } .son-image { float: left; margin: 0 .8rem .3rem 0; } .son-image + p { min-height: 4rem; } .bb .son-image svg, .son-image .photo { width: 4.4rem; height: 4.4rem; } .bb .son-image ~ .compte { clear: left; }
+.bb .favori [data-deposer] { display: none; }
+
+/* --- Une chose, en carte : au butin et dans la banque du MJ --- */
+.choses { display: grid; grid-template-columns: repeat(auto-fill, minmax(12.5rem, 1fr)); gap: 1rem; }
+.chose { position: relative; display: flex; flex-direction: column; align-items: center; gap: .2rem; padding: .9rem .9rem .8rem; text-align: center; border: 1.5px solid transparent; border-image: var(--t-doux-petit) 11 / 11px / 0 stretch; }
+.bloc .chose h3 { margin: 0; font-size: 1.25rem; line-height: 1.15; } .chose .choix { margin-top: auto; padding-top: .6rem; justify-content: center; align-items: center; } .chose .secret { text-align: left; align-self: stretch; } .fois { font-family: var(--bb-texte); color: var(--encre); }
+.chose > p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; }
+[data-glisse] { cursor: grab; } [data-glisse] .image { touch-action: none; -webkit-user-select: none; user-select: none; } [data-glisse] .image * { pointer-events: none; }
+.chose[data-glisse]:hover { background: var(--creux); } .chose .image { transition: transform .15s; } .chose[data-glisse]:hover .image { transform: rotate(-3deg) scale(1.04); }
+.parti { opacity: .35; } .glisse, .glisse * { cursor: grabbing !important; user-select: none; -webkit-user-select: none; }
+.en-main { position: fixed; z-index: 100; top: 0; left: 0; display: flex; align-items: center; gap: .6rem; max-width: 17rem; padding: .4rem 1.1rem .4rem .5rem; pointer-events: none; background: var(--fond); color: var(--or); font: 1.2rem/1.1 var(--bb-capitales); border: 1.5px solid transparent; border-image: var(--t-doux-or) 11 / 11px / 0 stretch; box-shadow: 0 14px 30px rgba(0,0,0,.45); } .en-main .image svg, .en-main .photo { width: 3.6rem !important; height: 3.6rem !important; }
+.glisse [data-depot] { outline: 2px dashed color-mix(in srgb, var(--or) 55%, transparent); outline-offset: 3px; } .glisse [data-depot].vise { outline: 2.5px solid var(--or); background: var(--creux); }
+.quai { position: fixed; z-index: 90; inset: 0 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: .7rem; padding: .8rem; background: var(--fond); box-shadow: 0 10px 30px rgba(0,0,0,.5); } .quai div { display: grid; place-items: center; min-height: 3.6rem; padding: .3rem; text-align: center; font: 1.1rem/1.1 var(--bb-capitales); } .quai div:last-child:nth-child(odd) { grid-column: 1 / -1; }
+
+/* --- Le butin --- */
+.butin .sous-titre { margin: 0 0 .6rem; font-size: 1.25rem; }
+.partage-butin { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 1rem 1.8rem; align-items: start; }
+.sur-table, .mon-sac { min-height: 9rem; padding: .3rem; }
+.mon-sac { padding: .8rem 1rem 1rem; background: var(--creux); border: 1.5px solid transparent; border-image: var(--t-doux-or) 11 / 11px / 3px stretch; }
+.prise { display: grid; grid-template-columns: auto 1fr; gap: .1rem .8rem; align-items: center; padding: .4rem 0 .6rem; border-bottom: 1px solid color-mix(in srgb, var(--trait) 45%, transparent); } .bloc .prise h3 { margin: 0; font-size: 1.2rem; } .prise .image svg, .prise .photo { width: 4rem; height: 4rem; } .prise > button { grid-column: 2; justify-self: start; } .prise p { line-height: 1.3; }
+.creux-sac { padding: 1.4rem 0; text-align: center; }
+.tas, .ma-part { display: flex; align-items: center; gap: .7rem; } .tas { margin-bottom: 1rem; } .bb .tas b { font: 1.3rem/1.2 var(--bb-texte); color: var(--or); } .tas svg { width: 3.8rem; height: 3.8rem; } .ma-part svg { width: 2.8rem; height: 2.8rem; } .ma-part { padding: .5rem 0; } .ma-part span { flex: 1; }
+.fin-sac { margin-top: .7rem; } .fin-sac p { margin-top: .3rem; } .fin-sac p + button { margin-top: .6rem; } .butin button:disabled { opacity: .45; cursor: default; }
+.sacs { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 1rem; margin-top: 1.3rem; } .sac-de { padding: .6rem .8rem .7rem; border: 1.5px solid transparent; border-image: var(--t-doux-petit) 11 / 11px / 0 stretch; } .sac-de header { display: flex; justify-content: space-between; align-items: baseline; gap: .5rem; } .bloc .sac-de h3 { margin: 0; }
+.accord { color: var(--reussite); } .petite { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 0 .5rem; padding: .3rem 0; } .petite .image { grid-row: span 2; } .petite .image svg, .petite .photo { width: 2.9rem; height: 2.9rem; } .petite .nom { line-height: 1.15; } .petite .nom:last-child { grid-row: span 2; } .petite button { justify-self: start; min-height: 2rem; padding: 0; }
+.dispute h3, .dispute .nom { color: var(--sang) !important; }
+.conflit { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: .3rem 1rem; margin-bottom: 1rem; padding: .5rem 1rem; background: var(--creux); border: 1.5px solid transparent; border-image: var(--t-doux-petit) 11 / 11px / 0 stretch; } .bb .conflit b { font: 1.2rem var(--bb-capitales); color: var(--sang); } .conflit .image svg, .conflit .photo { width: 3.4rem; height: 3.4rem; } .conflit .choix { align-items: center; }
+@container (max-width: 38rem) { .partage-butin { grid-template-columns: 1fr; } }
+@container (max-width: 34rem) { .conflit { grid-template-columns: auto 1fr; } .conflit .choix { grid-column: 1 / -1; }
+    .choses { grid-template-columns: 1fr; gap: .7rem; } .chose { display: grid; grid-template-columns: auto 1fr; gap: 0 .8rem; justify-items: start; text-align: left; padding: .6rem .7rem; } .chose .image { grid-row: 1 / span 5; align-self: start; } .chose > :not(.image) { grid-column: 2; } .chose .choix { padding-top: .4rem; } }
+.quai ~ .en-main span, body:has(.quai) .en-main span { display: none; } body:has(.quai) .en-main { padding: .3rem; opacity: .9; }

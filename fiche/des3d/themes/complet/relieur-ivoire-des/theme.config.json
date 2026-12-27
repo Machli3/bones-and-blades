@@ -1,0 +1,25 @@
+{
+  "name": "Le Relieur — Vélin cousu de brun (d4 à d100)",
+  "systemName": "relieur-ivoire-des",
+  "author": "Bones & Blades",
+  "version": 0.1,
+  "meshName": "des-relieur",
+  "extends": "relieur-ivoire",
+  "meshFile": "des-relieur.json",
+  "material": {
+    "type": "standard",
+    "diffuseTexture": "couleur.webp",
+    "diffuseLevel": 1.08,
+    "specularTexture": "brillance.webp",
+    "bumpTexture": "relief.webp",
+    "bumpLevel": 1
+  },
+  "diceAvailable": [
+    "d4",
+    "d6",
+    "d8",
+    "d10",
+    "d12",
+    "d100"
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "Le Relieur — Cuir vert",
+  "systemName": "relieur-vert",
+  "author": "Bones & Blades",
+  "version": 0.1,
+  "meshName": "d20-relieur",
+  "meshFile": "d20-relieur.json",
+  "material": {
+    "type": "standard",
+    "diffuseTexture": "couleur.webp",
+    "diffuseLevel": 1.35,
+    "specularTexture": "brillance.webp"
+  },
+  "diceAvailable": [
+    "d20"
+  ]
+}

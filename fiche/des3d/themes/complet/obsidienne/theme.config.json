@@ -1,0 +1,19 @@
+{
+  "name": "L’Obsidienne",
+  "systemName": "obsidienne",
+  "author": "Bones & Blades",
+  "version": 0.1,
+  "meshName": "d20-obsidienne",
+  "meshFile": "d20-obsidienne.json",
+  "material": {
+    "type": "standard",
+    "diffuseTexture": "couleur.webp",
+    "diffuseLevel": 1.25,
+    "specularTexture": "brillance.webp",
+    "bumpTexture": "relief.webp",
+    "bumpLevel": 1
+  },
+  "diceAvailable": [
+    "d20"
+  ]
+}

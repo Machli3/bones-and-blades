@@ -1,0 +1,23 @@
+{
+  "name": "Le Sceau — Cire d’évêque (d4 à d100)",
+  "systemName": "sceau-violet-des",
+  "author": "Bones & Blades",
+  "version": 0.1,
+  "meshName": "des-sceau",
+  "extends": "sceau-violet",
+  "meshFile": "des-sceau.json",
+  "material": {
+    "type": "standard",
+    "diffuseTexture": "couleur.webp",
+    "diffuseLevel": 1.3,
+    "specularTexture": "brillance.webp"
+  },
+  "diceAvailable": [
+    "d4",
+    "d6",
+    "d8",
+    "d10",
+    "d12",
+    "d100"
+  ]
+}

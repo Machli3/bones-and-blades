@@ -1,0 +1,25 @@
+{
+  "name": "Le Grimoire — Améthyste et or pâle (d4 à d100)",
+  "systemName": "grimoire-violet-des",
+  "author": "Bones & Blades",
+  "version": 0.1,
+  "meshName": "des-grimoire",
+  "extends": "grimoire-violet",
+  "meshFile": "des-grimoire.json",
+  "material": {
+    "type": "standard",
+    "diffuseTexture": "couleur.webp",
+    "diffuseLevel": 1.28,
+    "specularTexture": "brillance.webp",
+    "bumpTexture": "relief.webp",
+    "bumpLevel": 1
+  },
+  "diceAvailable": [
+    "d4",
+    "d6",
+    "d8",
+    "d10",
+    "d12",
+    "d100"
+  ]
+}

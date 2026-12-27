@@ -1,0 +1,17 @@
+{
+  "name": "L’Os",
+  "systemName": "os",
+  "author": "Bones & Blades",
+  "version": 0.1,
+  "meshName": "d20-os",
+  "meshFile": "d20-os.json",
+  "material": {
+    "type": "standard",
+    "diffuseTexture": "couleur.webp",
+    "diffuseLevel": 1.12,
+    "specularTexture": "brillance.webp"
+  },
+  "diceAvailable": [
+    "d20"
+  ]
+}

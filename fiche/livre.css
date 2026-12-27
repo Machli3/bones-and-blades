@@ -1,0 +1,90 @@
+/* Le livre, la banque d'images, et les blocs arrivés avec eux. */
+.coin { display: grid; gap: .35rem; } .coin .menu { width: 2.75rem; height: 2.5rem; }
+.pv-geste .arme { border-image-source: var(--t-doux-or); background: var(--creux); }
+
+/* --- Les états --- */
+.photo { object-fit: cover; border-radius: 48% 52% 50% 50% / 52% 48% 52% 48%; } .jeton .photo { width: 2.7rem; height: 2.7rem; margin: .3rem .2rem; } .vignette .photo { width: 4.4rem; height: 4.4rem; margin: .4rem; }
+.vignette[data-creer] { color: var(--or); } .vignette[data-creer] svg { padding: 1.3rem; }
+.planche { max-height: calc(100dvh - var(--haut, 6rem) - 6rem); overflow-y: auto; }
+.tour { min-height: 2.9rem !important; }
+dialog.large { width: min(50rem, calc(100vw - 1.4rem)); }
+.apercu { position: sticky; z-index: 2; top: -1.3rem; height: 7rem; margin: 0 0 .4rem; padding-top: 2.6rem; display: grid; place-items: center; background: var(--fond); overflow: hidden; }
+.apercu .frise { position: absolute; inset: 0 0 auto; }
+.banque { display: grid; grid-template-columns: repeat(auto-fill, minmax(4.5rem, 1fr)); gap: .2rem; max-height: 15.5rem; overflow-y: auto; padding: .2rem; scrollbar-width: thin; }
+.choix-image { position: relative; display: grid; place-items: center; padding: .25rem; border: 1.5px solid transparent; border-radius: 5px; cursor: pointer; text-align: center; }
+.choix-image svg { width: 3.8rem; height: 3.8rem; } .choix-image .lavis { opacity: .45; }
+.bb .choix-image input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.choix-image:hover { background: var(--creux); } .choix-image:has(:checked) { border-image: var(--t-doux-or) 11 / 11px / 3px stretch; background: var(--creux); } .choix-image:has(:focus-visible) { outline: 2px solid var(--or); }
+.lu { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.importer { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; margin-top: .6rem; } .importer label { position: relative; display: inline-flex; align-items: center; cursor: pointer; } .bb .importer input { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
+.couleurs { display: flex; flex-wrap: wrap; gap: .2rem; } .pot { width: 3rem; height: 3rem; } .pot i { width: 2rem; height: 2rem; border-radius: 48% 52% 46% 54% / 54% 46% 52% 48%; }
+.effets-banque { display: grid; grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); gap: .4rem; max-height: 16rem; overflow-y: auto; padding: .3rem; scrollbar-width: thin; }
+.effets-banque .choix-image { overflow: hidden; } .effets-banque .frise { width: 100%; flex: none; margin: 0; } .effets-banque .frise i { opacity: .8; }
+
+/* --- Jets contre la mort --- */
+.mort { max-width: 46rem; margin-inline: auto; } .mort > h2 { color: var(--sang); }
+.mort-ligne { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .8rem; margin-top: .7rem; } .mort-ligne .bb-btn { margin-left: auto; } .mort-ligne > div { display: flex; align-items: center; gap: .5rem; }
+.rond.ok::before { background: var(--reussite); } .rond.ko::before { background: var(--sang); }
+
+/* --- Carnet, compagnons, recherche --- */
+.quete { align-items: center; gap: .7rem; padding: .3rem 0; } .quete .milieu { flex: 1; min-width: 0; } .faite .milieu { opacity: .6; } .faite .nom { text-decoration: line-through; }
+.quete input { flex: none; }
+.compagnon + .compagnon { margin-top: 1.2rem; } .compagnon .tete { display: flex; align-items: center; gap: .8rem; } .compagnon .crayon { margin-left: auto; } .compagnon h3 { margin: 0; font-size: 1.25rem; } .compagnon .de { min-height: 2.75rem; } .compagnon .choix { margin: .5rem 0; }
+#quoi { width: 100%; } #trouve { min-height: 9rem; margin-top: .6rem; }
+.trouve { display: flex; align-items: center; justify-content: space-between; gap: 1rem; width: 100%; min-height: 2.9rem; padding: 0 .5rem; text-align: left; } .trouve:hover, .trouve:focus-visible { background: var(--creux); color: var(--or); }
+.trouvee { animation: trouvee 1.8s; } @keyframes trouvee { 20%, 60% { background: color-mix(in srgb, var(--or) 30%, var(--fond)); } }
+#formule { display: flex; gap: .5rem; margin: .6rem 0; } #formule input { flex: 1; min-width: 0; }
+
+/* --- Le livre posé dans le carnet --- */
+.livre-bloc { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 1.4rem; }
+.livre-bloc .choix { margin-top: .8rem; }
+.couverture { position: relative; display: grid; justify-items: center; align-content: center; gap: .3rem; width: 9rem; height: 11.5rem; margin: .3rem 0 .5rem .3rem; padding: .8rem .6rem .8rem 1.1rem; background: linear-gradient(90deg, rgba(0,0,0,.4) 0 7%, transparent 9%), url(fonds/cuir.webp) center / 30rem, #4a2f20; color: #e6c88f; border-radius: 3px 8px 8px 3px; box-shadow: 3px 3px 0 #d8c8a4, 4px 4px 0 #8b7355, 6px 6px 0 #d8c8a4, 7px 7px 0 #5a4634, 10px 12px 18px rgba(0,0,0,.4); transition: transform .25s; transform-origin: left; }
+.couverture::after { content: ''; position: absolute; inset: .5rem .5rem .5rem 1rem; border: 1.5px solid transparent; border-image: var(--t-doux-petit) 11 / 11px / 0 stretch; filter: brightness(1.5); }
+.couverture:hover { transform: perspective(40rem) rotateY(-14deg); } .couverture svg { width: 3.6rem; height: 3.6rem; } .couverture .lavis { display: none; }
+.bb .couverture b { font: 400 1.15rem/1.1 var(--bb-capitales); color: inherit; } .couverture small { font-size: .95rem; }
+@container (max-width: 27rem) { .livre-bloc { grid-template-columns: 1fr; justify-items: center; text-align: center; } .livre-bloc .choix { justify-content: center; } }
+
+/* --- Le livre ouvert : deux pages de papier, dans tous les thèmes --- */
+#livre { width: min(78rem, calc(100vw - 2rem)); max-width: none; max-height: none; height: min(54rem, calc(100dvh - 2rem)); padding: 0; overflow: visible; border: 0; background: none; box-shadow: none; color: #33241a; }
+#livre::backdrop { background: rgba(12,8,5,.78); }
+#livre > .livre { --fond: #f3ecdc; --encre: #33241a; --or: #8c2316; height: 100%; display: flex; flex-direction: column; gap: .8rem; }
+.scene { --debut: 50%; position: relative; flex: 1; min-height: 0; display: grid; grid-template-rows: minmax(0, 1fr); perspective: 150rem; }
+.reliure { position: relative; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; padding: .9rem; background: url(fonds/cuir.webp) center / cover, #4a2f20; border-radius: 10px; box-shadow: 0 24px 60px rgba(0,0,0,.6); }
+.reliure > div, .papier > .feuille-g, .papier > .feuille-d, .dessous > .feuille-g, .dessous > .feuille-d { min-width: 0; min-height: 0; overflow-y: auto; padding: 2rem 2.2rem; background: url(fonds/velin.webp) center / cover, #f3ecdc; color: #33241a; scrollbar-width: thin; }
+.feuille-g { border-radius: 4px 0 0 4px; box-shadow: inset -34px 0 34px -26px rgba(60,35,15,.6); } .feuille-d { border-radius: 0 4px 4px 0; box-shadow: inset 34px 0 34px -26px rgba(60,35,15,.6); }
+.sommaire h2, .garde h1 { margin: 0 0 1rem; font: 400 1.9rem/1.1 var(--bb-capitales); color: #8c2316; border: 0; padding: 0; }
+.sommaire ol { margin: 0 0 1.4rem; padding: 0; list-style: none; } .sommaire li button { display: flex; align-items: baseline; gap: .5rem; width: 100%; min-height: 2.75rem; text-align: left; font-size: 1.2rem; } .sommaire li i { flex: 1; min-width: 1rem; border-bottom: 2px dotted #a08a68; } .sommaire small { font-size: 1rem; }
+.sommaire li button:hover, .sommaire [aria-current] { color: #8c2316; } #livre .sommaire .bb-btn { color: #33241a; }
+.garde { display: grid; align-content: center; justify-items: center; text-align: center; } .garde h1 { margin: .6rem 0; font-size: 2.4rem; } .garde svg { width: 7rem; height: 7rem; } .garde .lavis { fill: #a5423a; opacity: .4; }
+.feuille-d { display: flex; flex-direction: column; }
+.entete { display: grid; grid-template-columns: 1fr 9rem; align-items: end; gap: .8rem; }
+#livre .entete input:not([type="checkbox"]) { border: 0; border-image: none; background: none; color: #33241a; padding: .2rem 0; min-width: 0; } #livre #ch-titre.titre-ch { font: 400 1.9rem/1.2 var(--bb-capitales); color: #8c2316; } #livre #ch-date.titre-ch { text-align: right; font-style: italic; }
+.outils-texte { display: flex; flex-wrap: wrap; gap: .2rem; margin: .2rem 0 .6rem; border-bottom: 5px solid transparent; border-image: var(--t-filet) 0 0 5 0 / 0 0 5px 0 stretch; } .outils-texte button { min-width: 2.75rem; min-height: 2.75rem; padding: 0 .6rem; } .outils-texte button:hover { color: #8c2316; } .outils-texte .jeter { margin-left: auto; }
+#ch-texte { flex: 1; min-height: 12rem; outline: 0; font-size: 1.25rem; line-height: 2rem; background: repeating-linear-gradient(transparent 0 calc(2rem - 1px), rgba(139,115,85,.28) calc(2rem - 1px) 2rem) local; overflow-wrap: anywhere; }
+#ch-texte:empty::before { content: attr(data-vide); opacity: .5; } #ch-texte p, #ch-texte div { margin: 0 0 2rem; } #ch-texte div { margin: 0; } #ch-texte h3 { margin: 0; font: 400 1.45rem/2rem var(--bb-capitales); color: #8c2316; } #ch-texte ul { margin: 0; }
+#livre nav { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .8rem; } #livre nav .annonce { flex: 1; text-align: center; color: #f3ecdc; } #livre nav .annonce .bb-lien { color: #e6c88f; } #livre nav .bb-btn:not(.bb-btn-plein) { background: #f3ecdc; color: #33241a; } #livre nav .bb-btn-plein { background: #8c2316; color: #f3ecdc; } #livre nav :disabled { opacity: .45; }
+/* Ce qui bouge quand le livre s'ouvre, se ferme ou tourne une page (livre-anime.js) : la couverture rigide et des feuilles souples, faites de bandes. */
+.reliure.moitie { clip-path: inset(0 0 0 var(--debut)); }
+.feuillets { --bord: .9rem; position: absolute; inset: 0; transform-style: preserve-3d; pointer-events: none; }
+.feuille-souple { position: absolute; inset: var(--bord) 0 var(--bord) var(--debut); transform-style: preserve-3d; } .bande { position: absolute; top: 0; bottom: 0; transform-origin: left center; transform-style: preserve-3d; will-change: transform; }
+.papier { position: absolute; inset: 0 -.6px 0 0; overflow: hidden; backface-visibility: hidden; -webkit-backface-visibility: hidden; background: #cdbd98; } .verso { transform: rotateY(180deg); inset: 0 0 0 -.6px; }
+.papier > .feuille-g, .papier > .feuille-d, .blanche { position: absolute; top: 0; bottom: 0; box-sizing: border-box; overflow: hidden; background: url(fonds/velin.webp) center / cover, #f3ecdc; } .recto > .blanche { box-shadow: inset 34px 0 34px -26px rgba(60,35,15,.6); } .verso > .blanche { box-shadow: inset -34px 0 34px -26px rgba(60,35,15,.6); }
+.ombre { position: absolute; inset: 0; opacity: 0; will-change: opacity; } .recto > .ombre-debut, .verso > .ombre-fin { background: linear-gradient(90deg, #2b1608, transparent); } .recto > .ombre-fin, .verso > .ombre-debut { background: linear-gradient(270deg, #2b1608, transparent); }
+.dessous { position: absolute; inset: var(--bord) auto var(--bord) var(--debut); } .dessous > * { height: 100%; box-sizing: border-box; overflow: hidden !important; }
+.portee { position: absolute; inset: var(--bord) var(--bord) var(--bord) var(--debut); background: linear-gradient(90deg, rgba(43,22,8,.6), rgba(43,22,8,.12) 70%, transparent); opacity: 0; } .portee-g { inset: var(--bord) 50% var(--bord) var(--bord); background: linear-gradient(270deg, rgba(43,22,8,.6), rgba(43,22,8,.12) 70%, transparent); }
+/* La couverture, et la tranche des pages qu'on voit dépasser quand le livre est fermé. */
+.plat { position: absolute; inset: 0 0 0 var(--debut); transform-origin: left center; transform-style: preserve-3d; will-change: transform; } .plat-face { position: absolute; inset: 0; overflow: hidden; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.plat-devant { border-radius: 4px 10px 10px 4px; background: linear-gradient(90deg, rgba(0,0,0,.45) 0 4%, transparent 6%), url(fonds/cuir.webp) center / cover, #4a2f20; color: #e6c88f; display: grid; place-content: center; justify-items: center; gap: 1rem; text-align: center; padding: 2rem 3rem; box-shadow: inset -2px -2px 5px rgba(0,0,0,.5), inset 1px 2px 3px rgba(255,220,170,.16); }
+.plat-devant::before { content: ''; position: absolute; inset: 1.4rem 1.4rem 1.4rem 2.4rem; border: 2px solid transparent; border-image: var(--t-doux) 15 / 15px / 0 round; filter: brightness(1.5); }
+.plat-devant svg { width: 8rem; height: 8rem; } .plat-devant .lavis { display: none; } .bb .plat-devant b { color: inherit; font: 400 2.6rem/1.1 var(--bb-capitales); }
+.plat-dedans { transform: rotateY(180deg); border-radius: 10px 4px 4px 10px; background: url(fonds/cuir.webp) center / cover, #4a2f20; } .plat-dedans > .blanche { inset: .9rem 0 .9rem .9rem; box-shadow: inset 0 0 40px rgba(60,35,15,.45); }
+.tranche { position: absolute; inset: .5rem -.35rem -.7rem var(--debut); border-radius: 3px 8px 8px 3px; background: repeating-linear-gradient(0deg, #e4d6b4 0 2px, #b39d74 2px 3px); box-shadow: 0 30px 50px rgba(0,0,0,.65), inset 0 0 0 3px #4a2f20; transform: translateZ(-1px); }
+/* Les textes figés gardent l'allure de la vraie page. */
+.fige-ch-texte { flex: 1; font-size: 1.25rem; line-height: 2rem; overflow-wrap: anywhere; background: repeating-linear-gradient(transparent 0 calc(2rem - 1px), rgba(139,115,85,.28) calc(2rem - 1px) 2rem); } .fige-ch-texte p { margin: 0 0 2rem; } .fige-ch-texte div, .fige-ch-texte h3, .fige-ch-texte ul { margin: 0; } .fige-ch-texte h3 { font: 400 1.45rem/2rem var(--bb-capitales); color: #8c2316; } .fige-ch-texte:empty::before { content: attr(data-vide); opacity: .5; }
+#livre .fige-ch-titre.titre-ch { font: 400 1.9rem/1.2 var(--bb-capitales); color: #8c2316; } #livre .fige-ch-date.titre-ch { text-align: right; font-style: italic; }
+@media (max-width: 820px) {
+    #livre { width: 100vw; height: 100dvh; max-height: 100dvh; } #livre > .livre { gap: 0; } .reliure { grid-template-columns: 1fr; padding: .4rem; border-radius: 0; }
+    .scene { --debut: 0%; } .livre:not(.lit) .reliure > .feuille-d, .livre.lit .reliure > .feuille-g { display: none; } .feuillets { --bord: .4rem; } .feuille-souple, .dessous, .portee { left: .4rem; } .portee-g { display: none; } .plat-dedans > .blanche { inset: .4rem; } .reliure > div, .papier > .feuille-g, .papier > .feuille-d, .dessous > * { padding: 1.2rem 1.1rem; border-radius: 3px; box-shadow: none; }
+    .entete { grid-template-columns: 1fr; gap: 0; } #livre #ch-date.titre-ch, #livre .fige-ch-date.titre-ch { text-align: left; } #livre nav { padding: .5rem; background: #2e1d13; justify-content: space-between; } #livre nav .bb-btn { flex: 1; padding-inline: .3rem; font-size: 1rem; } #livre nav .annonce:empty { display: none; } #livre nav .annonce { order: -1; flex: 1 0 100%; }
+    .planche { max-height: none; } .banque { grid-template-columns: repeat(4, 1fr); } .banque svg { width: 3.4rem; height: 3.4rem; }
+}

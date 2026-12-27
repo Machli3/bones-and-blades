@@ -1,0 +1,19 @@
+{
+  "name": "La Pierre levée",
+  "systemName": "pierre",
+  "author": "Bones & Blades",
+  "version": 0.1,
+  "meshName": "d20-pierre",
+  "meshFile": "d20-pierre.json",
+  "material": {
+    "type": "standard",
+    "diffuseTexture": "couleur.webp",
+    "diffuseLevel": 1.15,
+    "specularTexture": "brillance.webp",
+    "bumpTexture": "relief.webp",
+    "bumpLevel": 1
+  },
+  "diceAvailable": [
+    "d20"
+  ]
+}

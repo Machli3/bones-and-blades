@@ -1,0 +1,76 @@
+/* =====================================================
+   style-contenu-perso.css — l'écran « Mon contenu » et les packs (module « contenu-perso »).
+   Titres, rubriques et listes viennent de style-regles.css ; ici, surtout le formulaire.
+   ===================================================== */
+#hb [hidden], .hb-form [hidden] { display: none !important; }
+#hb > h1 { max-width: 24rem; margin-bottom: 1.4rem; }
+#hb-types a { justify-content: flex-start; align-items: center; gap: .7rem; }
+#hb-types a span { margin-left: auto; }
+#hb-types .ico { width: 1.5rem; height: 1.5rem; }
+#hb .rg-pied { display: block; }
+.hb-rien { max-width: 34rem; padding: 1.5rem 0; font-size: 1.12rem; }
+.hb-lignes li { display: flex; align-items: center; border-bottom: 1px solid color-mix(in srgb, var(--trait) 50%, transparent); }
+.bb .hb-lignes li > button:first-child { border: 0; }
+.bb .hb-lignes .bb-lien { flex: none; width: auto; display: block; font-size: 1rem; }
+.bb .hb-lignes .bb-lien:hover { background: none; color: var(--sang); }
+
+/* --- Le formulaire : deux colonnes, les longs textes prennent toute la largeur --- */
+.hb-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(17rem, 100%), 1fr)); gap: 1.1rem 1.6rem; align-items: start; max-width: 52rem; }
+.hb-form > h2, .hb-form > p, .hb-large, .hb-named, .hb-levels-field, .hb-actions, .hb-dup-res { grid-column: 1 / -1; min-width: 0; }
+.hb-form > [data-si] { display: contents; }
+.hb-field { min-width: 0; }
+.hb-inline { align-self: end; }
+.hb-lbl, .hb-lbl-sm { display: block; margin-bottom: .25rem; font: 1.12rem var(--bb-capitales); color: var(--or); }
+.bb .hb-in { width: 100%; font-size: 1.08rem; }
+.bb .hb-ta { display: block; padding: .7rem .9rem; line-height: 1.5; resize: vertical; }
+.hb-check { display: inline-flex; align-items: center; gap: .6rem; min-height: 2.6rem; cursor: pointer; }
+.hb-note { margin: 0; font-style: italic; opacity: .85; }
+.hb-abil { display: grid; grid-template-columns: repeat(auto-fit, minmax(6.4rem, 1fr)); gap: .6rem; }
+.hb-abil label { display: block; text-align: center; font-size: .98rem; }
+.bb .hb-abil .hb-in { text-align: center; }
+.hb-chips { display: flex; flex-wrap: wrap; gap: .5rem; }
+.hb-chip { display: inline-flex; align-items: center; gap: .6rem; min-height: 2.75rem; padding: .3rem .9rem; background: var(--creux); border: 1.5px solid var(--trait); border-radius: 12px 4px 11px 5px / 5px 11px 4px 12px; cursor: pointer; }
+.hb-chip:hover, .hb-chip:has(:checked) { border-color: var(--or); }
+.hb-compo { display: grid; gap: .6rem; }
+.hb-named-row { padding: .3rem 0 1rem 1rem; margin-bottom: .6rem; border-left: 3px solid var(--trait); }
+.hb-named-head { display: flex; align-items: center; gap: .6rem; margin-bottom: .5rem; }
+.hb-named-name { flex: 1; min-width: 0; }
+.bb .hb-named-lvl { flex: none; width: 5rem; }
+.hb-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1rem; padding: .8rem 0; }
+.hb-form[data-type] .hb-actions { position: sticky; bottom: 0; z-index: 2; background: var(--fond); border-top: 1.5px solid var(--trait); }
+.hb-msg.is-bad { color: var(--sang); }
+.hb-msg.is-ok { color: var(--reussite); }
+.hb-scroll { overflow: auto; max-height: 34rem; margin-top: .8rem; border: 1.5px solid var(--trait); }
+.hb-table { width: 100%; border-collapse: collapse; white-space: nowrap; }
+.hb-table th, .hb-table td { padding: .3rem .6rem; text-align: left; border-bottom: 1px solid color-mix(in srgb, var(--trait) 50%, transparent); }
+.hb-table th { position: sticky; top: 0; z-index: 1; background: var(--fond); font: 1rem var(--bb-capitales); color: var(--or); }
+.hb-table .hb-col-feat { white-space: normal; min-width: 11rem; }
+.hb-table .hb-auto { opacity: .75; }
+.bb .hb-cell { min-width: 4.2rem; min-height: 2.2rem; padding: .2rem .4rem; }
+/* Coller un texte */
+.bb #hb-colle { min-height: 20rem; }
+.hb-colle-bilan { margin: 0; padding: .6rem 1rem; border-left: 4px solid var(--or); background: var(--creux); }
+.hb-a-voir { outline: 2px solid var(--or); outline-offset: 3px; }
+
+/* ---------- Packs : cocher ce qu'on donne ou ce qu'on prend (packs.js) ---------- */
+.pk { text-align: left; }
+.pk [hidden] { display: none !important; }
+.pk-champ { display: block; margin: 0 0 .8rem; padding: 0; border: 0; }
+.pk-champ input[type="text"], .bb .pk-mot { width: 100%; box-sizing: border-box; }
+.pk-champ legend { padding: 0 0 .3rem; }
+.pk-champ > label { display: inline-flex; align-items: center; vertical-align: middle; gap: .4rem; margin: 0 1.2rem 0 0; min-height: 2.6rem; cursor: pointer; }
+.pk-bilan { display: flex; flex-wrap: wrap; align-items: center; gap: 0 .8rem; margin: .3rem 0; }
+.pk-bilan [role="status"] { flex: 1; min-width: 9rem; color: var(--or); }
+.pk-liste { max-height: 42vh; overflow-y: auto; padding-right: .4rem; border-top: 1.5px solid var(--trait); }
+.pk-liste section { margin: .6rem 0 1rem; }
+.pk-groupe, .pk-ligne { display: flex; align-items: center; gap: .7rem; min-height: 2.6rem; cursor: pointer; }
+.pk-groupe { font: 1.25rem var(--bb-capitales); color: var(--or); }
+.pk-ligne { padding-left: 1.4rem; border-top: 1px solid var(--creux); }
+.pk-ligne:hover { background: var(--creux); }
+.pk-ligne span { flex: 1; }
+.pk small { opacity: .8; }
+.bb.pk input[type="checkbox"]:indeterminate::after { content: ''; width: .7rem; height: 3px; background: var(--or); }
+
+/* Ouvert depuis l'assistant de création : le formulaire seul, sans les rubriques ni les boutons de l'ancienne fiche. */
+body.hb-seul #hb-types, body.hb-seul .rg-outils { display: none; } body.hb-seul .rg-rayons { display: block; }
+body.hb-seul :is(#btn-vers-nouvelle, #btn-global-search-trigger, #btn-toggle-dice) { display: none !important; }

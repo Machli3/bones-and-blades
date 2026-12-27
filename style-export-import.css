@@ -1,0 +1,25 @@
+/* style-export-import.css — la fenêtre « Exporter ou importer » (sheet-io.js), dans le modèle commun du site. */
+#sheet-io { position: fixed; inset: 0; z-index: 9200; display: flex; align-items: center; justify-content: center; padding: 1rem; background: rgba(12, 7, 4, .72); animation: sio-fond .2s ease; }
+#sheet-io.is-closing { opacity: 0; transition: opacity .18s; }
+.sio-panel { display: flex; flex-direction: column; width: 100%; max-width: 44rem; max-height: 92dvh; padding: 1.1rem 1.3rem; box-sizing: border-box; background: var(--fond); border: 2px solid transparent; border-image: var(--t-doux) 15 / 15px / 3px round; box-shadow: 0 18px 50px rgba(0, 0, 0, .5); animation: sio-arrive .28s cubic-bezier(.2, .8, .3, 1); }
+.sio-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-bottom: .5rem; border-bottom: 2px solid var(--trait); }
+.sio-tabs { display: flex; gap: .5rem; margin-top: .9rem; }
+.bb .sio-tab { flex: 1; min-height: 2.9rem; padding: .3rem .8rem; background: none; border: 1.5px solid var(--trait); border-radius: 12px 4px 10px 5px / 5px 11px 4px 12px; color: var(--encre); font: 1.15rem var(--bb-capitales); cursor: pointer; }
+.bb .sio-tab:hover { background: var(--creux); } .bb .sio-tab.is-on { border-color: var(--or); color: var(--or); box-shadow: inset 0 0 0 1px var(--or); }
+.sio-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: .9rem; padding: 1rem .2rem .3rem; scrollbar-width: thin; } .sio-body.is-hidden { display: none; }
+.sio-note { margin: 0; }
+.sio-sheet { display: flex; flex-direction: column; } .bb .sio-sheet b { font: 1.4rem/1.2 var(--bb-capitales); } .sio-counts { opacity: .8; }
+.sio-cards { display: grid; gap: .8rem; grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr)); } .sio-card { display: flex; flex-direction: column; gap: .3rem; } .sio-card-name { font: 1.2rem/1.2 var(--bb-capitales); color: var(--or); }
+.sio-opts label { display: flex; align-items: center; gap: .6rem; min-height: 2.6rem; cursor: pointer; }
+.sio-drop { display: flex; flex-direction: column; align-items: center; gap: .2rem; padding: 1.8rem 1rem; text-align: center; cursor: pointer; border: 2px dashed var(--trait); border-radius: 14px 5px 12px 6px / 6px 12px 5px 14px; background: var(--creux); }
+.sio-drop:hover, .sio-drop:focus-visible, .sio-drop.is-over { border-color: var(--or); } .sio-drop-main { font: 1.3rem var(--bb-capitales); color: var(--or); } .sio-drop-fmt { opacity: .8; }
+.sio-prev { display: flex; flex-direction: column; gap: .8rem; } .sio-prev-head { display: flex; flex-wrap: wrap; gap: .8rem; } .sio-badge { font: 1.1rem var(--bb-capitales); color: var(--or); }
+.sio-facts { margin: 0; } .sio-facts > div { display: grid; grid-template-columns: 11rem minmax(0, 1fr); gap: .3rem .8rem; padding: .25rem 0; border-bottom: 1px solid color-mix(in srgb, var(--trait) 40%, transparent); } .sio-facts dt { opacity: .8; } .sio-facts dd { margin: 0; overflow-wrap: anywhere; }
+.sio-warn, .sio-lost, .sio-out:not(:empty), .sio-ok, .sio-err { margin: 0; padding: .6rem .9rem; border-left: 4px solid var(--or); background: var(--creux); } .sio-out.is-ok, .sio-ok { border-color: var(--reussite); } .sio-err { border-color: var(--sang); color: var(--sang); }
+.sio-lost-head { font: 1.1rem var(--bb-capitales); color: var(--or); } .sio-lost ul { margin: .3rem 0 0; padding-left: 1.2rem; } .sio-out .sio-lost { padding: .5rem 0 0; border: 0; background: none; }
+.sio-modes { display: grid; gap: .6rem; } .sio-modes label { display: grid; grid-template-columns: auto 1fr; gap: 0 .8rem; padding: .6rem .9rem; cursor: pointer; border: 1.5px solid var(--trait); border-radius: 12px 4px 10px 5px / 5px 11px 4px 12px; } .sio-modes label:has(input:checked) { border-color: var(--or); background: var(--creux); } .sio-modes label.is-off { opacity: .5; cursor: default; }
+.sio-modes input { grid-row: 1 / 3; align-self: center; } .bb .sio-modes b { font: 1.15rem var(--bb-capitales); } .sio-modes i { font-style: normal; opacity: .85; }
+.sio-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .6rem; }
+@keyframes sio-fond { from { opacity: 0; } } @keyframes sio-arrive { from { opacity: 0; transform: translateY(14px) scale(.985); } }
+@media (max-width: 560px) { #sheet-io { padding: 0; } .sio-panel { height: 100%; max-height: none; border-image: none; border: 0; } .sio-facts > div { grid-template-columns: 1fr; } .sio-actions .sio-btn { flex: 1; } }
+@media (prefers-reduced-motion: reduce) { #sheet-io, .sio-panel { animation: none; } }

@@ -1,0 +1,17 @@
+{
+  "name": "Bones & Blades — Fiches de personnage",
+  "short_name": "Bones & Blades",
+  "description": "Fiche de personnage D&D 5e interactive, avec règles intégrées et dés 3D.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#1d1712",
+  "theme_color": "#7A2828",
+  "lang": "fr",
+  "icons": [
+    { "src": "fiche/partage/icone-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "fiche/partage/icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "fiche/partage/icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

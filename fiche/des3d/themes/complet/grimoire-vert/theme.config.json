@@ -1,0 +1,19 @@
+{
+  "name": "Le Grimoire — Forêt et cuivre",
+  "systemName": "grimoire-vert",
+  "author": "Bones & Blades",
+  "version": 0.1,
+  "meshName": "d20-grimoire",
+  "meshFile": "d20-grimoire.json",
+  "material": {
+    "type": "standard",
+    "diffuseTexture": "couleur.webp",
+    "diffuseLevel": 1.28,
+    "specularTexture": "brillance.webp",
+    "bumpTexture": "relief.webp",
+    "bumpLevel": 1
+  },
+  "diceAvailable": [
+    "d20"
+  ]
+}

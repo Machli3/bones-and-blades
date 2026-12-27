@@ -1,0 +1,23 @@
+{
+  "name": "La Pierre levée (d4 à d100)",
+  "systemName": "pierre-des",
+  "author": "Bones & Blades",
+  "version": 0.1,
+  "meshName": "des-pierre",
+  "extends": "pierre",
+  "meshFile": "des-pierre.json",
+  "material": {
+    "type": "standard",
+    "diffuseTexture": "couleur.webp",
+    "diffuseLevel": 1.15,
+    "specularTexture": "brillance.webp"
+  },
+  "diceAvailable": [
+    "d4",
+    "d6",
+    "d8",
+    "d10",
+    "d12",
+    "d100"
+  ]
+}

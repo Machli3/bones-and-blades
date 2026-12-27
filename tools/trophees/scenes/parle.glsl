@@ -1,0 +1,19 @@
+// Les dés ont parlé : deux dés sur la table de la taverne, et l'anneau que tout le monde voulait.
+#define CAM vec3(0., 1.6, 4.6)
+#define CIBLE vec3(0., -.05, 0.)
+#define FOCALE 2.85
+#define SOLEIL vec3(.6, .85, .3)
+#define SOLEILC vec3(2.2, 1.6, 1.)
+#define CIEL vec3(.24, .22, .34)
+#define SOL vec3(.28, .13, .07)
+#define CONTRE vec3(.7, .7, 1.3)
+#define EXPO .9
+#define CERCLE vec3(.9, .5, .3)
+vec3 dA(vec3 p) { return poseDe(p - vec3(-.62, -.13, .5), vec3(.12, .75, 1.), .25); } vec3 dB(vec3 p) { return poseDe(p - vec3(.68, -.13, .42), vec3(-.12, .75, 1.), -.3); }
+vec3 an(vec3 p) { vec3 q = p - vec3(.02, .16, -.32); q.xz *= rot(-.4); return q; }
+vec2 map(vec3 p) { vec2 r = vec2(p.y + .5 + .014 * smoothstep(.04, 0., abs(fract(p.x * .95) - .5)), 1.); r = U(r, vec2(d20(dA(p), .37), 2.)); r = U(r, vec2(d20(dB(p), .37), 3.)); vec3 q = an(p); r = U(r, vec2(length(vec2(length(q.xy) - .46, q.z * .75)) - .07 - .006 * sin(atan(q.y, q.x) * 14.) * smoothstep(.1, -.2, q.y), 4.)); vec3 g = q - vec3(0, .6, 0); float ge = dot(abs(g), normalize(vec3(1, 1, 1))) - .15; ge = max(ge, max(abs(g.x) + abs(g.z) - .24, abs(g.y) - .17) * .7); r = U(r, vec2(ge, 5.)); float gr = 9.; for (int i = 0; i < 4; i++) { vec3 w = q; w.y -= .5; w.xz *= rot(float(i) * 1.5708 + .785); gr = min(gr, cap2(w, vec3(.05, 0, 0), vec3(.17, .15, 0), .035, .02)); } r = U(r, vec2(gr, 4.));
+  vec3 c = p - vec3(-1.12, -.17, -.62); c.xy *= rot(1.45); c.xz *= rot(.2); c.yz *= rot(-.35); float go = max(cone(c, .46, .27, .35), -cone(c - vec3(0, .08, 0), .46, .23, .31)); r = U(r, vec2(go * .9, 6.)); r = U(r, vec2(min(tore(c - vec3(0, .45, 0), .33, .03), tore(c + vec3(0, .3, 0), .29, .022)), 7.)); vec3 v = p - vec3(1.2, -.1, -.8); float ch = max(cyl(v, .28, .4, .03), -cyl(v - vec3(0, .15, 0), .23, .4, .0)); r = U(r, vec2(ch, 8.)); r = U(r, vec2(min(abs(v.y - .24) < .05 || abs(v.y + .26) < .05 ? cyl(v, .3, .4, .01) : 9., tore((v - vec3(.33, 0, 0)).xzy, .17, .04)), 9.)); r = U(r, vec2(ell(v - vec3(0, .4, 0), vec3(.27, .1, .27)) - .05 * bruit(p * 9.), 10.));
+  for (int i = 0; i < 5; i++) { float f = float(i); vec3 w = p - vec3(-.12 + .27 * f * (h1(f) > .5 ? 1. : -.6), -.485, .85 + .3 * h1(f + 2.)); r = U(r, vec2(cyl(w, .1, .014, .004), 4.)); } return r; }
+Mat matiere(float m, vec3 p, vec3 n) { if (m < 1.5) return Mat(vec3(.4, .2, .1) * (.45 + .85 * fbm(vec3(p.x * 13., floor(p.x * .95 + .5) * 3., p.z * 1.6))), .45, 0., vec3(0), 0., 0.); if (m < 2.5) { vec2 f = faceDe(dA(p), .37, 19.); return Mat(mix(mix(vec3(.72, .05, .06), vec3(1., .4, .3), f.y * .7), vec3(1., .85, .5), f.x), .18, 0., vec3(.07, 0, 0), .3, 0.); } if (m < 3.5) { vec2 f = faceDe(dB(p), .37, 7.); return Mat(mix(mix(vec3(.05, .2, .62), vec3(.35, .62, 1.), f.y * .7), vec3(.95, .92, .85), f.x), .18, 0., vec3(0, .01, .06), .3, 0.); } if (m < 4.5) return Mat(vec3(1., .67, .22), .2, .85, vec3(.05, .025, 0), 0., 0.); if (m < 5.5) return Mat(vec3(.1, .85, .45), .04, 0., vec3(.03, .75, .35) * (.4 + .8 * fbm(p * 6.)), .5, 0.); if (m < 6.5) return Mat(vec3(.42, .2, .1) * (.6 + .7 * fbm(p * 9.)), .7, 0., vec3(0), 0., 0.); if (m < 7.5) return Mat(vec3(.2, .09, .05), .6, 0., vec3(0), 0., 0.); if (m < 8.5) return Mat(vec3(.45, .25, .12) * (.5 + .8 * fbm(p * vec3(14, 2, 14))), .7, 0., vec3(0), 0., 0.); if (m < 9.5) return Mat(vec3(.45, .43, .45), .4, .7, vec3(0), 0., 0.); return Mat(vec3(1., .93, .78), .8, 0., vec3(.08, .06, .04), .8, 0.); }
+vec3 fond(vec3 r, vec2 u) { vec3 c = mix(vec3(.3, .14, .08), vec3(.07, .045, .07), smoothstep(-.5, .1, r.y)); vec2 q = r.xy; for (int i = 0; i < 4; i++) { float f = float(i); c += vec3(1., .5, .14) * smoothstep(.055, .03, length(q - vec2(-.3 + .21 * f, -.1 + .05 * h1(f)))) * .55; } return c; }
+vec3 lueur(vec3 p) { return vec3(.02, .16, .08) * exp(-6. * length(p - vec3(.02, .76, -.32))) + vec3(.012, .007, .003); }

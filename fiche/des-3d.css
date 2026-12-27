@@ -1,0 +1,16 @@
+/* --- Les dés 3D : un plateau transparent sur toute la page, qui ne gêne aucun clic --- */
+#table-des { position: fixed; inset: 0; width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: none; overflow: hidden; pointer-events: none; z-index: 29; transition: opacity .4s; }
+#table-des.fini { opacity: 0; } #table-des canvas { display: block; width: 100%; height: 100%; } #table-des::backdrop { display: none; }
+.ca-roule .des-ouvrir svg { animation: de-tourne .8s linear infinite; } @keyframes de-tourne { to { transform: rotate(1turn); } }
+
+/* --- Choisir ses dés --- */
+dialog#fenetre:has(.mes-des) { width: min(46rem, calc(100vw - 1.4rem)); }
+.mes-des { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .5rem; } .bb .un-jeu { position: relative; display: flex; flex-direction: column; align-items: center; gap: .1rem; padding: .5rem .3rem .4rem; text-align: center; line-height: 1.1; cursor: pointer; border: 9px solid transparent; border-image: var(--t-doux) 11 / 9px / 0 stretch; }
+.un-jeu img { width: 100%; max-width: 6.4rem; height: auto; aspect-ratio: 1; transition: transform .25s; } .un-jeu:has(:checked) { background: var(--creux); border-image-source: var(--t-doux-or); } .un-jeu:has(:checked) span { color: var(--or); } .un-jeu:has(:checked) img { transform: scale(1.08); }
+.un-jeu input, .une-couleur input { position: absolute; opacity: 0; } .un-jeu:has(:focus-visible), .une-couleur:has(:focus-visible) { outline: 2px solid var(--or); outline-offset: 2px; }
+.couleurs-des { display: flex; flex-wrap: wrap; gap: .3rem .9rem; } .une-couleur { position: relative; display: inline-flex; align-items: center; gap: .45rem; min-height: 2.75rem; cursor: pointer; } .une-couleur i { width: 1.7rem; height: 1.7rem; border-radius: 50%; border: 2px solid var(--trait); } .une-couleur:has(:checked) { color: var(--or); } .une-couleur:has(:checked) i { outline: 2px solid var(--or); outline-offset: 2px; }
+#ses-couleurs.eteint { opacity: .4; pointer-events: none; } #essayer-des { margin-right: auto; }
+@media (max-width: 700px) { .mes-des { grid-template-columns: repeat(2, minmax(0, 1fr)); } .un-jeu img { max-width: 5.4rem; } }
+.un-jeu:has(:disabled) { opacity: .45; cursor: default; }
+/* Des dés roulent : le panneau et son bouton s'effacent presque, pour qu'on les voie passer derrière. */
+.plateau, .des-ouvrir { transition: opacity .25s; } .des-sur-table .plateau { opacity: .22; transition: none; } .des-sur-table .des-ouvrir { opacity: .4; transition: none; }

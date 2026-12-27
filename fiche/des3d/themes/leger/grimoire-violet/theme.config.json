@@ -1,0 +1,17 @@
+{
+  "name": "Le Grimoire — Améthyste et or pâle",
+  "systemName": "grimoire-violet",
+  "author": "Bones & Blades",
+  "version": 0.1,
+  "meshName": "d20-grimoire",
+  "meshFile": "d20-grimoire.json",
+  "material": {
+    "type": "standard",
+    "diffuseTexture": "couleur.webp",
+    "diffuseLevel": 1.28,
+    "specularTexture": "brillance.webp"
+  },
+  "diceAvailable": [
+    "d20"
+  ]
+}

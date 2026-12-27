@@ -1,0 +1,20 @@
+// Sur le fil : une fleur pousse dans l'orbite d'un vieux crâne, à l'aube.
+#define CAM vec3(.5, .35, 5.)
+#define CIBLE vec3(0., .12, 0.)
+#define FOCALE 2.85
+#define SOLEIL vec3(.75, .65, .5)
+#define SOLEILC vec3(2.1, 1.55, 1.)
+#define CIEL vec3(.35, .45, .6)
+#define SOL vec3(.22, .24, .12)
+#define CONTRE vec3(1.3, 1.1, .7)
+#define EXPO .82
+#define CERCLE vec3(.62, .6, .62)
+#define BRUME .006
+vec3 cr(vec3 p) { vec3 q = p - vec3(-.02, .02, 0); q.xy *= rot(-.1); q.xz *= rot(-.25); return q; }
+float crane(vec3 q) { vec3 a = vec3(abs(q.x), q.yz); float d = ell(q - vec3(0, .2, -.12), vec3(.6, .58, .68)); d = smin(d, ell(q - vec3(0, -.18, .24), vec3(.36, .36, .32)), .22); d = smin(d, ell(a - vec3(.34, -.1, .28), vec3(.16, .1, .2)), .12); d = smin(d, cap(a, vec3(0, .14, .54), vec3(.33, .13, .38), .06), .1); d = smax(d, -ell(a - vec3(.215, -.03, .5), vec3(.165, .15, .24)), .05); d = smax(d, -ell(vec3(a.x * 1.4 + (q.y + .24) * .5, q.y + .24, q.z - .56), vec3(.09, .12, .16)), .03); float m = ell(q - vec3(0, -.47, .27), vec3(.27, .1, .25)); m = smin(m, cap(a, vec3(.12, -.62, .4), vec3(.38, -.42, .0), .075), .08); d = smin(d, m, .05); float x = clamp(floor(q.x / .075 + .5), -3., 3.); d = min(d, bte(vec3(q.x - x * .075, q.y + .47, q.z - .5 + .035 * x * x * .5), vec3(.031, .085, .035), .02)); return d + .012 * smoothstep(.03, 0., abs(fbm(q * 2.3 + 2.) - .5)); }
+const vec3 F = vec3(-.44, .6, .95);
+vec2 map(vec3 p) { vec3 q = cr(p); vec2 r = vec2(crane(q) * .8, 1.); float g = p.y + .78 - .22 * fbm(vec3(p.xz * 1.6, 1.)); r = U(r, vec2(g * .8, 2.)); vec3 c = p; vec2 id = floor(c.xz * 8.); for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) { vec2 k = id + vec2(i, j); float h = h3(vec3(k, 4.)); vec2 o2 = (k + .5 + .6 * (vec2(h, h3(vec3(k, 8.))) - .5)) / 8.; vec3 b = vec3(o2.x, -.72 + .1 * h, o2.y); r = U(r, vec2(cap2(p, b, b + vec3(.16 * (h - .5), (.1 + .2 * h) * mix(1., .55, smoothstep(.3, 1.2, b.z) * smoothstep(1., .4, abs(b.x))), .08), .017, .002) * .8, 3.)); }
+  vec3 b0 = vec3(-.2, -.04, .42), b1 = vec3(-.44, .2, .92); r = U(r, vec2(smin(cap(p, b0, b1, .02), cap(p, b1, F, .017), .03), 4.)); vec3 l = p - vec3(-.52, .16, .98); l.xy *= rot(.7); r = U(r, vec2(ell(l, vec3(.14, .02, .055)), 4.)); vec3 f = p - F; f.yz *= rot(-.95); float a = atan(f.z, f.x), n = length(f.xz); for (int i = 0; i < 3; i++) { float s = float(i), ph = a + s * .6, k = (fract(ph / 1.2566) - .5) * 1.2566; vec3 e = vec3(cos(k) * n, f.y, sin(k) * n); float R0 = .2 - .055 * s; r = U(r, vec2(ell(e - vec3(R0 * .75, .04 * s + .35 * n * n * (1. + s), 0), vec3(R0 * .75, .022, R0 * .62)) * .7, 5.)); } return U(r, vec2(sph(f - vec3(0, .08, 0), .055), 6.)); }
+Mat matiere(float m, vec3 p, vec3 n) { if (m < 1.5) { vec3 q = cr(p); vec3 c = mix(vec3(.88, .78, .58), vec3(.5, .38, .24), smoothstep(.4, .75, fbm(q * 4.))); c = mix(c, vec3(.32, .4, .17), smoothstep(.5, .7, fbm(q * 3. + 9.)) * smoothstep(.1, .7, n.y) * .9); return Mat(c, .8, 0., vec3(0), .3, 0.); } if (m < 2.5) return Mat(vec3(.2, .24, .09) * (.6 + .8 * fbm(p * 5.)), .95, 0., vec3(0), 0., 0.); if (m < 3.5) return Mat(mix(vec3(.13, .25, .07), vec3(.5, .55, .16), smoothstep(-.7, -.4, p.y)), .8, 0., vec3(0), .8, 0.); if (m < 4.5) return Mat(vec3(.2, .42, .12), .7, 0., vec3(0), .6, 0.); if (m < 5.5) return Mat(mix(vec3(.55, .02, .07), vec3(1., .16, .12), smoothstep(.02, .22, length(p - F))), .6, 0., vec3(.16, .01, .01), .8, 0.); return Mat(vec3(1., .75, .2), .6, 0., vec3(.3, .18, .02), 0., 0.); }
+vec3 fond(vec3 r, vec2 u) { vec3 c = mix(vec3(1.25, .7, .38), vec3(.13, .34, .56), smoothstep(-.08, .2, r.y)); vec2 s = r.xy - vec2(.12, .06); c += vec3(.9, .55, .2) * exp(-6. * length(s)); float a = r.x; for (int i = 0; i < 3; i++) { float f = float(i), h = .05 - .05 * f + .09 * fbm(vec3(a * (6. + 3. * f) + f * 7., f, 1.)); c = mix(c, mix(vec3(.62, .55, .5), vec3(.2, .28, .2), f * .5), smoothstep(.006, -.006, r.y - h)); } return c; }
+vec3 lueur(vec3 p) { vec3 s = p * 2.6, i = floor(s), g = fract(s) - .5, a = vec3(h3(i), h3(i + 5.), h3(i + 9.)) - .5; return vec3(.018, .013, .006) + step(.82, h3(i + 2.)) * vec3(2., 1.5, .5) * smoothstep(.045, 0., length(g - a * .8)); }

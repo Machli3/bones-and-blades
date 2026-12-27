@@ -1,0 +1,63 @@
+/* L'écran du MJ : la table à gauche, son plan de travail à droite. */
+.essai .cote { color: #f1d488; }
+.cote-mj .bandeau { grid-template-columns: auto minmax(0, 1fr) auto; }
+.au-tour { display: flex; align-items: center; gap: 1rem; text-align: right; } .au-tour small { display: block; font: 1rem/1.1 var(--bb-capitales); } .bb .au-tour b { font: 1.4rem/1.1 var(--bb-capitales); color: var(--or); }
+.code b, .tete-groupe b { font-weight: 400; color: var(--or); }
+.code { margin-left: .9rem; }
+.corps-mj { display: grid; grid-template-columns: 23rem minmax(0, 1fr); gap: 0 1.6rem; align-items: start; }
+.la-table { container-type: inline-size; position: sticky; top: calc(var(--haut, 6rem) + .4rem); max-height: calc(100vh - var(--haut, 6rem) - .4rem); overflow-y: auto; margin-inline: -12px; padding: 0 12px 5rem; scrollbar-width: thin; }
+.joueur { padding: .7rem .4rem .5rem; } .joueur + .joueur { border-top: 1px solid color-mix(in srgb, var(--trait) 45%, transparent); } .joueur .tete { display: flex; align-items: baseline; justify-content: space-between; gap: .6rem; } .bloc .joueur h3 { margin: 0; font-size: 1.3rem; } .joueur .choix { justify-content: space-between; align-items: center; margin-top: .2rem; }
+.joueur .pale { line-height: 1.2; } .joueur .tete button { min-height: 1.8rem; padding: 0; } .reperes { display: flex; flex-wrap: wrap; gap: 0 1.1rem; } .bb .reperes b { font: 1.2rem var(--bb-texte); color: var(--or); }
+.cote-mj .onglets [data-ou="table"] { display: none; }
+.cote-mj main .bloc:first-child { margin-top: 1.6rem; }
+
+/* --- Combat --- */
+.ordre-mj { margin: 0 0 1rem; padding: 0; list-style: none; } .ordre-mj > li { display: grid; grid-template-columns: 2.6rem minmax(0, 1fr); gap: .8rem; padding: .6rem .8rem; } .ordre-mj > li + li { border-top: 1px solid color-mix(in srgb, var(--trait) 45%, transparent); }
+.ordre-mj > .actif { background: var(--creux); border: 1.5px solid transparent !important; border-image: var(--t-doux-or) 11 / 11px / 0 stretch !important; }
+.bb .ordre-mj .init { font: 1.6rem/1.2 var(--bb-texte); text-align: center; } .ordre-mj .tete { display: flex; align-items: center; gap: .8rem; } .ordre-mj .tete .nom { font: 1.3rem/1.2 var(--bb-capitales); } .ordre-mj .ennemi .tete .nom { color: var(--sang); } .ordre-mj .oter { margin-left: auto; min-width: 2.5rem; min-height: 2.2rem; font-size: 1.3rem; }
+.mort-monstre { opacity: .6; } .mort-monstre .tete .nom { text-decoration: line-through; }
+.vie-monstre { display: grid; grid-template-columns: minmax(6rem, 1fr) auto; align-items: center; gap: .9rem; }
+.coups { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; } .bb .coups input { width: 4.5rem; min-height: 2.5rem; text-align: center; } .coups .moins { color: var(--sang); } .coups .plus { color: var(--reussite); } .coups .puce, .attaques-monstre .puce { min-height: 2.5rem; }
+.actions-monstre { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .4rem 1.6rem; } .attaques-monstre { display: flex; flex-wrap: wrap; gap: .4rem 1.6rem; } .attaques-monstre > span { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; } .bb .attaques-monstre b { font: inherit; }
+.planche-monstre { columns: 3; } .planche-monstre label { break-inside: avoid; }
+
+/* --- La banque --- */
+.sens { align-items: center; } .avec-apercu { display: flex; align-items: center; gap: 1.2rem; margin-bottom: .6rem; } #apercu-mj .image svg, #apercu-mj .photo { width: 7rem; height: 7rem; }
+#objets-jeu { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 0 1rem; height: 46dvh; align-content: start; overflow-y: auto; margin-top: .7rem; padding-right: .6rem; scrollbar-width: thin; } #quel-objet { width: 100%; } .rayons { margin-top: .6rem; }
+.du-jeu { border-bottom: 1px solid color-mix(in srgb, var(--trait) 45%, transparent); } .du-jeu summary { min-height: 3.4rem; gap: .7rem; } .du-jeu .image svg { width: 2.8rem; height: 2.8rem; } .du-jeu summary .pale { margin-left: auto; text-align: right; } .du-jeu > p { padding: 0 0 .7rem; } #objets-jeu > button { margin-top: .45rem; min-height: 2.5rem; } #objets-jeu .suite { grid-column: 1 / -1; justify-self: center; }
+#notes-mj { width: 100%; }
+
+/* --- La fiche d'un joueur, à lire --- */
+.chiffres-mj, .scores-mj { display: grid; grid-template-columns: repeat(auto-fit, minmax(6.4rem, 1fr)); gap: .6rem; margin: .9rem 0; text-align: center; } .chiffres-mj small, .scores-mj small { display: block; font: 1rem/1.2 var(--bb-capitales); } .bb .chiffres-mj b, .bb .scores-mj b { display: block; font: 1.6rem/1.2 var(--bb-texte); color: var(--or); }
+.scores-mj span { padding: .4rem .2rem; border: 1.5px solid transparent; border-image: var(--t-doux-petit) 11 / 11px / 0 stretch; } .scores-mj i, .scores-mj em { display: block; font-style: normal; } .scores-mj em { opacity: .78; } .scores-mj em.oui { opacity: 1; color: var(--or); }
+
+@media (max-width: 1160px) { .corps-mj { grid-template-columns: 18rem minmax(0, 1fr); gap: 0 1.2rem; } }
+@media (max-width: 960px) {
+    .corps-mj { display: block; } .la-table { position: static; max-height: none; padding-bottom: 0; } .cote-mj .onglets [data-ou="table"] { display: flex; } .cote-mj .bandeau { padding-block: .6rem; } .cote-mj .onglets span { font-size: .9rem; }
+}
+@media (max-width: 620px) {
+    .code { display: block; margin: 0; } .au-tour { gap: .6rem; } .bb .au-tour b { font-size: 1.1rem; } .au-tour small { font-size: .9rem; } .cote-mj .bandeau { gap: .6rem; } .au-tour .bb-btn { padding-inline: .7rem; }
+    .ordre-mj > li { grid-template-columns: 2rem minmax(0, 1fr); gap: .5rem; padding-inline: .4rem; } .planche-monstre { columns: 2; } .avec-apercu { align-items: flex-start; } #apercu-mj .image svg, #apercu-mj .photo { width: 5rem; height: 5rem; }
+    .bb .du-jeu summary { display: grid; grid-template-columns: auto 1fr; gap: 0 .6rem; padding: .3rem 0; } .du-jeu summary::before { display: none; } .du-jeu summary .image { grid-row: span 2; } .du-jeu summary .nom { align-self: end; line-height: 1.15; } .du-jeu summary .pale { margin: 0; text-align: left; align-self: start; font-size: .98rem; } #objets-jeu > button { padding-inline: .6rem; max-width: 6.5rem; }
+}
+
+/* --- Ajouter et gérer des joueurs --- */
+.vide-table { padding: .4rem .4rem 1rem; } .gerer-pj { display: flex; flex-wrap: wrap; gap: .4rem 1.4rem; margin-top: 1.2rem; } .bb label.bb-lien { display: inline-flex; align-items: center; } .choix-fichier { display: inline-flex; align-items: center; } .choix-fichier:focus-within { outline: 2px dashed var(--or); outline-offset: 3px; }
+.suivi-don { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: .2rem .9rem; } .bb .chiffres-mj b.long { font-size: 1.05rem; line-height: 1.3; }
+.ajout-joueur { margin: .7rem .4rem; } .joueur.le-butin { border-top: 1px solid color-mix(in srgb, var(--trait) 45%, transparent); } .la-seance .tete { flex-wrap: wrap; } .la-seance .tete button { white-space: nowrap; }
+
+/* --- Mes tables --- */
+.mes-tables { max-width: 70rem; margin: 0 auto; padding: 1.6rem 1rem 6rem; } .grille-tables { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr)); gap: 2rem 1.6rem; }
+main.mes-tables .une-table.bloc { display: flex; flex-direction: column; margin: 0 !important; padding: 1.4rem 1.2rem 1rem; text-align: left; } .bb .une-table p { margin: 0 0 .3rem; overflow-wrap: anywhere; } .gestes-table { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-top: auto !important; padding-top: .7rem; } .nouvelle-table { margin-top: 1.6rem; text-align: center; }
+main.mes-tables .une-table.bloc { padding-top: 0; } main.mes-tables .une-table.bloc > h2 { position: relative; inset: auto; align-self: flex-start; margin: -.9rem 0 .5rem -.4rem; }      /* un nom sur deux lignes pousse la suite au lieu de la cacher */
+.cote-mj .qui p .bb-lien + .bb-lien { margin-left: .9rem; } .mes-persos { margin-top: 1.2rem; }
+
+/* --- Les rencontres prêtes --- */
+.les-rencontres { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); gap: 1rem; margin-top: .8rem; }
+.rencontre { display: flex; flex-direction: column; padding: .8rem 1rem .5rem; border: 1.5px solid transparent; border-image: var(--t-doux-petit) 11 / 11px / 0 stretch; } .rencontre .tete { display: flex; align-items: baseline; justify-content: space-between; gap: .8rem; } .bb .rencontre h3 { margin: 0; overflow-wrap: anywhere; } .bb .rencontre p { margin: .3rem 0 0; overflow-wrap: anywhere; } .rencontre .choix { margin: auto 0 0; padding-top: .7rem; }
+.compteur { display: inline-flex; align-items: center; gap: .5rem; flex: none; } .compteur b { min-width: 1.6rem; text-align: center; }
+.jauge { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 5px; margin: .5rem 0; padding: 0; list-style: none; } .jauge li { --n: transparent; text-align: center; opacity: .75; }
+.jauge li::before { content: ''; display: block; height: .8rem; margin-bottom: .25rem; border: 1.5px solid var(--trait); border-radius: 7px 3px 6px 4px / 4px 6px 3px 7px; background: var(--t-hachures), var(--n); } .jauge li:not(.plein)::before { background: none; opacity: .6; }
+.jauge .n0 { --n: var(--reussite); } .jauge .n1 { --n: #b98a2c; } .jauge .n2 { --n: #b8622a; } .jauge .n3 { --n: var(--sang); } .jauge .ici { opacity: 1; color: var(--or); }
+.bb .dit-difficulte { margin: .7rem 0 0; } .dit-difficulte b { font: 1.3rem/1.2 var(--bb-capitales); color: var(--or); } .autre-groupe { max-width: 24rem; } .editeur-rencontre textarea { width: 100%; } .fin-rencontre { align-items: center; margin-top: 1rem; }
+.butin-attendu { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1rem; } .bb .butin-attendu p { flex: 1 1 14rem; margin: 0; } .editeur-rencontre .range + .choix { margin-top: .8rem; } #rencontres { scroll-margin-top: calc(var(--haut, 6rem) + 1.4rem); }

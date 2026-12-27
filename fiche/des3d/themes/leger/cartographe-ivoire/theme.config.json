@@ -1,0 +1,17 @@
+{
+  "name": "Le Cartographe — Carte ancienne",
+  "systemName": "cartographe-ivoire",
+  "author": "Bones & Blades",
+  "version": 0.1,
+  "meshName": "d20-cartographe",
+  "meshFile": "d20-cartographe.json",
+  "material": {
+    "type": "standard",
+    "diffuseTexture": "couleur.webp",
+    "diffuseLevel": 1.12,
+    "specularTexture": "brillance.webp"
+  },
+  "diceAvailable": [
+    "d20"
+  ]
+}

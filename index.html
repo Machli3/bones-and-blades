@@ -1,0 +1,987 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <!-- Refuse tout code caché dans un texte (pack, fiche ou table venus de quelqu'un d'autre). -->
+    <meta http-equiv="Content-Security-Policy" content="script-src-attr 'none'; object-src 'none'; base-uri 'none'">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bones &amp; Blades — fiche de personnage D&amp;D 5e en français</title>
+    <!-- Référencement et aperçu de partage (LOT 9.3). Si le site change
+         de domaine : python tools/changer-adresse.py https://nouvelle-adresse/ -->
+    <meta name="description" content="Fiche de personnage D&amp;D 5e en français qui calcule pour toi : dés 3D, règles 2014 et 2024, sorts, sac, carte de héros. Gratuite, même hors ligne.">
+    <link rel="canonical" href="https://bones-and-blades.fr/">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Bones &amp; Blades">
+    <meta property="og:locale" content="fr_FR">
+    <meta property="og:url" content="https://bones-and-blades.fr/">
+    <meta property="og:title" content="Bones &amp; Blades — ta fiche de personnage D&amp;D 5e">
+    <meta property="og:description" content="Une fiche qui calcule pour toi, des dés en 3D, les règles 2014 et 2024 en français et une carte de héros à partager. Gratuite, même hors ligne.">
+    <meta property="og:image" content="https://bones-and-blades.fr/fiche/partage/partage.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Bones &amp; Blades : une fiche de personnage D&amp;D 5e, ses dés et sa carte de héros">
+    <meta name="twitter:card" content="summary_large_image">
+    <!-- PWA : installable sur mobile / bureau (manifest + service worker « réseau d'abord ») -->
+    <link rel="manifest" href="manifest.webmanifest">
+    <meta name="theme-color" content="#7A2828">
+    <link rel="icon" href="fiche/partage/favicon.ico" sizes="16x16 32x32 48x48">
+    <link rel="icon" type="image/svg+xml" href="fiche/partage/crane.svg">
+    <link rel="apple-touch-icon" href="fiche/partage/icone-180.png">
+    <!-- Écran de démarrage : Android le compose seul depuis le manifest (name +
+         background_color + icône 512 « maskable »). Ces 3 balises font l'équivalent sur iOS. -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Bones &amp; Blades">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style-modele.css">
+    <link rel="stylesheet" href="style-menu.css">
+    <link rel="stylesheet" href="style-decor.css">
+    <link rel="stylesheet" href="style-vitrine.css">
+    <link rel="stylesheet" href="style-connexion.css">
+    <link rel="stylesheet" href="fiche/traits.css">
+    <link rel="stylesheet" href="style-accueil.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Cinzel+Decorative:wght@700&family=Lora:ital,wght@0,400;0,700;1,400&family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&display=swap" rel="stylesheet">
+    <!-- Les scripts de la fin de page, demandés tout de suite et tous ensemble : sans ça, ils arrivent un par un. -->
+    <link rel="preload" as="script" href="toasts.js">
+    <link rel="preload" as="script" href="charger.js">
+    <link rel="preload" as="script" href="auth.js">
+    <link rel="preload" as="script" href="effets.js">
+    <link rel="preload" as="script" href="srd-data.js">
+    <link rel="preload" as="script" href="edition.js">
+    <link rel="preload" as="script" href="srd-autocomplete.js">
+    <link rel="preload" as="script" href="calcul.js">
+    <link rel="preload" as="script" href="accueil-persos.js">
+    <link rel="preload" as="script" href="script.js">
+    <link rel="preload" as="script" href="armor.js">
+    <link rel="preload" as="script" href="etats.js">
+    <link rel="preload" as="script" href="menu-imprimer.js">
+    <link rel="preload" as="script" href="menu.js">
+    <link rel="preload" as="script" href="cosmetics.js">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    
+    <!-- (Quill, l'éditeur du journal, et les modules secondaires se chargent à la demande : charger.js, LOT 10) -->
+    <!-- (Three.js retiré le 14 juil. 2026 : il ne servait qu'à l'Atelier de dés, supprimé — ~600 Ko économisés au chargement) -->
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "Bones & Blades",
+        "url": "https://bones-and-blades.fr/",
+        "description": "Fiche de personnage D&D 5e en français qui calcule pour toi : dés 3D, règles 2014 et 2024, sorts, sac, carte de héros.",
+        "applicationCategory": "GameApplication",
+        "operatingSystem": "Web",
+        "inLanguage": "fr",
+        "isAccessibleForFree": true,
+        "image": "https://bones-and-blades.fr/fiche/partage/partage.jpg"
+    }
+    </script>
+    <!-- Sans JavaScript, la vitrine reste lisible (le site, lui, en a besoin). -->
+    <noscript><style>#vitrine-screen { display: block !important; } #loading-screen { display: none !important; }</style></noscript>
+</head>
+<body>
+<script>/* Appelée en coulisses par la nouvelle fiche (fiche/invite.js) : la page reste invisible, seule la fenêtre demandée se montre. */ if (window.parent !== window && /[?&]geste=/.test(location.search)) document.documentElement.classList.add('en-geste'); /* Venue du menu de la fiche (menu.js) : rien ne se montre avant la page demandée. */ if (/[?&]aller=/.test(location.search)) document.documentElement.classList.add('en-route');</script>
+<script>
+// =====================================================
+// Démarrage — avant le tout premier affichage (LOT 6)
+//
+// Ce qui ne peut pas attendre les scripts de la page :
+//   · le thème (clair, sombre ou auto), sinon la page s'afficherait une
+//     fraction de seconde dans le mauvais ton ;
+//   · le confort de lecture (taille du texte, police dyslexie), par appareil ;
+//   · le personnage désigné par l'adresse (?perso=…), pour que le bouton
+//     retour du navigateur ramène à l'accueil ;
+//   · la transition du livre quand on ouvre une fiche ou qu'on la referme.
+// Rien ici ne touche au réseau ni aux données d'une fiche.
+// =====================================================
+(function () {
+    'use strict';
+    const html = document.documentElement, body = document.body;
+    const ls = {
+        get: (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } },
+        set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} },
+        del: (k) => { try { localStorage.removeItem(k); } catch (e) {} }
+    };
+    const calme = () => { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
+    const emettre = (nom, detail) => { try { document.dispatchEvent(new CustomEvent(nom, { detail })); } catch (e) {} };
+
+    // ---------- Thème : clair, sombre ou auto ----------
+    // `dnd-theme-mode` remplace l'interrupteur `dnd-theme-darkmode`, qui reste
+    // écrit pour les versions encore en cache. Sans préférence : un joueur qui a
+    // déjà des personnages sur cet appareil a toujours vu le mode clair, on le
+    // lui garde ; un nouveau joueur suit son appareil.
+    const systeme = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+    const MODES = ['clair', 'sombre', 'auto'];
+    function modeTheme() {
+        let m = ls.get('dnd-theme-mode');
+        if (MODES.includes(m)) return m;
+        const ancien = ls.get('dnd-theme-darkmode');
+        m = ancien === 'true' ? 'sombre' : ancien === 'false' ? 'clair'
+          : (ls.get('dnd-character-list') !== null || ls.get('dnd-active-char') !== null) ? 'clair' : 'auto';
+        ls.set('dnd-theme-mode', m);
+        return m;
+    }
+    const estSombre = () => { const m = modeTheme(); return m === 'sombre' || (m === 'auto' && !!(systeme && systeme.matches)); };
+    function appliquerTheme() { const on = estSombre(); body.classList.toggle('theme-dark', on); return on; }
+    function definirTheme(m) {
+        if (!MODES.includes(m)) return;
+        ls.set('dnd-theme-mode', m);
+        ls.set('dnd-theme-darkmode', String(estSombre()));
+        emettre('theme:change', { mode: m, sombre: appliquerTheme() });
+    }
+    if (systeme) {
+        const suivre = () => {
+            if (modeTheme() !== 'auto') return;
+            ls.set('dnd-theme-darkmode', String(estSombre()));
+            emettre('theme:change', { mode: 'auto', sombre: appliquerTheme() });
+        };
+        if (systeme.addEventListener) systeme.addEventListener('change', suivre);
+        else if (systeme.addListener) systeme.addListener(suivre);
+    }
+
+    // ---------- Confort de lecture (par appareil, jamais à l'impression) ----------
+    const tailleTexte = () => { const t = parseInt(ls.get('dnd-theme-texte'), 10); return t >= 90 && t <= 130 ? t : 100; };
+    const dyslexie = () => ls.get('dnd-theme-dyslexie') === '1';
+    function appliquerConfort() {
+        const t = tailleTexte();
+        if (t === 100) html.style.removeProperty('--taille-texte'); else html.style.setProperty('--taille-texte', t + '%');
+        html.classList.toggle('police-dyslexie', dyslexie());
+    }
+    function definirTexte(v) {
+        const t = Math.round(Math.max(90, Math.min(130, parseInt(v, 10) || 100)) / 5) * 5;
+        if (t === 100) ls.del('dnd-theme-texte'); else ls.set('dnd-theme-texte', String(t));
+        appliquerConfort();
+        emettre('confort:change', { texte: t, dyslexie: dyslexie() });
+    }
+    function definirDyslexie(on) {
+        if (on) ls.set('dnd-theme-dyslexie', '1'); else ls.del('dnd-theme-dyslexie');
+        appliquerConfort();
+        emettre('confort:change', { texte: tailleTexte(), dyslexie: !!on });
+    }
+
+    // ---------- Le personnage de l'adresse ----------
+    // `?perso=<id>` désigne la fiche ouverte. Le stockage (`dnd-active-char`)
+    // reste ce que lit le reste du site : on l'accorde ici à l'adresse, sauf au
+    // rechargement, où il fait foi (plusieurs gestes changent de fiche, puis
+    // rechargent). Un identifiant absent de la liste des personnages est ignoré :
+    // ouvrir une fiche dont les données ne sont pas sur l'appareil enverrait des
+    // valeurs vides au cloud.
+    const PARAM = 'perso';
+    function persoConnu(id) {
+        if (!id || !/^[\w-]{1,80}$/.test(id)) return false;
+        try {
+            const liste = JSON.parse(ls.get('dnd-character-list') || '[]');
+            return Array.isArray(liste) && liste.some(c => c && c.id === id);
+        } catch (e) { return false; }
+    }
+    function adresse(id) {
+        const u = new URL(location.href);
+        if (id) { u.searchParams.set(PARAM, id); u.searchParams.set('ancienne', '1'); } else { u.searchParams.delete(PARAM); u.searchParams.delete('ancienne'); }
+        return u.pathname + u.search + u.hash;
+    }
+    function typeNavigation() {
+        try { const n = performance.getEntriesByType('navigation')[0]; if (n && n.type) return n.type; } catch (e) {}
+        return 'navigate';
+    }
+    /** La fiche s'ouvre maintenant dans fiche/index.html. Ici, seule l'adresse avec « ancienne=1 »
+     *  montre encore l'ancienne : pour créer un personnage, monter de niveau, imprimer, exporter. */
+    const nouvelleAdresse = (id) => 'fiche/index.html?perso=' + encodeURIComponent(id);
+    function resoudrePerso(type) {
+        let demande = null, ancienne = false;
+        try { const q = new URLSearchParams(location.search); demande = q.get(PARAM); ancienne = q.get('ancienne') === '1'; } catch (e) {}
+        if (!ancienne) { ls.del('dnd-active-char'); if (demande && persoConnu(demande)) { location.replace(nouvelleAdresse(demande)); } demande = null; }
+        if (type !== 'reload') {
+            if (demande) { if (persoConnu(demande)) ls.set('dnd-active-char', demande); else ls.del('dnd-active-char'); }
+            else if (type === 'back_forward') ls.del('dnd-active-char');
+        }
+        const actif = ls.get('dnd-active-char') || '';
+        const voulue = adresse(actif);
+        if (voulue !== location.pathname + location.search + location.hash) {
+            try { history.replaceState(history.state, '', voulue); } catch (e) {}
+        }
+        html.setAttribute('data-perso', actif);
+        return actif;
+    }
+
+    // ---------- La transition du livre ----------
+    // L'écran de chargement recouvre la page pendant l'envoi et la navigation :
+    // plus de page blanche entre l'accueil et la fiche. `preparer` (facultatif)
+    // s'exécute pendant ce temps — l'envoi de la file de synchro, par exemple.
+    const PHRASES = [
+        'On aiguise les épées…', 'Le barde accorde son luth. Encore.', 'On dépoussière ton grimoire…',
+        'Le MJ cache ses notes derrière son écran.', 'On compte les pièces de cuivre, une par une.',
+        'Le nain réclame une chope avant de partir.', 'On range les parchemins par ordre alphabétique… presque.',
+        'L’elfe a encore perdu la notion du temps.', 'Le roublard jure qu’il n’a rien pris.',
+        'On déroule la carte… à l’envers.', 'Le paladin polit son armure. Minutieusement.',
+        'Le magicien relit la liste des composantes.', 'Le druide discute avec une plante verte.',
+        'On allume les torches du donjon.', 'Le clerc prie pour que le réseau tienne.',
+        'Le rôdeur suit la piste du chargement.', 'L’occultiste relit les petites lignes de son pacte.',
+        'Le moine médite sur la barre de progression.', 'L’ensorceleur jure que c’était voulu.',
+        'Le guerrier attend son tour avec impatience.', 'On vérifie l’encombrement de ton sac.',
+        'On recoud la bourse percée.', 'Initiative ! Tout le monde lance… sauf la page.',
+        'Les dés prennent leur élan.', 'On nourrit le familier avant de partir.',
+        'L’aubergiste prépare la note. Salée.', 'Le barbare cherche la porte. Il a trouvé le mur.',
+        'On relit la règle de la lutte. Courage.', 'Une potion de soins, et on repart.',
+        'Les runes s’illuminent une à une.', 'Le halfelin entame son second petit-déjeuner.',
+        'On négocie avec le garde de la ville.', 'La lanterne sourde refuse de s’allumer.',
+        'On cire les bottes pour la longue route.'
+    ];
+    function phrase() {
+        const el = document.getElementById('chargement-phrase');
+        if (!el) return;
+        let i = Math.floor(Math.random() * PHRASES.length);
+        if (PHRASES[i] === el.textContent) i = (i + 1) % PHRASES.length;
+        el.textContent = PHRASES[i];
+    }
+    function nettoyerTransition() {
+        const ecran = document.getElementById('loading-screen');
+        if (ecran && ecran.classList.contains('est-transition')) {
+            ecran.classList.remove('est-transition', 'est-ouverture', 'est-fermeture');
+            ecran.classList.add('hidden');
+        }
+    }
+    /** `nouvelle` : ouvre la nouvelle fiche au lieu de l'ancienne. */
+    function aller(id, preparer, nouvelle) {
+        const cible = nouvelle ? nouvelleAdresse(id) : adresse(id || '');
+        try { sessionStorage.setItem('bnb-transition', id ? 'ouvre' : 'ferme'); } catch (e) {}
+        const ecran = document.getElementById('loading-screen');
+        if (ecran) {
+            phrase();
+            ecran.classList.remove('hidden', 'est-ouverture', 'est-fermeture');
+            ecran.classList.add('est-transition', id ? 'est-ouverture' : 'est-fermeture');
+        }
+        const pause = new Promise(ok => setTimeout(ok, ecran && !calme() && !document.hidden ? 460 : 0));
+        const travail = Promise.resolve().then(() => (typeof preparer === 'function' ? preparer() : null)).catch(() => {});
+        Promise.all([pause, travail]).then(() => location.assign(cible));
+    }
+
+    // ---------- Le visiteur (LOT 9.3) ----------
+    // Aucune session gardée sur l'appareil, et pas de retour de connexion dans
+    // l'adresse (lien de mot de passe, Discord, Google) : c'est un visiteur. Qui
+    // découvre le site voit la vitrine ; qui a déjà un compte ici, ou arrive par
+    // le lien d'une tombe, va droit à la connexion. auth.js suit le même avis
+    // quand Supabase a répondu.
+    function aSession() {
+        try { return Object.keys(localStorage).some(k => /^sb-.+-auth-token$/.test(k)); } catch (e) { return false; }
+    }
+    const retourConnexion = /(^|[#&?])(access_token|refresh_token|error|error_code|code|type)=/.test(location.hash + '&' + location.search);
+    const visiteur = !aSession() && !retourConnexion;
+    function ecranVisiteur() {
+        const vitrine = document.getElementById('vitrine-screen');
+        return (!vitrine || ls.get('dnd-theme-deja-connecte') === '1') ? 'login-screen' : 'vitrine-screen';
+    }
+    /** Appelé juste après le balisage de la vitrine : elle s'affiche avant les scripts de la page. */
+    function montrerVitrine() {
+        if (!visiteur || ecranVisiteur() !== 'vitrine-screen') return;
+        const chargement = document.getElementById('loading-screen');
+        if (chargement) chargement.classList.add('hidden');
+        document.getElementById('vitrine-screen').classList.remove('hidden');
+    }
+    if (visiteur) body.classList.add('est-visiteur');
+
+    // Une image de la vitrine qui ne vient pas (hors ligne sans cache, fichier absent
+    // du serveur) ne laisse pas de cadre vide : sa place s'efface. L'écouteur est posé
+    // ici, avant la vitrine elle-même, pour n'en manquer aucune.
+    document.addEventListener('error', (e) => {
+        const img = e.target;
+        if (!img || img.tagName !== 'IMG' || !img.closest) return;
+        const place = img.closest('#vitrine-screen .vit-fiche, #vitrine-screen .vit-galerie li');
+        if (place) place.classList.add('est-absente');
+    }, true);
+
+    appliquerTheme();
+    appliquerConfort();
+    let arrivee = null;
+    try { arrivee = sessionStorage.getItem('bnb-transition'); sessionStorage.removeItem('bnb-transition'); } catch (e) {}
+    if (arrivee === 'ouvre' || arrivee === 'ferme') {
+        html.classList.add('arrivee-' + arrivee);
+        document.addEventListener('screen:change', function fin(e) {
+            const id = e.detail && e.detail.id;
+            if (id !== 'app-screen' && id !== 'home-screen' && id !== 'login-screen') return;
+            document.removeEventListener('screen:change', fin);
+            setTimeout(() => html.classList.remove('arrivee-ouvre', 'arrivee-ferme'), 700);
+        });
+    }
+    // Personnage tout neuf : l'écran d'attente reste jusqu'à l'assistant, on ne voit pas l'ancienne fiche passer.
+    if (resoudrePerso(typeNavigation()) && !visiteur && ls.get('dnd-pj-wizard-pending')) {
+        html.classList.add('creation');
+        setTimeout(() => html.classList.remove('creation'), 9000);
+    }
+    // Page rendue par le cache d'historique (retour, avancer) : ses scripts ne se
+    // relancent pas. On retire le voile du départ, et si la page ne montre pas le
+    // personnage que désigne son adresse, on la recharge.
+    window.addEventListener('pageshow', (e) => {
+        if (!e.persisted) return;
+        const avant = html.getAttribute('data-perso') || '';
+        nettoyerTransition();
+        if (resoudrePerso('back_forward') !== avant) location.reload();
+    });
+
+    window.Demarrage = {
+        modeTheme, estSombre, definirTheme, appliquerTheme,
+        tailleTexte, dyslexie, definirTexte, definirDyslexie,
+        adresse, aller, phrase,
+        phrases: () => PHRASES.slice(),
+        ecranVisiteur, montrerVitrine,
+        visiteur: () => visiteur
+    };
+})();
+</script>
+
+<div id="loading-screen" class="auth-fullscreen chargement" role="status" aria-live="polite">
+    <div class="auth-card chargement-carte">
+        <svg class="chargement-d20" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+            <polygon class="d20-face" points="50,4 90,27 90,73 50,96 10,73 10,27"/>
+            <path class="d20-arete" d="M50 25 L74 66 L26 66 Z M50 4 L50 25 M10 27 L50 25 M90 27 L50 25 M10 27 L26 66 M10 73 L26 66 M90 27 L74 66 M90 73 L74 66 M50 96 L26 66 M50 96 L74 66"/>
+            <text x="50" y="57" text-anchor="middle">20</text>
+        </svg>
+        <h2 class="chargement-titre">Chargement…</h2>
+        <p class="chargement-phrase" id="chargement-phrase">Les dés prennent leur élan.</p>
+    </div>
+</div>
+<script>window.Demarrage && window.Demarrage.phrase();</script>
+
+<!-- =====================================================
+     Vitrine — la page d'accueil publique (LOT 9.3, vitrine.js)
+     Pour qui découvre le site sans compte. Tout est dans la page : lisible par
+     les moteurs de recherche, et affiché avant les scripts. Aucune condition de
+     style ou de secret n'y figure.
+     ===================================================== -->
+<div id="vitrine-screen" class="screen-view vitrine no-print hidden">
+    <div class="vit-page">
+        <header class="vit-haut">
+            <span class="vit-marque"><img src="IMG/logo-192.png" alt="" width="40" height="40">Bones &amp; Blades</span>
+            <button type="button" class="vit-lien" data-vitrine="connexion">Se connecter</button>
+        </header>
+
+        <section class="vit-une">
+            <h1 id="vit-titre" tabindex="-1">Un gobelin vient de surgir.</h1>
+            <p class="vit-accroche">Choisis un héros et frappe. La fiche fait les calculs, tu joues. C’est tout le principe de Bones &amp; Blades, en français, pour D&amp;D 5e et 5.5e.</p>
+        </section>
+
+        <!-- Le mini combat : des héros d'exemple, rien n'est enregistré (vitrine.js). -->
+        <section class="vit-arene vit-cadre" aria-label="Essayer : un combat d’exemple">
+            <div class="vit-heros">
+                <div class="vit-choix" role="group" aria-label="Choisir un héros">
+                    <button type="button" class="vit-jeton" data-vitrine="heros" data-heros="brom" aria-pressed="true"><span>B</span>Brom</button>
+                    <button type="button" class="vit-jeton" data-vitrine="heros" data-heros="elowen" aria-pressed="false"><span>E</span>Elowen</button>
+                    <button type="button" class="vit-jeton" data-vitrine="heros" data-heros="selene" aria-pressed="false"><span>S</span>Sélène</button>
+                </div>
+                <p class="vit-classe" id="vit-classe">Barbare de niveau 1</p>
+                <label class="vit-niveau" for="vit-niveau">Monte son niveau : <b id="vit-niveau-val">1</b></label>
+                <input type="range" id="vit-niveau" min="1" max="20" value="1">
+                <dl class="vit-chiffres">
+                    <div class="vit-rond"><dt>Points de vie</dt><dd id="vit-pv">15</dd></div>
+                    <div class="vit-rond"><dt>Armure</dt><dd id="vit-ca">14</dd></div>
+                    <div class="vit-rond"><dt>Attaque</dt><dd id="vit-att">+5</dd></div>
+                </dl>
+                <p class="vit-arme" id="vit-arme">Grande hache · 1d12+3 dégâts</p>
+            </div>
+
+            <div class="vit-monstre">
+                <svg id="vit-gobelin" viewBox="0 0 200 180" role="img" aria-label="Un gobelin">
+                    <path d="M62 66C40 58 22 40 14 24C34 28 52 34 68 46M138 66C160 58 178 40 186 24C166 28 148 34 132 46"/>
+                    <path d="M66 52C76 30 124 28 136 52C148 74 138 108 100 116C62 108 52 74 66 52Z"/>
+                    <path class="vit-yeux" d="M74 68L92 74M126 68L108 74M82 76L84 79M118 76L116 79"/>
+                    <path d="M97 80L93 92L103 92M78 98C92 108 110 108 124 96M86 101L89 108L93 103M109 103L113 108L116 100"/>
+                    <path d="M74 112L60 170L84 170L92 138L108 138L116 170L140 170L126 112M70 122L40 138L30 120M130 122L158 130L176 92M168 94L186 98"/>
+                </svg>
+                <p class="vit-barre-nom">Gobelin teigneux · armure <span id="vit-ca-monstre">13</span></p>
+                <div class="vit-barre"><i id="vit-barre"></i></div>
+                <p class="vit-barre-pv"><span id="vit-pv-monstre">14 / 14</span> points de vie</p>
+            </div>
+
+            <div class="vit-action">
+                <button type="button" class="vit-btn vit-btn-plein" id="vit-frapper" data-vitrine="frapper">Frapper</button>
+                <p id="vit-journal" class="vit-journal" role="status">Il te regarde. Il attend. À toi.</p>
+                <button type="button" class="vit-btn vit-victoire" data-vitrine="inscription" hidden>Créer mon propre héros</button>
+            </div>
+        </section>
+
+        <h2>Ce que ta fiche fait pour toi</h2>
+        <ol class="vit-sommaire">
+            <li><strong>Elle te guide</strong><span>Un assistant crée ton personnage pas à pas, avec les règles de 2014 ou de 2024.</span></li>
+            <li><strong>Elle lance les dés</strong><span>Des dés en 3D, l’avantage, le désavantage et l’historique de tes jets.</span></li>
+            <li><strong>Elle tient le compte</strong><span>Bonus, sorts, sac, effets en cours, plusieurs classes à la fois.</span></li>
+            <li><strong>Elle accepte tes inventions</strong><span>Tes sorts, tes objets et tes créations à côté des règles officielles libres.</span></li>
+            <li><strong>Elle reste à toi</strong><span>Export et import de tes fiches, impression, et ça s’ouvre même sans réseau.</span></li>
+        </ol>
+        <p class="vit-centre"><button type="button" class="vit-btn" data-vitrine="regles">Feuilleter les règles sans compte</button></p>
+
+        <h2>Sur la table, dans la poche</h2>
+        <p>Téléphone, tablette ou ordinateur : ton héros te suit avec ton compte.</p>
+        <ul class="vit-appareils">
+            <li>
+                <svg viewBox="0 0 120 90" aria-hidden="true"><path d="M44 5C56 4 68 6 78 5L81 9C80 34 82 60 80 83L76 86C66 85 54 87 45 85L42 81C43 56 41 32 42 8ZM54 11L68 10M57 79L66 79M50 24L72 23M50 34L67 34M50 44L71 43"/></svg>
+                <strong>Téléphone</strong><span>En pleine partie, d’une main.</span>
+            </li>
+            <li>
+                <svg viewBox="0 0 120 90" aria-hidden="true"><path d="M20 9C48 7 76 10 100 8L104 13C103 34 105 56 103 78L98 82C72 80 45 83 21 81L17 76C18 54 16 34 17 12ZM30 24L56 23M30 34L52 34M30 44L55 43M66 24C76 22 90 23 91 25L90 66C82 68 72 66 66 67ZM56 74L65 74"/></svg>
+                <strong>Tablette</strong><span>La fiche entière sur la table.</span>
+            </li>
+            <li>
+                <svg viewBox="0 0 120 90" aria-hidden="true"><path d="M18 8C46 6 74 9 101 7L104 11C103 28 105 46 103 61C74 63 46 60 17 62C18 44 16 26 18 8ZM4 72C40 70 80 73 116 71L109 81C76 83 44 80 11 82ZM30 22L54 21M30 32L50 32M64 21L91 22M64 31L84 31M30 48L90 47"/></svg>
+                <strong>Ordinateur</strong><span>Pour préparer son héros au calme.</span>
+            </li>
+        </ul>
+
+        <footer class="vit-pied">
+            <p class="vit-pied-appel">La table t’attend.</p>
+            <button type="button" class="vit-btn vit-btn-plein" data-vitrine="inscription">Créer mon compte</button>
+            <p class="vit-gratuit">Gratuit, sans publicité, sans carte bancaire.</p>
+            <p class="vit-marques">Bones &amp; Blades n’est ni édité, ni approuvé par Wizards of the Coast. Dungeons &amp; Dragons et D&amp;D sont des marques de Wizards of the Coast LLC.</p>
+        </footer>
+    </div>
+</div>
+<script>window.Demarrage && window.Demarrage.montrerVitrine();</script>
+<!-- vitrine.js ne vient que pour un visiteur : charger.js le demande (LOT 10). -->
+
+<!-- =====================================================
+     La connexion : la porte de la taverne (style-connexion.css, auth.js).
+     Les titres et les quatre formulaires changent avec AuthEcran.onglet().
+     ===================================================== -->
+<div id="login-screen" class="bb cnx hidden">
+    <div class="cnx-page">
+        <header class="cnx-haut">
+            <span class="cnx-marque"><img src="IMG/logo-192.png" alt="" width="40" height="40">Bones &amp; Blades</span>
+            <button type="button" id="btn-decouvrir" class="bb-lien" data-vitrine="decouvrir">Retour à l’accueil</button>
+        </header>
+
+        <div class="cnx-salle">
+            <div class="cnx-porte" aria-hidden="true">
+                <svg viewBox="0 0 260 380" focusable="false">
+                    <path d="M22 374C20 300 24 210 21 130C24 58 74 14 131 12C190 14 236 60 239 130C237 214 241 300 238 374"/>
+                    <path d="M36 374C35 300 38 214 35 134C38 72 82 30 130 27C180 29 221 74 225 134C223 214 227 300 224 374M8 375C80 372 180 377 252 374"/>
+                    <path class="cnx-fin" d="M82 44C80 60 82 72 81 82M81 198C83 260 80 320 82 373M130 28C131 50 129 66 130 82M130 198C128 250 132 320 130 373M178 43C180 58 178 70 179 82M179 198C177 262 181 320 178 373M52 150C53 170 51 190 52 214M205 262C206 284 204 300 206 318M104 300C105 318 103 334 104 350M155 224C156 238 154 250 155 262"/>
+                    <path d="M36 222C80 219 116 224 152 221L160 228L152 235C116 233 80 236 36 234M36 326C80 323 116 328 152 325L160 332L152 339C116 337 80 340 36 338"/>
+                    <path d="M50 228h.1M84 228h.1M118 228h.1M50 332h.1M84 332h.1M118 332h.1" stroke-width="5"/>
+                    <path d="M197 236C188 236 184 243 185 250C187 258 199 260 205 254C211 247 207 237 197 236M197 230C194 230 193 234 195 236C197 238 201 236 200 232"/>
+                    <path class="cnx-trou" d="M66 82C108 79 152 84 195 81C197 118 194 160 196 198C152 196 108 200 65 197C67 160 64 120 66 82Z"/>
+                    <path class="cnx-fin" d="M72 88C110 86 150 89 189 87C190 120 188 158 190 192C150 190 110 193 71 191C73 156 71 122 72 88"/>
+                    <g class="cnx-gobelin">
+                        <path d="M92 146C84 142 78 134 75 124C84 126 90 130 96 136M168 146C176 142 182 134 185 124C176 126 170 130 164 136"/>
+                        <path d="M95 190C88 168 90 136 104 122C118 110 142 110 156 122C170 136 172 168 165 190M112 119L108 110M130 113L131 104M148 119L153 110"/>
+                        <path class="cnx-yeux" d="M104 142L122 149M156 142L138 149M110 153C112 159 118 159 120 154M140 154C142 159 148 159 150 153M115 155v1M145 155v1"/>
+                        <path class="cnx-paupieres" d="M103 152C108 158 117 158 122 152M138 152C143 158 152 158 157 152"/>
+                        <path d="M127 156L123 170L134 169M108 178C122 187 140 187 153 176M116 181L119 188L123 183M139 183L143 188L146 180"/>
+                    </g>
+                </svg>
+            </div>
+
+            <div class="cnx-accueil">
+                <h1 id="cnx-titre" class="cnx-titre">Qui va là ?</h1>
+                <p id="cnx-sous" class="cnx-sous">Connecte-toi pour retrouver tes personnages.</p>
+                <div id="auth-tabs" class="cnx-onglets">
+                    <button type="button" id="auth-tab-login" class="active" aria-pressed="true">Se connecter</button>
+                    <button type="button" id="auth-tab-register" aria-pressed="false">Créer un compte</button>
+                </div>
+                <div id="auth-message" class="auth-message hidden" role="status"></div>
+            <!-- Discord et Google (LOT 9.2) : chaque bouton n'apparaît qu'une fois son fournisseur activé dans Supabase (auth.js). -->
+            <div id="auth-oauth" class="auth-oauth" hidden>
+                <button type="button" class="auth-oauth-btn auth-oauth-discord" data-oauth="discord" hidden>
+                    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/></svg>
+                    <span>Continuer avec Discord</span>
+                </button>
+                <button type="button" class="auth-oauth-btn auth-oauth-google" data-oauth="google" hidden>
+                    <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+                    <span>Continuer avec Google</span>
+                </button>
+                <p class="auth-ou" aria-hidden="true">ou avec ton adresse e-mail</p>
+            </div>
+                <div id="auth-form-login">
+                    <p class="cnx-champ"><label for="signin-email">Adresse e-mail</label><input type="email" id="signin-email" autocomplete="email"></p>
+                    <p class="cnx-champ"><label for="signin-password">Mot de passe</label><input type="password" id="signin-password" autocomplete="current-password"></p>
+                    <button type="button" id="btn-signin" class="bb-btn bb-btn-plein">Se connecter</button>
+                    <button type="button" id="btn-show-forgot" class="bb-lien">Mot de passe oublié ?</button>
+                </div>
+                <div id="auth-form-register" class="hidden">
+                    <p class="cnx-champ"><label for="signup-email">Adresse e-mail</label><input type="email" id="signup-email" autocomplete="email"></p>
+                    <p class="cnx-champ"><label for="signup-password">Mot de passe</label><input type="password" id="signup-password" placeholder="6 caractères minimum" autocomplete="new-password"></p>
+                    <p class="cnx-champ"><label for="signup-password2">Le même, encore une fois</label><input type="password" id="signup-password2" autocomplete="new-password"></p>
+                    <button type="button" id="btn-signup" class="bb-btn bb-btn-plein">Créer mon compte</button>
+                </div>
+                <div id="auth-form-forgot" class="hidden">
+                    <p class="cnx-champ"><label for="forgot-email">Adresse e-mail</label><input type="email" id="forgot-email" autocomplete="email"></p>
+                    <button type="button" id="btn-send-reset" class="bb-btn bb-btn-plein">Envoyer le lien</button>
+                    <button type="button" id="btn-back-login" class="bb-lien">Retour à la connexion</button>
+                </div>
+                <div id="auth-form-reset" class="hidden">
+                    <p class="cnx-champ"><label for="reset-password">Nouveau mot de passe</label><input type="password" id="reset-password" placeholder="6 caractères minimum" autocomplete="new-password"></p>
+                    <p class="cnx-champ"><label for="reset-password2">Le même, encore une fois</label><input type="password" id="reset-password2" autocomplete="new-password"></p>
+                    <button type="button" id="btn-do-reset" class="bb-btn bb-btn-plein">Changer le mot de passe</button>
+                </div>
+            </div>
+        </div>
+        <footer class="cnx-pied"></footer>
+    </div>
+</div>
+
+<div id="concentration-glow" class="hidden no-print"></div>
+
+<div class="settings-container bb no-print">
+    <button type="button" id="btn-settings-toggle" class="mn-ouvrir" data-dessin="menu" title="Options" aria-label="Ouvrir les options" aria-controls="settings-dropdown" aria-expanded="false"></button>
+    <div class="mn-voile hidden" data-menu-close aria-hidden="true"></div>
+    <div id="settings-dropdown" class="mn hidden" role="dialog" aria-label="Options" data-vue="liste">
+        <header class="mn-tete">
+            <button type="button" class="bb-lien mn-retour">← Options</button>
+            <h2>Options</h2>
+            <button type="button" class="mn-fermer" data-dessin="fermer" data-menu-close aria-label="Fermer les options"></button>
+        </header>
+
+        <nav class="mn-liste" aria-label="Rubriques">
+            <button type="button" data-rubrique="perso" data-dessin="perso">Ce personnage</button>
+            <button type="button" data-rubrique="affichage" data-dessin="affichage">Affichage</button>
+            <button type="button" data-rubrique="couleurs" data-dessin="couleurs">Fond et couleurs</button>
+            <button type="button" data-rubrique="des" data-dessin="des">Dés et cadres</button>
+            <button type="button" data-rubrique="imprimer" data-dessin="imprimer">Imprimer</button>
+            <button type="button" data-rubrique="sauvegardes" data-dessin="coffre">Sauvegardes</button>
+            <button type="button" data-rubrique="aide" data-dessin="aide">Aide et infos</button>
+            <button type="button" data-rubrique="compte" data-dessin="compte">Mon compte</button>
+            <h3>Aller à</h3>
+            <button type="button" data-aller="regles" data-dessin="livre">Règles du jeu</button>
+            <button type="button" data-aller="contenu" data-dessin="plume">Mon contenu</button>
+            <button type="button" data-aller="mj" data-dessin="mj">Écran du MJ</button>
+            <div id="menu-signature" class="mn-signature">Bones &amp; Blades, forgé dé après dé</div>
+        </nav>
+
+        <div class="mn-page">
+            <section id="mn-perso" class="mn-rubrique" hidden>
+                <h2 id="mn-nom">Ce personnage</h2>
+                <button type="button" id="btn-nouvelle-fiche" data-nouvelle-fiche class="mn-ligne mn-action"><span>Ouvrir la nouvelle fiche<small>Le même personnage, avec la nouvelle présentation</small></span></button>
+                <div id="menu-edition-box">
+                    <div class="mn-ligne">
+                        <span>Ses règles<small id="menu-edition-hint">Montée de niveau, recherche et impression les suivent.</small></span>
+                        <span class="mn-choix" role="radiogroup" aria-label="Édition des règles de ce personnage">
+                            <button type="button" class="menu-ed" data-edition="2014" role="radio" aria-checked="false">5e</button>
+                            <button type="button" class="menu-ed" data-edition="2024" role="radio" aria-checked="false">5.5e</button>
+                        </span>
+                    </div>
+                </div>
+                <button type="button" id="btn-menu-seance" class="mn-ligne mn-action"><span>Prochaine séance<small>La date de votre prochaine partie</small></span></button>
+                <button type="button" id="btn-menu-hero-card" class="mn-ligne mn-action"><span>Carte de héros<small>Son portrait en carte à collectionner</small></span></button>
+                <button type="button" id="btn-pj-wizard-replay" class="mn-ligne mn-action"><span>Refaire la création pas à pas<small>Nom, classe, origine, caractéristiques</small></span></button>
+                <button type="button" id="btn-shortcuts" class="mn-ligne mn-action"><span>Raccourcis clavier<small>Voir et changer les touches</small></span></button>
+                <button type="button" id="btn-export-pdf" data-menu-close hidden></button>
+                <button type="button" id="btn-cartes-sorts" data-menu-close hidden></button>
+            </section>
+
+            <section id="mn-affichage" class="mn-rubrique" hidden>
+                <h2>Affichage</h2>
+                <div class="mn-ligne">
+                    <span>Thème<small id="menu-theme-hint">Auto suit le réglage de ton appareil.</small></span>
+                    <span class="mn-choix menu-themes" role="radiogroup" aria-label="Thème">
+                        <button type="button" data-theme-mode="clair" role="radio" aria-checked="false">Papier</button>
+                        <button type="button" data-theme-mode="sombre" role="radio" aria-checked="false">Cuir</button>
+                        <button type="button" data-theme-mode="auto" role="radio" aria-checked="false">Auto</button>
+                    </span>
+                </div>
+                <div class="mn-ligne">
+                    <span>Taille du texte</span>
+                    <span class="mn-choix menu-tailles" role="radiogroup" aria-label="Taille du texte">
+                        <button type="button" data-taille="90" role="radio" aria-checked="false">Petit</button>
+                        <button type="button" data-taille="100" role="radio" aria-checked="false">Normal</button>
+                        <button type="button" data-taille="115" role="radio" aria-checked="false">Grand</button>
+                        <button type="button" data-taille="130" role="radio" aria-checked="false">Énorme</button>
+                    </span>
+                </div>
+                <label class="mn-ligne"><span>Police pour la dyslexie<small>Des lettres plus faciles à distinguer</small></span><input type="checkbox" id="confort-dyslexie"></label>
+                <div data-ancienne-fiche>
+                <h3>Sur la fiche</h3>
+                <label class="mn-ligne"><span>Effets des états<small>Givre du Paralysé, chaînes de l’Entravé…</small></span><input type="checkbox" id="toggle-status-fx" checked></label>
+                <label class="mn-ligne"><span>Bouton des dés</span><input type="checkbox" id="toggle-floating-dice" checked></label>
+                <label class="mn-ligne"><span>Bouton de recherche</span><input type="checkbox" id="toggle-search-btn" checked></label>
+                <label class="mn-ligne hidden" id="menu-vibration"><span>Vibrer sur un 20 ou un 1</span><input type="checkbox" data-vibration checked></label>
+                </div>
+                <p class="mn-aide">Ces réglages ne valent que pour cet appareil.</p>
+            </section>
+
+            <section id="mn-couleurs" class="mn-rubrique" hidden>
+                <h2>Fond et couleurs</h2>
+                <h3>Le fond du site</h3>
+                <div id="deco-fonds" class="mn-cartes"></div>
+                <div class="mn-boutons">
+                    <button type="button" id="btn-change-bg" class="bb-btn">Mettre une image à moi</button>
+                    <button type="button" id="btn-reset-bg" class="bb-lien" hidden>Retirer l’image</button>
+                    <input type="file" id="bg-file-input" accept="image/*" class="hidden">
+                </div>
+                <div data-ancienne-fiche>
+                <h3>Les couleurs de la fiche</h3>
+                <div id="deco-palettes" class="mn-cartes"></div>
+                <h3>Les régler une par une</h3>
+                <div class="mn-couleurs">
+                    <label class="mn-ligne"><span>Principale</span><input type="color" id="color-primary" value="#7A2828" class="color-picker"></label>
+                    <label class="mn-ligne"><span>Dorures</span><input type="color" id="color-accent" value="#C49B35" class="color-picker"></label>
+                    <label class="mn-ligne"><span>Fond de la fiche</span><input type="color" id="color-sheet-bg" value="#FAF3E0" class="color-picker"></label>
+                    <label class="mn-ligne"><span>Fond des blocs</span><input type="color" id="color-widget-bg" value="#FFFFFF" class="color-picker"></label>
+                    <label class="mn-ligne"><span>Concentration</span><input type="color" id="color-concentration" value="#2980b9" class="color-picker"></label>
+                </div>
+                <form id="deco-garder" class="mn-boutons">
+                    <input type="text" id="deco-nom" maxlength="40" placeholder="Nom de ton mélange" aria-label="Nom de ton mélange" autocomplete="off">
+                    <button type="submit" class="bb-btn">Garder ces couleurs</button>
+                    <button type="button" id="btn-reset-theme" class="bb-lien">Couleurs d’origine</button>
+                </form>
+                <div id="deco-themes" class="mn-themes"></div>
+                </div>
+            </section>
+
+            <section id="mn-des" class="mn-rubrique" hidden>
+                <h2>Dés et cadres</h2>
+                <h3>La matière des dés</h3>
+                <div id="deco-des" class="mn-cartes"></div>
+                <div id="deco-essai" class="mn-essai" hidden></div>
+                <h3>Autour du portrait</h3>
+                <div id="deco-cadre-portrait" class="mn-cartes"></div>
+                <h3>Autour de la fiche</h3>
+                <div id="deco-cadre-fiche" class="mn-cartes"></div>
+            </section>
+
+            <section id="mn-imprimer" class="mn-rubrique" hidden>
+                <h2>Imprimer</h2>
+                <div></div>
+            </section>
+
+            <section id="mn-sauvegardes" class="mn-rubrique" hidden>
+                <h2>Sauvegardes</h2>
+                <h3>Un personnage</h3>
+                <button type="button" id="btn-export-char" class="mn-ligne mn-action" data-io-tab="export"><span>Exporter une fiche<small>Pour la donner à quelqu’un ou la garder de côté</small></span></button>
+                <button type="button" id="btn-import-char" class="mn-ligne mn-action" data-io-tab="import"><span>Importer une fiche</span></button>
+                <h3>Tout d’un coup</h3>
+                <button type="button" id="btn-backup-export" class="mn-ligne mn-action"><span>Tout sauvegarder<small>Tous tes personnages et ton contenu, dans un fichier</small></span></button>
+                <label class="mn-ligne mn-action"><span>Restaurer une sauvegarde<small>Remplace tout ce qui est sur cet appareil</small></span><input type="file" id="backup-import-input" accept=".json" class="hidden"></label>
+            </section>
+
+            <section id="mn-aide" class="mn-rubrique" hidden>
+                <h2>Aide et infos</h2>
+                <button type="button" id="btn-discover" class="mn-ligne mn-action" data-discover><span>Découvrir la fiche<small>Une visite entière ou par thème, avec 2 cartes de héros à gagner</small></span></button>
+                <h3>Informations légales</h3>
+                <button type="button" class="mn-ligne mn-action" data-legal-open="mentions"><span>Qui fait ce site</span></button>
+                <button type="button" class="mn-ligne mn-action" data-legal-open="confidentialite"><span>Ce que deviennent tes données</span></button>
+                <button type="button" class="mn-ligne mn-action" data-legal-open="cgu"><span>Conditions d’utilisation</span></button>
+            </section>
+
+            <section id="mn-compte" class="mn-rubrique" hidden>
+                <h2>Mon compte</h2>
+                <div class="mn-ligne"><span>Connecté avec<small id="auth-user-display"></small></span></div>
+                <button type="button" id="btn-mes-donnees" class="mn-ligne mn-action"><span>Télécharger mes données<small>Tout ce que le site garde sur toi, dans un fichier</small></span></button>
+                <div class="mn-boutons"><button type="button" id="btn-signout" class="bb-btn">Se déconnecter</button><button type="button" id="btn-supprimer-compte" class="bb-lien danger">Supprimer mon compte</button></div>
+            </section>
+        </div>
+    </div>
+</div>
+
+<div id="home-screen" class="screen-view">
+    <div class="bb accueil-persos">
+        <header class="enseigne">
+            <img src="IMG/logo-192.png" alt="" width="76" height="76">
+            <div><h1>Bones &amp; Blades</h1><p class="pale">Fiches de personnage, forgées dé après dé.</p></div>
+            <nav id="home-actions" aria-label="Le site">
+                <button id="btn-open-rules" class="lien-site" type="button"><svg class="gravure" viewBox="0 0 240 240" aria-hidden="true"><path class="lavis" d="M118 55L113 54L109 51L101 46L88 42L77 38L72 33L68 31L60 35L49 39L40 38L35 36L31 36L23 40L18 49L15 57L17 67L22 77L22 84L19 91L18 101L21 111L24 116L23 120L18 127L15 139L17 149L21 156L22 163L19 169L19 175L22 181L25 192L30 195L32 195L37 191L47 189L59 190L68 192L73 192L81 193L92 196L103 199L108 202L110 206L114 213L124 206L136 197L144 191L149 190L157 193L169 192L179 190L185 189L187 189L192 188L202 189L214 195L221 200L219 190L219 179L223 172L225 166L223 156L217 145L214 136L217 129L221 121L221 113L219 107L220 100L223 89L226 77L223 69L217 66L214 62L217 53L221 44L214 42L205 39L198 36L194 36L188 38L177 38L162 36L152 37L147 41L143 44L135 44L126 45L120 51Z"/><path d="M120 56L111 48L102 41L91 37L81 34L70 32L59 32L49 32L39 33L30 35L18 40L18 52L18 62L18 72L17 82L16 92L15 103L14 113L13 123L13 134L12 144L13 154L13 164L13 174L14 184L16 198L30 196L39 194L48 193L58 192L67 192L76 193L84 195L93 198L101 202L109 207L119 214L130 208L138 205L147 201L156 199L166 197L175 196L185 196L194 196L203 197L211 198L224 200L225 186L225 175L224 165L224 155L224 145L224 135L224 125L224 115L225 104L225 94L226 84L227 74L227 64L228 53L227 40L214 34L203 32L191 31L180 30L168 31L156 32L145 35L135 38L126 44L118 52L119 54L129 50L138 46L148 43L158 41L169 40L180 40L191 41L201 43L211 45L218 46L217 53L217 64L217 74L216 84L216 94L215 104L214 115L214 125L213 135L213 145L214 155L214 165L215 175L215 186L217 193L214 189L204 187L195 186L185 186L175 186L164 187L154 188L144 191L134 195L125 200L119 204L114 199L105 194L96 190L87 186L77 184L67 183L58 182L48 183L38 184L28 186L24 190L25 184L24 174L23 164L23 154L23 144L23 134L24 123L24 113L25 103L26 92L26 82L26 72L26 62L26 52L25 45L32 44L41 43L50 43L59 44L68 45L78 47L88 49L97 52L108 54L118 58ZM120 55L118 63L117 71L117 79L116 86L116 94L116 101L115 109L115 116L116 124L116 132L116 139L117 147L117 155L118 163L118 172L118 180L118 188L118 196L119 204L120 211L122 211L123 204L124 196L124 188L124 180L124 172L124 163L124 155L124 147L124 139L124 132L124 124L124 116L124 109L124 101L124 94L124 86L123 79L123 71L122 63L121 55ZM43 71L49 71L54 71L59 71L64 70L69 70L75 70L80 71L84 72L89 74L94 75L99 77L100 76L96 73L91 70L86 68L81 67L75 65L70 65L65 64L59 64L53 65L48 66L43 69ZM44 101L49 101L54 101L59 100L64 100L69 101L74 101L79 102L84 103L89 105L94 106L99 108L100 107L95 104L90 102L85 100L80 98L75 97L70 96L64 95L59 95L54 96L48 97L43 99ZM43 131L49 130L54 130L60 130L65 130L70 130L75 131L80 132L85 133L90 135L95 137L100 138L101 137L97 133L92 130L87 129L82 127L76 126L71 125L65 125L59 125L54 125L48 126L42 129ZM198 69L192 66L187 64L182 64L176 64L171 65L165 66L160 68L155 70L150 72L145 74L141 77L141 78L146 76L151 75L156 73L161 71L166 70L171 70L176 70L181 70L186 71L192 71L197 71ZM197 100L192 98L187 96L181 96L176 95L170 95L165 95L159 96L154 98L149 99L144 102L140 106L141 107L146 105L151 104L156 103L161 102L166 101L171 100L176 100L181 100L186 100L192 100L197 101ZM196 129L191 127L186 125L180 125L175 125L170 125L164 126L159 127L154 129L149 131L145 134L140 137L141 139L146 137L151 136L156 134L160 133L165 131L170 131L175 130L180 130L185 130L191 130L196 131ZM128 150L132 149L136 147L140 145L144 143L143 142L139 143L135 145L131 147L128 149ZM129 161L133 159L137 158L141 156L144 153L144 152L140 154L136 155L132 158L129 160ZM130 171L134 170L138 169L142 167L145 164L144 163L140 164L136 165L133 167L130 169ZM131 180L136 179L140 178L143 175L147 173L146 172L142 173L138 174L134 176L131 179ZM133 191L137 190L141 188L144 186L147 184L147 182L143 183L139 185L136 187L132 189Z"/></svg><span>Règles du jeu</span></button>
+                <button class="lien-site" type="button" data-contenu><svg class="gravure" viewBox="0 0 240 240" aria-hidden="true"><path class="lavis" d="M53 45L56 46L60 43L60 39L58 36L57 31L63 26L72 24L77 26L81 29L87 27L98 22L110 21L120 22L126 23L137 23L154 25L174 27L192 27L199 29L204 36L210 44L213 49L209 51L199 56L188 62L181 65L176 64L177 70L174 76L174 82L177 88L180 99L178 112L172 121L170 127L172 133L176 143L177 152L174 159L174 166L177 175L180 184L178 191L172 196L169 202L170 204L172 203L171 202L165 208L161 214L160 217L157 218L148 218L135 218L123 217L116 218L109 222L97 224L81 223L66 219L53 219L47 219L37 213L28 204L24 196L28 190L36 185L42 181L49 181L57 182L68 178L71 166L68 159L62 156L59 152L62 143L66 134L66 126L64 117L65 107L69 100L71 94L68 86L61 75L59 66L62 61L61 54L56 43Z"/><path d="M55 44L56 40L58 38L60 36L63 35L67 34L72 32L80 31L89 30L100 30L113 30L129 30L147 30L167 30L190 29L199 31L204 37L206 43L205 49L201 54L194 57L174 57L171 72L171 82L171 92L171 102L171 111L171 121L171 130L171 140L171 149L171 159L172 169L172 178L172 188L171 194L170 199L169 203L166 206L163 209L158 211L151 213L143 215L133 215L120 216L106 215L90 214L71 213L50 213L41 210L36 206L34 200L35 194L39 189L49 186L66 184L67 170L67 160L67 149L68 138L68 128L69 118L69 107L70 98L70 88L70 79L71 69L71 58L58 44L55 46L61 62L60 69L60 79L60 88L60 98L60 107L60 118L60 128L60 138L60 149L59 160L59 170L61 177L48 177L35 181L26 189L23 200L26 212L34 221L48 225L70 226L89 227L106 227L121 226L133 225L144 224L153 222L161 219L167 216L172 212L176 207L178 201L179 195L180 189L180 178L180 169L181 159L181 149L182 140L182 130L182 121L182 111L182 102L182 92L182 82L182 72L179 66L195 66L206 61L212 53L214 43L211 33L203 25L190 22L167 22L147 22L129 21L113 20L99 19L88 19L78 19L70 20L63 22L57 26L53 30L51 34L50 39L51 44ZM65 61L74 62L83 63L91 63L100 63L108 63L116 63L125 63L133 63L141 62L150 62L158 62L167 61L175 60L175 58L167 56L158 55L150 55L141 55L133 55L125 55L116 55L108 56L100 56L91 57L83 57L74 58L65 59ZM49 180L57 181L66 182L74 182L83 182L92 182L100 183L109 183L118 183L126 183L134 183L143 183L150 183L157 186L161 192L162 199L161 206L159 212L155 216L156 219L164 216L169 208L170 199L167 189L161 181L152 176L143 176L134 176L126 176L118 175L109 175L100 175L92 175L83 175L74 175L66 175L57 176L49 177ZM52 46L54 56L62 61L71 57L73 48L71 47L67 54L63 55L58 53L54 45ZM87 92L92 92L97 93L103 93L109 93L115 93L122 93L128 93L135 92L142 92L149 91L156 89L155 88L149 88L142 88L135 88L128 88L122 87L115 87L109 87L103 86L97 87L92 88L86 90ZM87 114L93 115L99 116L106 116L112 116L120 116L126 116L133 116L140 116L145 114L150 113L150 111L145 111L139 111L133 111L127 111L120 111L113 110L106 110L99 109L92 110L86 112ZM88 138L92 138L96 139L102 139L108 139L114 139L121 139L128 139L135 140L142 140L148 139L154 137L154 135L148 134L141 134L135 134L128 134L121 134L115 133L108 133L102 133L96 134L91 135L87 136ZM88 159L94 159L100 159L107 160L113 160L119 159L124 158L124 156L119 156L113 155L107 155L101 154L94 155L87 157Z"/></svg><span>Mon contenu</span></button>
+                <a class="lien-site" href="fiche/index.html?mj=1"><svg class="gravure" viewBox="0 0 240 240" aria-hidden="true"><path class="lavis" d="M33 190L35 186L37 178L35 169L30 160L26 149L27 138L31 129L30 125L27 121L24 111L26 100L29 91L27 84L21 77L17 69L25 76L35 84L42 89L45 93L50 100L59 108L68 111L72 112L73 117L74 113L80 108L88 100L92 92L93 83L96 73L103 65L110 60L112 58L110 52L111 43L117 34L125 43L129 51L131 57L134 64L141 72L147 79L149 85L147 93L148 101L155 107L162 109L167 113L170 110L176 109L185 105L194 98L197 92L197 86L200 79L209 73L219 72L219 83L216 89L215 95L218 103L219 113L215 120L209 124L205 131L207 140L210 149L210 157L207 167L206 176L209 180L211 184L199 185L185 190L175 194L169 193L165 192L158 192L148 191L140 189L136 190L130 192L118 192L104 189L94 188L88 191L84 191L76 188L67 185L59 186L55 188L49 189L37 192Z"/><path d="M38 190L38 180L38 169L36 159L34 149L32 138L31 128L30 118L29 108L29 98L29 88L28 78L24 75L24 82L32 89L40 97L47 104L56 111L64 117L76 125L84 113L89 104L94 95L98 86L103 78L108 69L113 60L117 52L122 44L121 39L120 45L125 54L129 63L133 72L138 81L142 90L147 98L151 107L155 115L163 126L175 118L183 110L191 103L198 95L206 88L213 80L215 74L211 79L211 89L210 100L210 110L209 121L208 132L206 142L205 152L203 162L201 172L200 182L200 187L195 184L185 184L175 184L165 183L155 183L145 184L135 184L125 185L116 185L106 185L96 186L86 186L77 186L67 186L57 187L46 188L36 190L36 193L46 195L57 197L67 196L77 196L86 195L96 194L106 194L116 193L125 193L135 193L145 194L155 195L165 196L175 197L185 198L195 199L210 198L213 183L214 174L214 164L214 153L214 143L215 132L215 122L216 111L217 101L219 90L220 80L219 64L206 72L198 79L190 87L183 95L175 103L168 110L164 117L163 111L158 103L154 95L149 86L145 77L141 68L138 58L134 49L130 40L121 28L112 39L108 47L104 56L100 65L96 74L91 83L86 91L81 100L76 109L75 115L72 109L65 101L57 94L50 86L42 78L34 71L19 63L17 79L18 89L20 99L22 108L23 119L25 129L26 139L27 149L28 160L29 170L31 180L34 190ZM41 218L51 220L61 221L72 222L82 222L92 222L102 222L112 221L122 221L131 220L141 219L151 219L160 218L170 218L179 218L189 216L199 215L199 211L189 209L179 208L170 208L160 209L151 210L141 210L131 211L122 212L112 212L102 213L92 213L82 213L72 213L61 213L51 214L41 215ZM32 54L29 61L22 64L15 62L12 55L15 48L21 46L28 49L31 56ZM131 21L128 29L120 32L112 29L109 22L112 15L119 12L127 15L130 23ZM228 54L225 61L218 64L211 62L208 55L211 48L217 46L224 49L227 56ZM119 137L122 142L124 147L128 152L131 154L128 157L124 162L121 167L119 171L118 168L114 163L110 159L107 155L111 152L115 147L118 142L121 136L119 135L114 139L110 144L106 149L102 155L106 161L110 166L114 171L119 177L125 171L129 166L133 161L138 154L133 148L129 143L125 139L120 135ZM68 150L61 152L57 160L61 169L69 172L78 169L82 160L78 151L70 149L69 151L74 155L75 160L74 164L69 166L65 165L63 160L64 155L69 151ZM171 149L164 151L160 159L163 167L172 170L180 167L184 159L181 151L173 148L172 151L177 154L178 159L176 163L172 165L167 163L166 159L167 154L172 151ZM154 135L152 138L150 142L149 145L148 149L146 153L145 157L144 160L143 164L142 168L141 172L140 176L140 179L141 180L142 176L144 173L145 169L147 165L148 162L150 158L151 154L152 151L154 147L155 143L155 139L156 135ZM164 134L163 138L161 141L160 145L159 149L157 152L156 156L155 160L153 163L152 167L151 171L150 175L149 179L150 179L152 175L154 172L156 168L157 165L159 161L160 157L161 154L162 150L163 146L165 142L165 139L166 135ZM175 133L173 136L171 140L170 144L169 148L168 152L166 155L165 159L163 163L162 166L161 170L160 174L159 178L160 178L162 175L163 171L165 167L167 164L168 160L170 156L171 153L172 149L174 145L175 141L175 137L176 133ZM184 132L183 135L181 139L180 143L179 147L178 151L176 154L175 158L173 162L172 166L170 169L170 173L169 177L171 177L173 174L175 171L176 167L177 163L178 160L179 156L180 151L182 147L183 143L184 140L185 136L186 132ZM194 131L192 135L191 138L189 142L188 145L187 149L186 153L185 156L183 160L182 164L181 168L180 172L179 176L180 176L182 172L183 169L185 165L186 161L188 157L189 154L191 150L192 147L193 143L195 140L195 136L196 132Z"/></svg><span>Écran du MJ</span></a>
+            </nav>
+        </header>
+        <div class="table-accueil">
+            <div>
+                <section id="home-reprise" class="bloc reprise" hidden></section>
+                <section class="bloc mes-heros">
+                    <h2>Mes personnages</h2>
+                    <span class="action"><label class="trier">Ranger par
+                        <select id="char-sort-select">
+                            <option value="created">Date de création</option>
+                            <option value="recent">Dernier ouvert</option>
+                            <option value="name">Nom</option>
+                            <option value="level">Niveau</option>
+                            <option value="custom">Mon ordre</option>
+                        </select></label></span>
+                    <div id="character-list" class="galerie"></div>
+                    <button id="btn-create-char" class="heros nouveau" type="button"><span class="croix" aria-hidden="true"></span><span>Créer un personnage</span></button>
+                    <p class="sous-galerie"><label id="char-show-archived-wrap" class="case-oui hidden"><input type="checkbox" id="char-show-archived"> Montrer aussi les personnages rangés<span id="char-archived-count"></span></label></p>
+                    <details id="home-corbeille" class="corbeille" hidden>
+                        <summary>Corbeille <span class="corb-nb"></span></summary>
+                        <p class="pale">Chaque personnage y reste 30 jours, puis il est effacé pour de bon, avec toute sa fiche.</p>
+                        <ul class="corb-liste"></ul>
+                    </details>
+                </section>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="app-screen" class="screen-view hidden">
+    
+    <button id="btn-go-home" class="btn-icon no-print" style="position:fixed; top:15px; left:65px; z-index:2900;" title="Retour à l'accueil">🏠 Accueil</button>
+    <button id="btn-vers-nouvelle" class="btn-icon no-print" data-nouvelle-fiche style="position:fixed; top:15px; left:50%; transform:translateX(-50%); z-index:2900;">Ouvrir la nouvelle fiche</button>
+    <button id="btn-global-search-trigger" class="btn-icon no-print" style="position:fixed; top:15px; right:15px; z-index:2900;" title="Recherche Globale">🔍</button>
+
+    <button id="btn-toggle-dice" class="no-print" title="Glisse-moi librement !">🎲 Dés</button>
+    <div id="dice-drawer" class="dice-container no-print">
+        <button id="btn-dice-theme" class="dice-theme-toggle" title="Changer le thème des dés 3D">🎲</button>
+        <h3>Plateau de Dés</h3>
+        <div id="dice-theme-panel" class="dice-theme-panel hidden">
+            <div class="dice-theme-title">🎨 Thème des dés 3D</div><div class="dice-theme-portee" role="radiogroup" aria-label="La couleur vaut pour"><label class="radio-pill"><input type="radio" name="dice-theme-portee" value="global" checked> <span>Tous mes héros</span></label><label class="radio-pill"><input type="radio" name="dice-theme-portee" value="perso"> <span>Ce héros</span></label></div><p class="dice-theme-matiere" hidden></p>
+            <div id="dice-theme-swatches" class="dice-theme-swatches"></div>
+            <div class="dice-theme-custom"><span>🎨 Perso :</span><input type="color" id="dice-theme-custom-color" value="#7A2828"><button id="btn-dice-theme-custom" class="btn-small">Appliquer</button></div>
+            <label class="dice-theme-random-row"><input type="checkbox" id="dice-theme-random"> 🎲 Couleur aléatoire à chaque lancer</label>
+        </div>
+        <div class="dice-options">
+            <label class="radio-pill"><input type="radio" name="roll-mode" value="normal" checked> <span>Normal</span></label>
+            <label class="radio-pill"><input type="radio" name="roll-mode" value="adv"> <span>Avantage</span></label>
+            <label class="radio-pill"><input type="radio" name="roll-mode" value="dis"> <span>Désavantage</span></label>
+        </div>
+        <div class="dice-buttons">
+            <button class="btn-dice" data-faces="4">d4</button><button class="btn-dice" data-faces="6">d6</button><button class="btn-dice" data-faces="8">d8</button>
+            <button class="btn-dice" data-faces="10">d10</button><button class="btn-dice" data-faces="12">d12</button><button class="btn-dice" data-faces="20">d20</button><button class="btn-dice" data-faces="100">d100</button>
+        </div>
+        <div class="dice-pool-wrapper" title="Glisse le doigt sur les dés pour les lancer"><span style="font-size:0.8rem; font-weight:bold;">Dés sélectionnés :</span><div id="dice-pool" role="group" aria-label="Aucun dé sélectionné"></div><span class="pool-geste" aria-hidden="true">↗ glisse pour lancer</span></div>
+        <button id="btn-roll" class="btn-roll-main">Lancer !</button>
+        <div id="dice-results"></div><div id="dice-total"></div>
+        <div class="roll-history-block no-print">
+            <div class="roll-history-head"><span>📜 Historique des jets</span><span class="rh-outils"><button id="btn-stats-des" type="button" class="btn-small" title="Statistiques des d20 de ce personnage" aria-label="Statistiques de dés">📊</button><button id="btn-clear-roll-history" class="btn-small" title="Vider l'historique">🗑</button></span></div>
+            <div class="rh-filtres" role="group" aria-label="Filtrer l’historique des jets"></div><div id="roll-history-list" class="roll-history-list"></div>
+        </div>
+    </div>
+
+    <div class="sheet-container">
+        <header class="sheet-header">
+            <img class="sheet-logo no-print" src="IMG/logo-192.png" alt="" width="192" height="192">
+            <h1>Bones &amp; Blades</h1>
+            <div class="header-info">
+                <div class="header-main-row">
+                    <div id="header-avatar" class="avatar-mini" title="Modifie l'image de ton avatar"></div>
+                    <div class="input-group character-name-group"><input type="text" id="char-name" placeholder="Nom du Personnage"><div class="name-foot"><label for="char-name">Nom du Personnage</label><button type="button" id="sync-etat" class="sync-etat no-print" data-etat="ajour" title="Tout est enregistré." aria-label="Sauvegarde : tout est enregistré." disabled><span class="sync-icone" aria-hidden="true">✓</span><span class="sync-nb" aria-hidden="true"></span></button><span class="sync-annonce hors-ecran" aria-live="polite"></span></div></div>
+                    <button id="mob-header-toggle" class="btn-icon no-print" type="button" title="Afficher / masquer les infos du personnage">▾ Infos</button>
+                </div>
+                <div class="info-grid">
+                    <div class="input-group level-group"><input type="number" id="char-level" value="1" min="1" max="20"><label>Niveau</label><button id="btn-level-up" class="level-up-btn no-print" title="Monter de niveau" aria-label="Monter de niveau">▲</button></div>
+                    <div class="input-group"><input type="number" id="char-xp" value="0" min="0"><label>XP</label></div>
+                    <div class="input-group class-group"><input type="text" id="char-class"><label>Classe</label><button id="btn-classes" class="classes-btn no-print" type="button" title="Gérer les classes (multiclassage)" aria-label="Gérer les classes et le multiclassage">⚙</button><span class="class-multi hidden no-print" aria-hidden="true" title="Personnage multiclassé">⚔</span></div>
+                    <div class="input-group"><input type="text" id="char-subclass"><label>Sous-classe</label></div>
+                    <div class="input-group"><input type="text" id="char-race"><label>Race</label></div>
+                    <div class="input-group"><input type="text" id="char-background"><label>Historique</label></div>
+                </div>
+            </div>
+        </header>
+
+        <div id="layout-classic-container" class="layout-wrapper hidden">
+            <div class="classic-grid"><div id="col-left" class="sheet-col col-flex-row"></div><div id="col-center" class="sheet-col"></div><div id="col-right" class="sheet-col"></div></div>
+            <div id="col-bottom" class="full-width-zone"></div>
+        </div>
+
+        <!-- Affichage téléphone (≤700px) : une section à la fois, pilotée par la barre de navigation basse #mobile-nav -->
+        <div id="layout-mobile-container" class="layout-wrapper hidden">
+            <div id="mob-sec-perso" class="mob-section" data-msec="perso"></div>
+            <div id="mob-sec-combat" class="mob-section" data-msec="combat"></div>
+            <div id="mob-sec-sac" class="mob-section" data-msec="sac"></div>
+            <div id="mob-sec-magie" class="mob-section" data-msec="magie"></div>
+            <div id="mob-sec-notes" class="mob-section" data-msec="notes"></div>
+        </div>
+
+        <div id="widget-storage" style="display: none;">
+            <div id="widget-inspiration" class="draggable-widget widget-third"><div class="dynamic-box mini-stat-box" style="text-align:center; display:flex; flex-direction:column; align-items:center; justify-content:flex-start; height:100%;"><label class="section-title" for="jeton-inspiration">Inspiration</label><input type="checkbox" id="heroic-inspiration" class="jeton-case" tabindex="-1" aria-hidden="true"><button type="button" id="jeton-inspiration" class="jeton-inspiration" aria-pressed="false" aria-label="Inspiration : absente. Clic pour l’obtenir"><span class="jeton-lueur" aria-hidden="true"></span><span class="jeton-coeur" aria-hidden="true">✦</span></button><button type="button" id="btn-utiliser-inspiration" class="btn-small jeton-utiliser no-print" hidden title="Dépenser l’inspiration selon les règles de ton personnage">Utiliser</button><span id="jeton-avantage" class="jeton-avantage no-print" hidden>Avantage au prochain d20</span></div></div>
+            <div id="widget-concentration" class="draggable-widget widget-third"><div class="dynamic-box mini-stat-box" style="text-align:center; height:100%; display:flex; flex-direction:column; justify-content:flex-start; align-items:center;"><label class="section-title rollable" data-name="Jet de Concentration" data-target="skill-val-save-con" title="Cliquer pour lancer">Concentration</label><div style="display:flex; justify-content:center; align-items:center; gap:10px; margin:auto 0;"><label class="toggle-label" style="color:var(--text-color); cursor:pointer;"><input type="checkbox" id="is-concentrating"> Active</label></div></div></div>
+            <div id="widget-proficiency" class="draggable-widget widget-third"><div class="dynamic-box mini-stat-box" style="text-align:center; display:flex; flex-direction:column; align-items:center; justify-content:flex-start; height:100%;"><label class="section-title">Maîtrise</label><div class="prof-bonus-box" style="margin:auto 0;"><input type="number" id="prof-bonus" value="2"></div></div></div>
+            <div id="widget-stats" class="draggable-widget widget-full"><div id="attributes-list"></div></div>
+            <div id="widget-training" class="draggable-widget widget-full"><div class="dynamic-box training-module"><div class="section-title-row collapsible-header"><label class="section-title">Maîtrises & Outils</label><span class="collapse-icon no-print">▼</span></div><div class="collapsible-content"><div class="training-row"><strong>ARMURES</strong><label><input type="checkbox" id="prof-armor-light"> Légères</label><label><input type="checkbox" id="prof-armor-med"> Inter.</label><label><input type="checkbox" id="prof-armor-heavy"> Lourdes</label><label><input type="checkbox" id="prof-armor-shield"> Boucliers</label></div><div class="training-row"><strong>ARMES</strong><label><input type="checkbox" id="prof-weapon-simple"> Courantes</label><label><input type="checkbox" id="prof-weapon-martial"> De guerre</label><label><input type="checkbox" id="prof-weapon-other"> Autres</label></div><div class="training-text-box"><strong>OUTILS & AUTRES</strong><textarea id="prof-tools" class="auto-expand" placeholder="Outils de voleur, instruments..."></textarea></div></div></div></div>
+            <div id="widget-combat" class="draggable-widget widget-full"><div class="dynamic-box combat-stats"><div class="combat-box ac-cell"><input type="number" id="armor-class" aria-label="Classe d’armure"><button type="button" id="btn-open-armor" class="ac-open" title="Armures, bouclier, résistances : ouvrir le widget" aria-haspopup="dialog"><span aria-hidden="true">🛡️</span> CA <span class="ac-open-cta" aria-hidden="true">⚙</span></button><span class="ac-auto-badge hidden" title="CA calculée à partir des armures portées">auto</span><div class="shield-check"><input type="checkbox" id="has-shield" title="Bouclier"></div></div><div class="combat-box"><input type="number" id="initiative" title="S'actualise avec la DEX"><label class="rollable" data-name="Initiative" data-target="initiative">Initiative</label></div><div class="combat-box"><input type="text" id="speed"><label>Vitesse</label></div><div class="combat-box"><input type="text" id="char-size" placeholder="Ex: M"><label>Taille</label></div><div class="combat-box"><input type="number" id="passive-perception"><label>Percep. Passive</label></div></div><div class="defenses-row"><div class="defense-field"><label title="Tu subis la MOITIÉ des dégâts de ces types">🛡️ Résistances</label><input type="text" id="dmg-resist" placeholder="Ex : feu, froid, contondant…"></div><div class="defense-field"><label title="Tu ne subis AUCUN dégât de ces types">✨ Immunités</label><input type="text" id="dmg-immune" placeholder="Ex : poison, psychique…"></div><div class="defense-field"><label title="Tu subis le DOUBLE des dégâts de ces types">💥 Vulnérabilités</label><input type="text" id="dmg-vulnerable" placeholder="Ex : radiant, tranchant…"></div></div></div>
+            <div id="widget-hp" class="draggable-widget widget-full"><div class="dynamic-box health-block"><div class="health-section"><div class="health-inputs"><div class="health-col"><label>PV Max</label><input type="number" id="hp-max" class="hp-input"></div><div class="health-col"><label>PV Actuels</label><input type="number" id="hp-current" class="hp-input"></div><div class="health-col"><label>PV Temp.</label><input type="number" id="hp-temp" class="hp-input"></div></div><div class="hp-bar-block no-print"><div class="hp-bar-track"><div id="hp-bar-trail" class="hp-bar-trail" aria-hidden="true"></div><div id="hp-bar-fill" class="hp-bar-fill"></div><div id="hp-bar-shield" class="hp-bar-shield" aria-hidden="true" hidden></div><span id="hp-bar-text" class="hp-bar-text">0 / 0</span></div><span class="hp-floats" aria-hidden="true"></span><span id="hp-annonce" class="sr-annonce" aria-live="polite"></span><div class="hp-quick-controls"><button id="btn-hp-damage" class="btn-hp-quick btn-hp-dmg" title="Infliger des dégâts">−</button><input type="text" inputmode="numeric" autocomplete="off" id="hp-quick-amount" class="hp-quick-amount" placeholder="PV" aria-label="Montant de PV : 8 ou +8 pour soigner, -8 pour infliger des dégâts, puis Entrée"><button id="btn-hp-heal" class="btn-hp-quick btn-hp-heal" title="Soigner">+</button></div></div><div class="conditions-track no-print" id="conditions-track-container"><div class="etats-cases" hidden><label><input type="checkbox" id="cond-blind"> Aveuglé</label><label><input type="checkbox" id="cond-charm"> Charmé</label><label><input type="checkbox" id="cond-deaf"> Assourdi</label><label><input type="checkbox" id="cond-fright"> Effrayé</label><label><input type="checkbox" id="cond-grap"> Agrippé</label><label><input type="checkbox" id="cond-pois"> Empoisonné</label><label><input type="checkbox" id="cond-prone"> À terre</label><label><input type="checkbox" id="cond-restr"> Entravé</label><label><input type="checkbox" id="cond-stun"> Étourdi</label><label><input type="checkbox" id="cond-uncon"> Inconscient</label><label><input type="checkbox" id="cond-invis"> Invisible</label><label><input type="checkbox" id="cond-para"> Paralysé</label><label><input type="checkbox" id="cond-petri"> Pétrifié</label><label><input type="checkbox" id="cond-incap"> Neutralisé</label><label>Épuisement <input type="number" id="exhaustion-level" min="0" max="6" step="1" value="0"></label></div><div class="etats-pastilles est-vide" id="etats-pastilles" role="status" aria-live="polite" aria-label="États en cours"></div><div class="etats-actions"><button type="button" id="btn-etat-ajouter" class="btn-small" aria-haspopup="menu">＋ État</button><button type="button" id="btn-etats-tous" class="btn-small">📖 Tous les états</button></div><div class="effets-bloc"><div class="effets-pastilles est-vide" id="effets-pastilles" role="status" aria-live="polite" aria-label="Effets en cours"></div><div class="effets-actions"><button type="button" id="btn-effet-ajouter" class="btn-small" aria-haspopup="dialog">✦ Effet</button><button type="button" id="btn-round-suivant" class="btn-small" hidden title="Un round passe : les durées diminuent">⟳ Round suivant</button></div></div></div></div><div class="death-saves-section"><label class="rollable" data-name="Jet contre la mort" data-target="none" data-jet="mort">Jets contre la mort</label><button type="button" id="btn-jet-mort" class="btn-small btn-jet-mort no-print" title="Lancer un jet contre la mort : les cases se cochent seules">🎲 Lancer</button><div class="death-saves-row"><span style="color:#2ecc71;">Succès</span><input type="checkbox" id="death-s1"><input type="checkbox" id="death-s2"><input type="checkbox" id="death-s3"></div><div class="death-saves-row"><span style="color:#e74c3c;">Échecs</span><input type="checkbox" id="death-f1"><input type="checkbox" id="death-f2"><input type="checkbox" id="death-f3"></div><p id="mort-etat" class="mort-etat" aria-live="polite"></p></div></div></div>
+            <div id="widget-rests" class="draggable-widget widget-full"><div class="dynamic-box" style="display:flex; justify-content:space-around; align-items:center; flex-wrap:wrap; gap:15px; padding:10px;"><div style="display:flex; gap:10px;"><button id="btn-short-rest" class="btn btn-icon" style="background:#4a6b53; padding:10px 15px;">⏳ Repos Court</button><button id="btn-long-rest" class="btn btn-icon" style="background:#2c3e50; padding:10px 15px;">⛺ Repos Long</button></div><div class="hit-dice-box"><label>Dés de Vie :</label><div style="display:flex; align-items:center; gap:3px;"><input type="number" id="hd-spent" value="0" min="0" title="Dés dépensés"><span>/</span><input type="number" id="hd-max" value="1" min="1" title="Dés maximum"><select id="hd-size" title="Taille du dé"><option value="6">d6</option><option value="8" selected>d8</option><option value="10">d10</option><option value="12">d12</option></select></div></div></div></div>
+            
+            <div id="widget-traits" class="draggable-widget widget-full">
+                <div class="dynamic-box">
+                    <div class="section-title-row collapsible-header">
+                        <label class="section-title">Capacités & Dons</label>
+                        <div style="display:flex; gap:10px; align-items:center;">
+                            <button id="btn-toggle-all-traits" class="btn-icon no-print" title="Déplier / replier toutes les descriptions">↕️ Tout déplier</button>
+                            <button id="btn-open-trait-modal" class="btn-icon no-print">➕ Ajouter</button>
+                            <span class="collapse-icon no-print">▼</span>
+                        </div>
+                    </div>
+                    <div class="collapsible-content">
+                        <h4 class="trait-section-title">🛡️ Capacités de classe <span style="font-size:0.8rem; pointer-events:none;">▼</span></h4>
+                        <div id="traits-list-class" class="trait-sub-list"></div>
+                        <h4 class="trait-section-title">🧬 Traits d'espèce <span style="font-size:0.8rem; pointer-events:none;">▼</span></h4>
+                        <div id="traits-list-race" class="trait-sub-list"></div>
+                        <h4 class="trait-section-title">📜 Dons & Historique <span style="font-size:0.8rem; pointer-events:none;">▼</span></h4>
+                        <div id="traits-list-feat" class="trait-sub-list"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="widget-attacks" class="draggable-widget widget-full"><div class="dynamic-box"><div class="section-title-row collapsible-header"><label class="section-title">⚔️ Armes &amp; attaques</label><div style="display:flex; gap:10px;"><button id="btn-open-attack-modal" class="btn-icon no-print">➕ Ajouter</button><span class="collapse-icon no-print">▼</span></div></div><div class="collapsible-content"><div id="atk-tabs-container" class="category-tabs no-print"></div><div id="attacks-list"></div></div></div></div>
+            <div id="widget-inventory" class="draggable-widget widget-full"><div class="dynamic-box"><div class="section-title-row collapsible-header"><label class="section-title">🎒 Sac à dos</label><span class="collapse-icon no-print">▼</span></div><div class="collapsible-content" id="pinned-inventory-wrapper"><div id="inv-tabs-container-pinned" class="category-tabs no-print"></div><div class="qa-row no-print"><input type="text" id="inv-name" class="qa-input qa-grow" placeholder="Nouvel objet…"><input type="number" id="inv-qty" class="qa-input qa-num" min="1" placeholder="Qté"><input type="text" id="inv-weight" class="qa-input qa-num" placeholder="Poids"><select id="inv-category" class="qa-input qa-cat"></select><button id="btn-add-inventory" class="qa-add" title="Ajouter au sac">＋</button></div><button type="button" id="btn-creer-objet" class="btn-small no-print">Créer un objet pas à pas</button><div class="inv-filter-row no-print"><input type="text" id="inv-search" class="qa-input" placeholder="🔍 Rechercher un objet…" autocomplete="off"><select id="inv-sort" class="qa-input" title="Ordre d'affichage"><option value="manual">↕ Ordre manuel</option><option value="name">Nom (A→Z)</option><option value="weight">Poids (décroissant)</option><option value="qty">Quantité (décroissante)</option></select></div><div id="pinned-inventory-list" class="compact-list"></div><div class="inventory-weight-total no-print"><strong>Poids Total : <span id="inv-total-weight">0</span></strong></div></div></div></div>
+            <div id="widget-currency" class="draggable-widget widget-full"><div class="dynamic-box"><div class="section-title-row collapsible-header"><label class="section-title">Bourse</label><div style="display:flex; gap:10px;"><button id="btn-bourse-historique" class="btn-icon no-print" type="button" aria-expanded="false" aria-controls="bourse-historique">📜 Historique</button><button id="btn-toggle-currency" class="btn-icon no-print">🪙 Taux</button><span class="collapse-icon no-print">▼</span></div></div><div class="collapsible-content"><div class="currency-container"><div class="coin-box"><label>PC</label><input type="number" id="coin-pc"></div><div class="coin-box"><label>PA</label><input type="number" id="coin-pa"></div><div class="coin-box"><label>PE</label><input type="number" id="coin-pe"></div><div class="coin-box"><label>PO</label><input type="number" id="coin-po"></div><div class="coin-box"><label>PP</label><input type="number" id="coin-pp"></div></div><div id="currency-inline-rules" class="hidden"><table class="currency-table"><tr><th>Pièce</th><th>PC</th><th>PA</th><th>PE</th><th>PO</th><th>PP</th></tr><tr><td>Cuivre (PC)</td><td>1</td><td>1/10</td><td>1/50</td><td>1/100</td><td>1/1000</td></tr><tr><td>Argent (PA)</td><td>10</td><td>1</td><td>1/5</td><td>1/10</td><td>1/100</td></tr><tr><td>Or (PO)</td><td>100</td><td>10</td><td>2</td><td>1</td><td>1/10</td></tr></table></div><div class="currency-total no-print">💰 Total : <b id="currency-total-val">0 po</b><select id="convert-target" title="Choisis en quoi convertir ta bourse"><option value="auto" selected>Optimisé</option><option value="pp">Tout en PP</option><option value="po">Tout en PO</option><option value="pe">Tout en PE</option><option value="pa">Tout en PA</option><option value="pc">Tout en PC</option></select><button id="btn-optimize-currency" class="btn-small" title="Convertir ta bourse selon le choix ci-contre">⚖️ Convertir</button></div><div class="currency-pay-form no-print"><select id="pay-mode"><option value="pay" selected>➖ Payer</option><option value="add">➕ Ajouter</option></select><input type="number" id="pay-amount-val" placeholder="Montant..." min="0" step="0.1"><select id="pay-amount-type"><option value="po" selected>PO</option><option value="pa">PA</option><option value="pc">PC</option><option value="pe">PE</option><option value="pp">PP</option></select><button id="btn-pay-currency" class="btn-small">Valider</button></div><div class="currency-libelle-row no-print"><input type="text" id="pay-libelle" maxlength="80" autocomplete="off" placeholder="Libellé, facultatif : chambre à l’auberge, rançon…" aria-label="Libellé de l’opération (facultatif)"></div><div id="bourse-historique" class="bourse-historique no-print" hidden></div></div></div></div>
+            <div id="widget-companion" class="draggable-widget widget-full"><div class="dynamic-box"><div class="section-title-row collapsible-header"><label class="section-title">🐾 Compagnons / Familiers</label><div style="display:flex; gap:10px; align-items:center;"><button id="btn-bestiaire-companion" class="btn-icon no-print" type="button" title="Choisir une créature du bestiaire">📖 Bestiaire</button><button id="btn-add-companion" class="btn-icon no-print">➕ Ajouter</button><span class="collapse-icon no-print">▼</span></div></div><div class="collapsible-content"><div id="companions-list"></div></div></div></div>
+            <div id="widget-magic" class="draggable-widget widget-full"><div class="dynamic-box magic-shell"><div class="section-title-row collapsible-header"><label class="section-title">✦ Magie</label><span class="collapse-icon no-print">▼</span></div><div class="collapsible-content">
+
+                <div class="mm-block">
+                    <h3 class="mm-block-title"><span class="mm-step">1</span> Grimoire <span id="grim-sub">fermé</span></h3>
+                    <button type="button" class="book-shut" id="book-cover" aria-label="Ouvrir le grimoire">
+                        <span class="corner tl"></span><span class="corner tr"></span>
+                        <span class="corner bl"></span><span class="corner br"></span>
+                        <span class="cover-plate">
+                            <span class="cover-orn">✦ ✦ ✦</span>
+                            <span class="cover-title">Grimoire</span>
+                            <span class="cover-sub">des sortilèges</span>
+                            <span class="cover-count" id="book-count">aucun sortilège</span>
+                            <span class="cover-open">Ouvrir le livre</span>
+                        </span>
+                    </button>
+                </div>
+
+                <div class="mm-block">
+                    <h3 class="mm-block-title"><span class="mm-step">2</span> Emplacements de sorts
+                        <span>clique une pastille pour la dépenser</span>
+                        <button id="btn-open-spell-slots-modal" class="btn-icon no-print">⚙️ Gérer</button></h3>
+                    <div id="spell-slots-grid" class="spell-slots-grid"></div>
+                </div>
+
+                <div class="mm-block" id="magic-stats-home" hidden>
+                    <div class="spell-stats-container">
+                        <div class="spell-stat-col main-cast-col"><label>Incantation</label><select id="spellcasting-ability"><option value="">- Choisir -</option><option value="int">Intelligence</option><option value="wis">Sagesse</option><option value="cha">Charisme</option><option value="none">Aucune</option></select></div>
+                        <div class="spell-stat-col"><label>Mod</label><input type="text" id="spell-modifier" inputmode="numeric"></div>
+                        <div class="spell-stat-col"><label>DD Sauvegarde</label><input type="number" id="spell-save-dc"></div>
+                        <div class="spell-stat-col"><label class="rollable" data-name="Attaque magique" data-target="spell-attack-bonus">Bonus Attaque</label><input type="number" id="spell-attack-bonus"></div>
+                    </div>
+                </div>
+
+            </div></div></div>
+            <div id="widget-abilities" class="draggable-widget widget-full"><div class="dynamic-box"><div class="section-title-row collapsible-header"><label class="section-title">Capacités Limitées</label><div style="display:flex; gap:10px; align-items:center;"><button id="btn-open-ability-config" class="btn-icon no-print">⚙️ Gérer</button><span class="collapse-icon no-print">▼</span></div></div><div class="collapsible-content"><div id="abilities-list" class="spell-slots-grid"></div></div></div></div>
+            <div id="widget-macros" class="draggable-widget widget-full"><div class="dynamic-box"><div class="section-title-row collapsible-header"><label class="section-title">⚙️ Macros (Dés)</label><span class="collapse-icon no-print">▼</span></div><div class="collapsible-content"><div style="display:flex; flex-direction:column; gap:5px; margin-bottom:10px;" class="no-print"><input type="text" id="macro-name" placeholder="Nom (Ex: Attaque Sournoise)"><div style="display:flex; gap:5px;"><input type="text" id="macro-formula" placeholder="Formule (Ex: 1d8+3d6+4)" style="flex:1;"><button id="btn-add-macro" class="btn-small">Créer</button></div></div><div id="macro-list" style="display:flex; flex-wrap:wrap; gap:5px;"></div></div></div></div>
+            <div id="widget-calculator" class="draggable-widget widget-full"><div class="dynamic-box"><div class="section-title-row collapsible-header"><label class="section-title">🎲 Lanceur d'expression</label><span class="collapse-icon no-print">▼</span></div><div class="collapsible-content"><div class="qa-row no-print" style="margin-bottom:8px;"><input type="text" id="expr-input" class="qa-input qa-grow" placeholder="Entre une formule : 2d6+3, 8d6, 1d20+5…"><button id="btn-expr-roll" class="qa-add" title="Lancer l'expression">🎲</button></div><div id="expr-result" class="expr-result"></div></div></div></div>
+            <div id="widget-quests" class="draggable-widget widget-full"><div class="dynamic-box"><div class="section-title-row collapsible-header"><label class="section-title">🗺️ Quêtes, PNJ &amp; lieux</label><span class="collapse-icon no-print">▼</span></div><div class="collapsible-content"><div class="sub-section-head"><label class="sub-section-title">📜 Quêtes en cours</label><button id="btn-add-quest" class="btn-icon no-print">➕ Ajouter</button></div><div id="quests-list"></div><div class="sub-section-head"><label class="sub-section-title">👤 Registre des PNJ</label><button id="btn-add-npc" class="btn-icon no-print">➕ Ajouter</button></div><div id="npcs-list"></div><div class="sub-section-head"><label class="sub-section-title">🏰 Lieux</label><button id="btn-add-lieu" class="btn-icon no-print">➕ Ajouter</button></div><div id="lieux-list"></div><p class="carnet-astuce no-print">Astuce : tape <kbd>@</kbd> dans une note, une quête ou le journal pour mentionner un PNJ ou un lieu.</p><datalist id="carnet-lieux-noms"></datalist><datalist id="carnet-lieux-types"><option value="Ville"></option><option value="Village"></option><option value="Taverne"></option><option value="Temple"></option><option value="Château"></option><option value="Donjon"></option><option value="Ruines"></option><option value="Forêt"></option><option value="Montagne"></option><option value="Grotte"></option><option value="Port"></option><option value="Plan"></option></datalist></div></div></div>
+            <div id="widget-notes" class="draggable-widget widget-full"><div><div class="dynamic-box full-width-notes"><div class="section-title-row collapsible-header"><label class="section-title">📋 Notes Rapides</label><div style="display:flex; gap:10px;"><button id="btn-add-quick-note" class="btn-icon no-print">➕ Ajouter</button><span class="collapse-icon no-print">▼</span></div></div><div class="collapsible-content"><div id="quick-notes-list"></div></div></div><div class="dynamic-box full-width-notes"><div class="section-title-row collapsible-header"><label class="section-title">Journal</label><div style="display:flex; gap:10px;"><button id="btn-open-journal" class="btn-icon no-print">📕 Ouvrir</button><span class="collapse-icon no-print">▼</span></div></div><div class="collapsible-content add-form spell-form no-print"><input type="text" id="new-journal-title" placeholder="Titre (Ex: Rencontre avec le Roi)"><div id="new-journal-content" style="background: white; color: black; min-height: 150px; margin-bottom: 10px; border-radius: 4px;"></div><button id="btn-save-journal" class="btn-small" style="margin-top: 5px; width: 100%;">Sauvegarder ce chapitre</button></div></div></div></div>
+            <div id="widget-appearance" class="draggable-widget widget-full"><div class="dynamic-box appearance-box"><div class="section-title-row collapsible-header"><label class="section-title">Identité</label><span class="collapse-icon no-print">▼</span></div><div class="collapsible-content"><div class="avatar-upload-container"><label for="avatar-file-input" class="avatar-label"><img id="main-avatar-preview" src="" alt="Avatar" class="hidden"><span id="avatar-placeholder">📸 Portrait</span></label><input type="file" id="avatar-file-input" accept="image/*" class="hidden"></div><div class="avatar-actions no-print" style="text-align:center; display:flex; gap:6px; justify-content:center;"><button id="btn-change-avatar" class="btn-small" title="Choisir une autre photo">📸 Changer</button><button id="btn-recrop-avatar" class="btn-small" style="display:none;" title="Réajuster le zoom et le cadrage du portrait sans réimporter le fichier">✏️ Recadrer</button><button id="btn-hero-card" class="btn-small" title="Créer une image de ton héros à partager">🃏 Carte de héros</button></div><div class="appearance-header" style="display: flex; gap: 15px; margin-bottom: 10px; align-items: center; flex-wrap: wrap;"><label>Alignement :</label><input type="text" id="char-alignment" style="flex: 1; min-width: 150px;"><label>Langues :</label><input type="text" id="char-languages" placeholder="Commun, Elfique..." style="flex: 2; min-width: 200px;"></div><label style="font-weight:bold; color:#555; display:block; margin-bottom:4px;">Apparence :</label><textarea id="char-appearance" class="auto-expand" placeholder="Décris l'apparence physique..."></textarea><label style="font-weight:bold; color:#555; display:block; margin:10px 0 4px;">Histoire &amp; personnalité :</label><textarea id="char-backstory" class="auto-expand" placeholder="Histoire du personnage, traits de personnalité, idéaux, liens, défauts..."></textarea></div></div></div>
+        </div>
+    </div>
+
+    <!-- Barre de navigation basse (affichage téléphone) : bandeau vital + 5 sections -->
+    <nav id="mobile-nav" class="no-print" aria-label="Navigation de la fiche">
+        <button id="mob-vitals" type="button" title="Soins et dégâts" aria-haspopup="dialog">
+            <span class="mob-vitals-hp">❤️
+                <span class="mob-vitals-track"><span id="mob-vitals-trail" aria-hidden="true"></span><span id="mob-vitals-fill"></span><span id="mob-vitals-shield" aria-hidden="true" hidden></span></span>
+                <span id="mob-vitals-text">– / –</span>
+            </span>
+            <span class="mob-vitals-ca">🛡️ <b id="mob-vitals-ca-val">–</b></span>
+            <span class="mob-vitals-extra" aria-hidden="true"><span id="mob-vitals-conc" class="mob-vitals-conc" hidden>🧠</span><span id="mob-vitals-etats" class="mob-vitals-etats"></span></span>
+        </button>
+        <div class="mobile-nav-tabs">
+            <button class="mob-tab" type="button" data-msec="perso"><span class="mob-tab-ic">🧝</span><span class="mob-tab-lb">Perso</span></button>
+            <button class="mob-tab" type="button" data-msec="combat"><span class="mob-tab-ic">⚔️</span><span class="mob-tab-lb">Combat</span></button>
+            <button class="mob-tab" type="button" data-msec="sac"><span class="mob-tab-ic">🎒</span><span class="mob-tab-lb">Sac</span></button>
+            <button class="mob-tab" type="button" data-msec="magie"><span class="mob-tab-ic">✨</span><span class="mob-tab-lb">Magie</span></button>
+            <button class="mob-tab" type="button" data-msec="notes"><span class="mob-tab-ic">📜</span><span class="mob-tab-lb">Notes</span></button>
+        </div>
+    </nav>
+</div>
+
+<div id="journal-modal" class="modal-overlay hidden no-print"><button id="btn-lighter-close" title="Refermer le journal (il brûlera ensuite)">🔥</button><div class="book-container" id="book-container"><div class="book-page"><div id="book-page-content"></div></div><div class="book-cover" aria-hidden="true"><div class="bc-face bc-front"><div class="bc-border"><span class="bc-orn">✦ ✦ ✦</span><h3 class="bc-title">Journal</h3><div class="bc-sub">de bord</div><div class="bc-clasp"></div><span class="bc-orn">✦ ✦ ✦</span></div></div><div class="bc-face bc-back"></div><div class="bc-shade"></div></div></div></div>
+<!-- Les fenêtres du sac à dos ont été retirées : ajout & édition se font désormais directement dans le module. -->
+<div id="attack-form-modal" class="modal-overlay hidden no-print"><div class="modal-box"><span class="atkq-motes" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><div class="modal-header"><h2 id="atk-modal-title">Forger une arme / attaque</h2><button class="btn-close-modal" id="btn-close-attack-form">X</button></div><div id="atk-step-search" class="atk-step"><p class="atkq-sub">Tes armes · toucher et dégâts calculés</p><div class="atkq-search"><span class="atkq-ico">⌕</span><input type="text" id="atkq-q" placeholder="Rechercher une arme… « épée », « arc », « dague »" autocomplete="off"><span class="atkq-kbd">↑↓ ↵</span></div><div class="atkq-chips" id="atkq-chips"><button type="button" class="atkq-chip is-on" data-f="all">Toutes</button><button type="button" class="atkq-chip" data-f="simple">Simple</button><button type="button" class="atkq-chip" data-f="martial">Martiale</button><button type="button" class="atkq-chip" data-f="melee">Corps à corps</button><button type="button" class="atkq-chip" data-f="ranged">Distance</button></div><div class="atkq-list" id="atkq-list"></div><div class="atkq-foot"><span>Elle n'est pas dans la liste ? On la crée ensemble, pas à pas.</span><button type="button" class="atkq-ghost" id="atkq-scratch">Créer mon arme →</button></div></div><div id="atk-step-ready" class="atk-step hidden"><button type="button" class="atkq-back" id="atkq-back">← Changer d'arme</button><h3 class="atkq-name" id="atkq-name"></h3><p class="atkq-meta" id="atkq-meta"></p><div class="atkq-cards"><div class="atkq-card" id="atkq-card-hit"><div class="atkq-card-h"><span>Bonus au toucher</span><span class="atkq-auto">Auto</span></div><div class="atkq-big"><s id="atkq-hit-old" hidden></s><span id="atkq-hit">+0</span></div><div class="atkq-derive" id="atkq-hit-d"></div><button type="button" class="atkq-link sm" data-atkq-manual="1">Saisir à la main</button></div><div class="atkq-card" id="atkq-card-dmg"><div class="atkq-card-h"><span>Dégâts</span><span class="atkq-auto">Auto</span></div><div class="atkq-big"><s id="atkq-dmg-old" hidden></s><span id="atkq-dmg">1d8</span><em id="atkq-dmg-extra"></em></div><div class="atkq-derive" id="atkq-dmg-d"></div><button type="button" class="atkq-link sm" data-atkq-manual="1">Saisir à la main</button></div></div><div class="atkq-row hidden" id="atkq-vers-row"><div><strong>Polyvalente — tenue à deux mains</strong><small id="atkq-vers-txt"></small></div><button type="button" class="atkq-sw" id="atkq-vers" role="switch" aria-checked="false"><span></span></button></div><div class="atkq-row hidden" id="atkq-botte-row"><div><strong id="atkq-botte-nom">Botte d'arme</strong><small id="atkq-botte-eff"></small></div><button type="button" class="atkq-sw" id="atkq-botte" role="switch" aria-checked="false"><span></span></button></div><div class="atkq-row"><div><strong>Arme magique ?</strong><small>Rareté, bonus, charges, dégâts supplémentaires</small></div><button type="button" class="atkq-sw" id="atkq-magic" role="switch" aria-checked="false"><span></span></button></div><div class="atkq-magic hidden" id="atkq-magic-box"><div class="atkq-mgrid"><label class="atkq-f"><span>Rareté</span><select id="atkq-rarity"><option value="">—</option><option>commun</option><option>peu commun</option><option>rare</option><option>très rare</option><option>légendaire</option></select></label><div class="atkq-f"><span>Bonus de l'arme</span><div class="atkq-pills" id="atkq-pills"><button type="button" class="atkq-pill is-on" data-b="0">+0</button><button type="button" class="atkq-pill" data-b="1">+1</button><button type="button" class="atkq-pill" data-b="2">+2</button><button type="button" class="atkq-pill" data-b="3">+3</button><button type="button" class="atkq-pill is-alt" data-b="sep">séparés</button></div></div></div><div class="atkq-f"><span>Dégâts supplémentaires</span><div class="atkq-inline"><input type="text" id="atkq-bdmg" placeholder="1d6" autocomplete="off"><input type="text" id="atkq-bdmg-type" placeholder="de feu" autocomplete="off"></div></div><label class="atkq-check"><input type="checkbox" id="atkq-attune"> Nécessite une liaison (harmonisation)</label><div class="atkq-f"><span>Charges</span><div class="atkq-inline"><input type="number" id="atkq-charges" min="0" placeholder="actuelles"><span class="atkq-sep">/</span><input type="number" id="atkq-charges-max" min="0" placeholder="max"><select id="atkq-recharge"><option value="none">Pas de recharge</option><option value="short">Repos court</option><option value="long">Repos long</option><option value="dawn">À l'aube</option></select></div></div></div><div class="atkq-actions"><button type="button" class="atkq-link" data-atkq-manual="1">Tout modifier à la main</button><div class="atkq-actions-r"><button type="button" class="atkq-btn" id="atkq-cancel">Annuler</button><button type="button" class="atkq-btn is-primary" id="atkq-add">Ajouter à la fiche</button></div></div></div><div id="atk-step-full" class="atk-step hidden"><div class="afs"><div class="afs-top"><button type="button" class="atkq-back" id="afs-back">← Revenir à la recherche</button><h3 class="atkq-name">Arme personnalisée</h3><p class="afs-lede">Quatre champs suffisent. Les autres attendent, repliés.</p></div><section class="afs-g"><h4 class="afs-h"><span class="afs-n">1</span> Identité</h4><div class="afs-f"><label for="new-atk-name">Nom de l'arme</label><div class="afs-row"><input type="text" id="new-atk-name" placeholder="Faux de l'Ossuaire" autocomplete="off"><button type="button" id="btn-atk-pick" class="btn-small" title="Parcourir les armes du SRD">📜</button></div></div><div id="atk-picker" class="atk-picker hidden"><input type="text" id="atk-picker-search" placeholder="🔍 Filtrer (épée, arc…)" autocomplete="off"><div id="atk-picker-list" class="atk-picker-list"></div></div><div class="afs-2"><div class="afs-f"><label for="new-atk-category">Onglet de la fiche</label><select id="new-atk-category"></select></div><div class="afs-f"><label for="new-atk-wtype">Type d'arme</label><select id="new-atk-wtype"><option value="">Déduit automatiquement</option><option value="melee">⚔️ Corps à corps</option><option value="ranged">🏹 Distance</option><option value="thrown">🎯 Lancer</option></select></div></div></section><section class="afs-g"><h4 class="afs-h"><span class="afs-n">2</span> Dégâts</h4><div class="afs-2"><div class="afs-f"><label for="new-atk-dmg">Dés</label><input type="text" id="new-atk-dmg" placeholder="2d4" autocomplete="off"></div><div class="afs-f"><label for="new-atk-dmg-type">Type de dégâts</label><input type="text" id="new-atk-dmg-type" placeholder="tranchants" autocomplete="off" list="afs-dmg-types"></div></div><datalist id="afs-dmg-types"><option value="tranchants"><option value="perforants"><option value="contondants"><option value="de feu"><option value="de froid"><option value="de foudre"><option value="d'acide"><option value="de poison"><option value="nécrotiques"><option value="radiants"><option value="psychiques"><option value="de force"><option value="tonnerre"></datalist><details class="afs-d"><summary>Dégâts secondaires et bonus<span class="afs-c">3 champs</span></summary><div class="afs-f"><label for="new-atk-dmg2">Version à deux mains (polyvalente)</label><input type="text" id="new-atk-dmg2" placeholder="1d10" autocomplete="off"></div><div class="afs-f"><label>Dégâts supplémentaires</label><div class="afs-rep" id="afs-damages"></div><button type="button" class="afs-add" data-add="damage">＋ Ajouter un type de dégâts</button></div><small class="afs-hint">Sur un critique, seuls les dés sont doublés — jamais les bonus fixes.</small></details></section><section class="afs-g"><h4 class="afs-h"><span class="afs-n">3</span> Attaque</h4><div class="afs-f"><label for="new-atk-mode">Comment on touche</label><select id="new-atk-mode"><option value="attack">Jet d'attaque (d20 contre la CA)</option><option value="save">Jet de sauvegarde imposé (DD)</option></select></div><div id="new-atk-hit-row" class="afs-f"><label for="new-atk-auto">Bonus au toucher</label><select id="new-atk-auto"><option value="auto">Calculer pour moi (carac + maîtrise)</option><option value="str">Forcer la Force</option><option value="dex">Forcer la Dextérité</option><option value="best">Force ou Dextérité — la meilleure</option><option value="manual">Je le saisis moi-même</option></select></div><small class="afs-hint" id="new-atk-auto-hint">« Finesse » choisit seule la meilleure des deux caractéristiques. Le calcul suit tes caractéristiques : si elles changent, la ligne suit.</small><details class="afs-d"><summary>Bonus en plus et maîtrise<span class="afs-c">3 champs</span></summary><div class="afs-2" id="new-atk-auto-row"><div class="afs-f"><label for="new-atk-hit-extra">Bonus en plus au toucher</label><input type="text" id="new-atk-hit-extra" placeholder="+1" autocomplete="off"></div><div class="afs-f"><label for="new-atk-dmg-extra">Bonus en plus aux dégâts</label><input type="text" id="new-atk-dmg-extra" placeholder="+1" autocomplete="off"></div></div><label class="afs-check" id="new-atk-noprof-row"><input type="checkbox" id="new-atk-no-prof"> Arme non maîtrisée (pas de bonus de maîtrise)</label></details><div class="afs-f" id="new-atk-manual-row"><label for="new-atk-bonus">Bonus au toucher</label><input type="text" id="new-atk-bonus" placeholder="+7" autocomplete="off"></div><div class="afs-2" id="new-atk-save-row" hidden><div class="afs-f"><label for="new-atk-save-dc">Degré de difficulté</label><input type="number" id="new-atk-save-dc" placeholder="15"></div><div class="afs-f"><label for="new-atk-save-ability">Caractéristique visée</label><select id="new-atk-save-ability"><option value="">Choisir…</option><option value="Force">Force</option><option value="Dextérité">Dextérité</option><option value="Constitution">Constitution</option><option value="Intelligence">Intelligence</option><option value="Sagesse">Sagesse</option><option value="Charisme">Charisme</option></select></div></div></section><section class="afs-g"><h4 class="afs-h"><span class="afs-n">4</span> Portée &amp; propriétés</h4><div class="afs-f"><label for="new-atk-range">Portée / allonge</label><input type="text" id="new-atk-range" placeholder="1,5 m — ou 24/96 m" autocomplete="off"></div><div class="afs-f afs-bottes-f"><label>Bottes d'armes <span class="afs-opt">règles 2024</span></label><p class="afs-hint">Une botte ne s'applique que si une aptitude te l'ouvre. À toi de voir.</p><div class="afs-bottes" id="afs-bottes"></div></div><div class="afs-f"><label>Propriétés</label><div class="afs-pills" id="afs-props"><button type="button" class="afs-pill" data-p="finesse">finesse</button><button type="button" class="afs-pill" data-p="légère">légère</button><button type="button" class="afs-pill" data-p="lourde">lourde</button><button type="button" class="afs-pill" data-p="à deux mains">à deux mains</button><button type="button" class="afs-pill" data-p="polyvalente">polyvalente</button><button type="button" class="afs-pill" data-p="allonge">allonge</button><button type="button" class="afs-pill" data-p="lancer">lancer</button><button type="button" class="afs-pill" data-p="munitions">munitions</button><button type="button" class="afs-pill" data-p="rechargement">rechargement</button><button type="button" class="afs-pill" data-p="spéciale">spéciale</button></div><input type="text" id="new-atk-props" placeholder="…ou écris les tiennes : vorpale, sanglante…" autocomplete="off"><small class="afs-hint">Les pastilles écrivent dans ce champ. Tu peux y ajouter ce que tu veux — « finesse » y reste reconnue pour le calcul.</small></div></section><section class="afs-g"><h4 class="afs-h"><span class="afs-n">5</span> Rarement utile</h4><details class="afs-d"><summary>Critique élargi<span class="afs-c">1 champ</span></summary><div class="afs-f"><label for="new-atk-crit">Critique à partir de</label><input type="number" id="new-atk-crit" min="2" max="20" placeholder="20"></div></details><details class="afs-d"><summary>Munitions<span class="afs-c">3 champs</span></summary><div class="afs-2"><div class="afs-f"><label for="new-atk-ammo">Munitions actuelles</label><input type="number" id="new-atk-ammo" min="0" placeholder="20"></div><div class="afs-f"><label for="new-atk-ammo-max">Maximum</label><input type="number" id="new-atk-ammo-max" min="0" placeholder="20"></div></div><div class="afs-f"><label for="new-atk-ammo-item">Objet du sac</label><select id="new-atk-ammo-item"><option value="">— le compteur ci-dessus —</option></select><small class="afs-aide">Lié à un objet du sac, chaque tir retire 1 à sa quantité.</small></div></details><details class="afs-d"><summary>Objet magique<span class="afs-c">6 champs</span></summary><div class="afs-f"><label for="new-atk-rarity">Rareté</label><input type="text" id="new-atk-rarity" placeholder="rare" autocomplete="off" list="afs-rarities"></div><datalist id="afs-rarities"><option value="commun"><option value="peu commun"><option value="rare"><option value="très rare"><option value="légendaire"><option value="artefact"></datalist><div class="afs-2"><div class="afs-f"><label for="new-atk-charges">Charges actuelles</label><input type="number" id="new-atk-charges" min="0" placeholder="3"></div><div class="afs-f"><label for="new-atk-charges-max">Maximum</label><input type="number" id="new-atk-charges-max" min="0" placeholder="3"></div></div><div class="afs-2"><div class="afs-f"><label for="new-atk-recharge">Recharge</label><select id="new-atk-recharge"><option value="none">Pas de recharge automatique</option><option value="short">Au repos court</option><option value="long">Au repos long</option><option value="dawn">À l'aube</option></select></div><div class="afs-f"><label for="new-atk-recharge-dice">Quantité rendue</label><input type="text" id="new-atk-recharge-dice" placeholder="1d6+4" autocomplete="off"></div></div><small class="afs-hint">Quantité vide = toutes les charges reviennent.</small><label class="afs-check"><input type="checkbox" id="new-atk-req-attune"> Nécessite une liaison (harmonisation)</label><div class="afs-f"><label>Capacités de l'objet</label><p class="afs-hint">Chaque capacité peut avoir ses propres charges. Elles s'utilisent depuis la fiche, sans ouvrir ce formulaire.</p><div class="afs-rep" id="afs-powers"></div><button type="button" class="afs-add" data-add="power">＋ Ajouter une capacité</button></div></details><details class="afs-d"><summary>Description et note<span class="afs-c">2 champs</span></summary><div class="afs-f"><label for="new-atk-desc">Description</label><textarea id="new-atk-desc" class="auto-expand" placeholder="Effets, conditions d'utilisation, malédiction…"></textarea></div><div class="afs-f"><label for="new-atk-notes">Note courte</label><input type="text" id="new-atk-notes" placeholder="Affichée sous la ligne, sur la fiche" autocomplete="off"></div></details></section><div class="afs-preview" id="afs-preview"><span class="afs-pv-l">Aperçu</span><strong id="afs-pv-name">Arme personnalisée</strong><div class="afs-pv-n"><span>🎯 <b id="afs-pv-hit">—</b></span><span>💥 <b id="afs-pv-dmg">—</b></span></div></div><div class="afs-flags"><label class="afs-check"><input type="checkbox" id="new-atk-equipped"> 🗡️ Dégainée / équipée</label><label class="afs-check"><input type="checkbox" id="new-atk-pinned"> 📌 Épingler (en tête de liste, description dépliée)</label></div><div class="atkq-actions"><span class="afs-note" id="afs-folded">Les champs repliés ne sont jamais obligatoires.</span><div class="atkq-actions-r"><button type="button" class="atkq-btn" id="afs-cancel">Annuler</button><button id="btn-save-atk" class="atkq-btn is-primary">Enregistrer</button></div></div></div></div></div></div>
+<div id="trait-form-modal" class="modal-overlay hidden no-print" style="z-index: 1010;"><div class="modal-box"><div class="modal-header"><h2 id="trait-modal-title">Ajouter une Capacité</h2><button class="btn-close-modal" id="btn-close-trait-form">X</button></div><div class="spell-form"><input type="text" id="new-trait-name" placeholder="Nom de la capacité / don"><div style="display:flex; gap:10px; margin-top:10px;"><select id="new-trait-type" style="flex:2; padding:8px; border:1px solid #c4b487; border-radius:5px; font-weight:bold;"><option value="class">Capacité de classe</option><option value="race">Trait d'espèce</option><option value="feat">Don / Historique</option></select><input type="number" id="new-trait-level" placeholder="Niveau" style="flex:1;"></div><textarea id="new-trait-desc" class="auto-expand" placeholder="Description de la capacité..." style="margin-top:10px; min-height:100px;"></textarea><label style="margin-top:10px; cursor:pointer; display:block; font-weight:bold;"><input type="checkbox" id="new-trait-pinned"> 📍 Épingler pour l'afficher développée</label><button id="btn-save-trait" class="btn" style="margin-top:15px; width:100%;">Enregistrer</button></div></div></div>
+<div id="category-manager-modal" class="modal-overlay hidden no-print" style="z-index: 1020;"><div class="modal-box" style="max-width: 500px;"><div class="modal-header"><h2 id="cat-manager-title">Gérer les Onglets</h2><button class="btn-close-modal" id="btn-close-cat-manager">X</button></div><p style="font-size:0.85rem; color:#666; margin-bottom:15px; font-style:italic;">Réorganisez (▲▼), renommez ou supprimez vos onglets. Si vous supprimez un onglet, son contenu retournera dans "Général".</p><div id="cat-manager-list" class="modal-list"></div></div></div>
+<div id="avatar-crop-modal" class="modal-overlay hidden no-print" style="z-index: 1030;"><div class="modal-box" style="max-width: 340px;"><div class="modal-header"><h2>Recadrer le portrait</h2><button class="btn-close-modal" id="btn-close-avatar-crop">✕</button></div><p style="font-size:0.82rem; color:#888; margin-bottom:12px;">Glisse l'image pour la déplacer, zoome avec le curseur (ou la molette).</p><div class="avatar-crop-stage"><canvas id="avatar-crop-canvas" width="250" height="250"></canvas><div class="avatar-crop-ring" aria-hidden="true"></div></div><div class="avatar-crop-controls"><span title="Dézoomer">🔍−</span><input type="range" id="avatar-crop-zoom" min="100" max="400" value="100"><span title="Zoomer">🔍+</span><button id="btn-avatar-crop-rotate" class="btn-small" title="Pivoter de 90°">↻</button></div><div class="avatar-crop-actions"><button id="btn-avatar-crop-cancel" class="btn-small" style="background:#888;">Annuler</button><button id="btn-avatar-crop-confirm" class="btn">✅ Valider</button></div></div></div>
+<div id="grimoire-overlay" class="modal-overlay hidden no-print" role="dialog" aria-modal="true" aria-label="Grimoire"><div class="grim-panel"><button class="grim-close" id="btn-close-grimoire" title="Fermer le grimoire (Échap)" aria-label="Fermer">✕</button><div class="spread" id="spread"><div class="page page-left" id="pageL"></div><div class="gutter"></div><div class="page page-right" id="pageR"></div></div></div></div>
+<div id="spell-form-modal" class="modal-overlay hidden no-print" style="z-index:1010;"><div class="scribe" id="scribe"><div class="scribe-head"><h2 class="scribe-title" id="spell-modal-title">Inscrire un sortilège</h2><button class="icon-btn btn-close-modal" id="btn-close-spell-form" title="Fermer (Échap)" aria-label="Fermer">✕</button></div><div class="scribe-body"><div class="f-row"><div class="f" style="flex:2 1 240px"><label for="new-spell-name">Nom du sort</label><input id="new-spell-name" placeholder="Ex : Boule de feu" autocomplete="off"></div><div class="f" style="flex:1 1 120px"><label for="new-spell-level">Niveau</label><select id="new-spell-level"></select></div></div><div class="f-row"><div class="f"><label for="new-spell-time">Temps d’incantation</label><input id="new-spell-time" placeholder="1 action"></div><div class="f"><label for="new-spell-range">Portée</label><input id="new-spell-range" placeholder="18 mètres"></div><div class="f"><label for="new-spell-duration">Durée</label><input id="new-spell-duration" placeholder="Concentration, jusqu’à 1 minute"></div></div><div class="f"><label>Composantes</label><div class="comps"><label class="comp-box"><input type="checkbox" id="new-spell-comp-v"> V</label><label class="comp-box"><input type="checkbox" id="new-spell-comp-s"> S</label><label class="comp-box"><input type="checkbox" id="new-spell-comp-m"> M</label><input id="new-spell-comp-mat" placeholder="Matériel (une pincée de soufre…)" style="flex:1 1 190px;min-width:0"></div></div><div class="f-row"><div class="f" style="flex:1 1 160px"><label for="new-spell-mode">Jet à lancer</label><select id="new-spell-mode"><option value="none">Aucun (effet direct)</option><option value="attack">Jet d'attaque magique</option><option value="save">Sauvegarde de la cible</option></select></div><div class="f" id="new-spell-save-f" style="flex:1 1 150px"><label for="new-spell-save-ability">Caractéristique visée</label><select id="new-spell-save-ability"><option value="">—</option><option value="Force">Force</option><option value="Dextérité">Dextérité</option><option value="Constitution">Constitution</option><option value="Intelligence">Intelligence</option><option value="Sagesse">Sagesse</option><option value="Charisme">Charisme</option></select></div></div><div class="f-row"><div class="f" style="flex:1 1 130px"><label for="new-spell-dmg">Dégâts</label><input id="new-spell-dmg" placeholder="Ex : 8d6"></div><div class="f" style="flex:1 1 130px"><label for="new-spell-dmg-type">Type de dégâts</label><input id="new-spell-dmg-type" placeholder="de feu"></div></div><div class="gild"></div><div class="f"><label>Description</label><div class="toolbar" id="spell-toolbar"><select data-block><option value="p">Normal</option><option value="h4">Titre</option><option value="blockquote">Citation</option></select><span class="sep"></span><button type="button" data-cmd="bold" title="Gras"><b>B</b></button><button type="button" data-cmd="italic" title="Italique"><i>I</i></button><button type="button" data-cmd="underline" title="Souligné"><u>U</u></button><span class="sep"></span><button type="button" data-cmd="createLink" title="Lien">🔗</button><button type="button" data-cmd="insertUnorderedList" title="Liste à puces">•—</button><button type="button" data-cmd="insertOrderedList" title="Liste numérotée">1—</button><span class="sep"></span><button type="button" data-cmd="removeFormat" title="Effacer la mise en forme">✕ mise en forme</button></div><div class="editor" id="new-spell-desc" contenteditable="true" data-ph="Décris l’effet du sort…"></div></div><div class="f" style="margin-top:10px"><label for="new-spell-notes">Notes personnelles</label><input id="new-spell-notes" placeholder="Ex : offert par l’archimage de Neverwinter"></div><div class="scribe-foot"><button class="btn-gold" id="btn-add-spell">✒ Sauvegarder</button><button class="btn-ghost" id="btn-pin-scribe" aria-pressed="false" title="Garder ce panneau ouvert pour enchaîner">📌 Épingler</button><span class="scribe-msg" id="scribe-msg"></span></div></div></div></div>
+<div id="ability-config-modal" class="modal-overlay hidden no-print"><div class="modal-box spell-slots-modal-box"><div class="modal-header"><h2>Capacités Limitées</h2><button class="btn-close-modal" id="btn-close-ability-config">✕</button></div><p class="spell-slots-helper">Pour chaque capacité : nombre d'utilisations, condition de récupération (repos court, long, court + long, ou aucune) et quantité récupérée par repos.</p><div id="ability-config-list" class="spell-slots-config-list"></div><button id="btn-ability-config-add" class="btn-small" style="width:100%; margin:4px 0 12px; background:#27ae60;">➕ Ajouter une capacité</button><button id="btn-save-ability-config" class="btn spell-slots-save-btn">Enregistrer les capacités</button></div></div></div>
+<div id="spell-slots-modal" class="modal-overlay hidden no-print"><div class="modal-box spell-slots-modal-box"><div class="modal-header"><h2>Emplacements de Sorts</h2><button class="btn-close-modal" id="btn-close-spell-slots">X</button></div><p class="spell-slots-helper">Options de récupération apparaissent uniquement pour les niveaux utilisés.</p><div id="spell-slots-config-list" class="spell-slots-config-list"></div><button id="btn-save-spell-slots-config" class="btn spell-slots-save-btn">Enregistrer les emplacements</button></div></div>
+<div id="rest-modal" class="modal-overlay hidden no-print"><div class="modal-box"><div class="modal-header"><h2 id="rest-modal-title">Repos</h2><button class="btn-close-modal" id="btn-close-rest">X</button></div><div id="rest-short-content" class="hidden"><p class="rest-rule-text"><strong>Repos court :</strong> Choisis le nombre de dés à lancer pour récupérer des PV.</p><div class="rest-summary-grid"><div class="rest-summary-card"><span>Dés dispos</span><strong><span id="rest-hd-available">0</span> / <span id="rest-hd-max-display">0</span></strong></div><div class="rest-summary-card"><span>Dé utilisé</span><strong id="rest-hd-size-display">d8</strong></div><div class="rest-summary-card"><span>Mod. CON</span><strong id="rest-con-mod">+0</strong></div><div class="rest-summary-card"><span>Points de vie</span><strong id="rest-hp-status">0 / 0</strong></div></div><div class="rest-actions-row"><div style="display:flex; align-items:center; gap:5px; background:rgba(255,255,255,0.7); padding:5px 10px; border-radius:6px; border:1px solid #c4b487;"><label style="font-weight:bold; color:var(--primary-color); font-size:0.9rem;">Dés à lancer :</label><input type="number" id="rest-hd-to-roll" value="1" min="1" style="width:50px; font-weight:bold; font-size:1.1rem; text-align:center;"></div><button id="btn-roll-hit-die" class="btn btn-rest-roll">🎲 Lancer</button><button id="btn-confirm-short-rest" class="btn btn-rest-finish">Terminer</button></div><div id="rest-roll-result" class="rest-roll-log"></div></div><div id="rest-long-content" class="hidden"><p class="rest-rule-text"><strong>Repos long :</strong> <span id="rest-long-regles">Tu récupères tes PV, emplacements de sorts, capacités et moitié des dés de vie.</span></p><label id="rest-nourri-ligne" class="rest-nourri" hidden><input type="checkbox" checked> Correctement nourri et hydraté : −1 niveau d’épuisement</label><button id="btn-confirm-long-rest" class="btn" style="width:100%; background:#2c3e50;">Dormir</button></div></div></div>
+<div id="portrait-fullscreen" class="portrait-fs hidden no-print"><img id="portrait-fs-img" src="" alt="Portrait"><button id="portrait-fs-close" class="portrait-fs-close" title="Fermer (Échap)">✕</button></div>
+<div id="shortcuts-modal" class="modal-overlay hidden no-print" style="z-index:1040;"><div class="modal-box" style="max-width:440px;"><div class="modal-header"><h2>⌨️ Raccourcis clavier</h2><button class="btn-close-modal" id="btn-close-shortcuts">✕</button></div><p style="font-size:0.8rem; color:#777; margin-bottom:4px;">Clique sur une touche pour la <b>changer</b>, puis appuie sur la nouvelle.</p><div id="shortcuts-list" class="shortcut-list"></div><button id="btn-reset-shortcuts" class="btn-small" style="width:100%; margin-top:12px;">↩️ Réinitialiser les raccourcis</button><p style="font-size:0.76rem; color:#888; margin-top:10px; font-style:italic;">Les raccourcis sont ignorés quand tu écris dans un champ de texte.</p></div></div>
+
+<div id="global-search-modal" class="modal-overlay hidden no-print" style="z-index: 5000; align-items: flex-start; padding-top: 10vh;">
+    <div class="modal-box" style="max-width:600px; padding:15px; border-width:3px; animation: slideDown 0.2s ease-out;">
+        <div style="display:flex; gap:10px; align-items:center; border-bottom:2px solid var(--primary-color); padding-bottom:10px;">
+            <span style="font-size:1.5rem;">🔍</span>
+            <input type="text" id="global-search-input" placeholder="Cherche… ou tape 2d6+3, soin 8, repos long" aria-label="Rechercher, ou taper une commande" autocomplete="off" style="flex:1; font-size:1.2rem; border:none; outline:none; background:transparent;">
+            <span style="font-size:0.8rem; color:#777; background:rgba(0,0,0,0.05); padding:3px 6px; border-radius:4px; font-family:monospace;">ÉCHAP pour quitter</span>
+        </div>
+        <div style="font-size:0.74rem; color:#888; margin-top:6px;">Cherche une <b>règle du jeu</b> ou un élément de ta fiche (sort, objet, PNJ, lieu, journal…), ou tape une <b>commande</b> : 2d6+3, soin 8, dégâts 8, repos long, inspiration, états.</div>
+        <div id="global-search-results" style="max-height: 55vh; overflow-y: auto; margin-top:10px; display:flex; flex-direction:column; gap:5px;">
+            <div style="text-align:center; padding:20px; color:#777; font-style:italic;">Entrez un mot-clé pour lancer la recherche...</div>
+        </div>
+    </div>
+</div>
+
+<div id="rule-widget-modal" class="modal-overlay hidden no-print" style="z-index: 6000;">
+    <div class="modal-box" style="max-width:560px;">
+        <div class="modal-header"><h2 id="rule-widget-title">Règle</h2><button class="btn-close-modal" id="btn-close-rule-widget">✕</button></div>
+        <div id="rule-widget-cat" style="font-size:0.78rem; font-weight:bold; color:var(--accent-color); text-transform:uppercase; letter-spacing:0.04em; margin-bottom:8px;"></div>
+        <div id="rule-widget-body" class="rule-widget-body"></div>
+    </div>
+</div>
+
+<!-- Le premier chargement ne porte que la fiche et l'accueil. Le reste arrive
+     à la demande (charger.js, LOT 10) : carte de héros, musique, impression,
+     export/import, contenu perso, Règles, aide, assistant, mentions légales,
+     tarifs, vitrine. -->
+<script src="toasts.js"></script>
+<script src="charger.js"></script>
+<script src="auth.js"></script>
+<script src="effets.js"></script>
+<script src="srd-data.js"></script>
+<script src="edition.js"></script>
+<script src="srd-autocomplete.js"></script>
+<script src="calcul.js"></script>
+<script src="accueil-persos.js"></script>
+<script src="script.js"></script>
+<script src="armor.js"></script>
+<script src="etats.js"></script>
+<script src="menu-imprimer.js"></script>
+<script src="menu.js"></script>
+<script src="cosmetics.js"></script>
+<script>
+// PWA : service worker « réseau d'abord » (jamais de version périmée en ligne, hors-ligne de secours).
+// Une nouvelle version ne s'installe jamais en douce : elle attend derrière, et
+// ce bandeau propose de recharger. Rien ne bouge sous les doigts du joueur.
+(function () {
+    'use strict';
+    if (!('serviceWorker' in navigator)) return;
+    if (location.protocol !== 'https:' && location.hostname !== 'localhost') return;
+
+    let demande = false;   // seul un clic du joueur autorise le rechargement
+
+    function bandeau(sw) {
+        if (document.getElementById('maj-bandeau')) return;
+        const b = document.createElement('div');
+        b.id = 'maj-bandeau';
+        b.className = 'bb maj-bandeau no-print';
+        b.setAttribute('role', 'status');
+        b.innerHTML = '<span class="maj-texte">Nouvelle version disponible.</span>'
+            + '<button type="button" class="bb-btn bb-btn-plein" id="maj-recharger">Recharger</button>'
+            + '<button type="button" class="bb-lien" id="maj-plus-tard">Plus tard</button>';
+        document.body.appendChild(b);
+        document.body.classList.add('maj-visible');
+        b.querySelector('#maj-plus-tard').addEventListener('click', () => {
+            b.remove();
+            document.body.classList.remove('maj-visible');
+        });
+        b.querySelector('#maj-recharger').addEventListener('click', () => {
+            demande = true;
+            b.querySelector('#maj-recharger').disabled = true;
+            // Ce qui n'est pas encore parti au cloud part d'abord : recharger ne perd rien.
+            Promise.resolve(window.SyncQueue ? window.SyncQueue.quitter() : null)
+                .then(() => sw.postMessage({ type: 'PRENDRE_LA_MAIN' }));
+        });
+    }
+
+    window.addEventListener('load', () => {
+        navigator.serviceWorker.register('sw.js').then((reg) => {
+            // Une version en attente ne concerne que les pages déjà pilotées par
+            // l'ancienne : à la toute première visite, il n'y a rien à proposer.
+            const proposer = (sw) => { if (sw && navigator.serviceWorker.controller) bandeau(sw); };
+            if (reg.waiting) proposer(reg.waiting);
+            reg.addEventListener('updatefound', () => {
+                const sw = reg.installing;
+                if (!sw) return;
+                sw.addEventListener('statechange', () => { if (sw.state === 'installed') proposer(sw); });
+            });
+        }).catch(() => {});
+        navigator.serviceWorker.addEventListener('controllerchange', () => {
+            if (demande) { demande = false; location.reload(); }
+        });
+    });
+})();
+</script>
+<script src="fiche/lien.js" defer></script>
+<script src="fiche/invite.js" defer></script>
+</body>
+</html>

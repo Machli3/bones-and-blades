@@ -1,0 +1,19 @@
+{
+  "name": "Le Sceau — Cire rouge",
+  "systemName": "sceau-rouge",
+  "author": "Bones & Blades",
+  "version": 0.1,
+  "meshName": "d20-sceau",
+  "meshFile": "d20-sceau.json",
+  "material": {
+    "type": "standard",
+    "diffuseTexture": "couleur.webp",
+    "diffuseLevel": 1.3,
+    "specularTexture": "brillance.webp",
+    "bumpTexture": "relief.webp",
+    "bumpLevel": 1
+  },
+  "diceAvailable": [
+    "d20"
+  ]
+}
