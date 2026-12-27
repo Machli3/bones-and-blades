@@ -32,14 +32,14 @@ const CONNEXION = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
 // première visite, puisque chaque réponse reçue y est recopiée.
 const ESSENTIEL = [
     './', './index.html',
-    './style.css', './style-modele.css', './style-menu.css', './style-decor.css', './style-vitrine.css', './style-connexion.css', './fiche/traits.css', './style-accueil.css', './accueil-persos.js', './fiche/index.html',
+    './style.css', './style-modele.css', './style-menu.css', './style-decor.css', './style-vitrine.css', './style-connexion.css', './fiche/traits.css', './style-accueil.css', './accueil-persos.js', './fiche/', './fiche/index.html',
     './outils.js', './toasts.js', './charger.js', './dialogues.js', './arrivees.js', './auth.js',
-    './dons.js', './capacites-auto.js', './liens-textes.js', './equipement-depart.js', './srd-data.js', './contenu-compte.js', './edition.js', './srd-autocomplete.js', './calcul.js', './glisser-liste.js', './accueil-liste.js', './script.js',
+    './dons.js', './capacites-auto.js', './liens-textes.js', './adresses.js', './equipement-depart.js', './srd-data.js', './contenu-compte.js', './edition.js', './srd-autocomplete.js', './calcul.js', './glisser-liste.js', './accueil-liste.js', './script.js',
     './armor.js', './menu-imprimer.js', './menu.js', './installer.js', './cosmetics.js', 
     './multiclasse.js', './niveau/plan.js', './niveau/sorts.js', './niveau/pages.js', './niveau/appliquer.js', './niveau/ecran.js',
     './confort.js', './seance.js', './vitrine.js',
     // À la demande (LOT 10)
-    './fiche-dessin.js', './print-sheet.js', './foundry-export.js', './sheet-io.js', './homebrew.js', './contenu-adresses.js', './regles-icones-heros.js', './coller-texte.js', './coller-contenu.js', './packs.js', './createur-objet.js', './regles-icones.js', './regles-livre.js', './regles-rayons.js', './rules-page.js',
+    './fiche-dessin.js', './print-sheet.js', './foundry-export.js', './sheet-io.js', './homebrew.js', './contenu-adresses.js', './sous-contenu.js', './regles-icones-heros.js', './coller-texte.js', './coller-contenu.js', './packs.js', './createur-objet.js', './regles-icones.js', './regles-livre.js', './regles-rayons.js', './rules-page.js',
     './classes-connues.js', './assistant-objets.js', './pj-tutorial.js', './legal.js',
     './style-regles.css', './style-contenu-perso.css', './style-createur.css', './style-export-import.css',
     './style-legal.css', './style-assistant.css', './style-multiclasse.css',

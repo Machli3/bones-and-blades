@@ -24,7 +24,7 @@ while ($listener.IsListening) {
   try {
     $ctx = $listener.GetContext()
     $rel = [System.Uri]::UnescapeDataString($ctx.Request.Url.AbsolutePath.TrimStart('/'))
-    if ($rel -eq "") { $rel = "index.html" }
+    if ($rel -eq "" -or $rel.EndsWith("/")) { $rel += "index.html" }      # « / » et « /fiche/ », comme en ligne
     $path = Join-Path $root $rel
     if (Test-Path $path -PathType Leaf) {
       $bytes = [System.IO.File]::ReadAllBytes($path)

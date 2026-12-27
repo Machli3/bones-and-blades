@@ -3,5 +3,5 @@ window.ouvrirSaFiche = async () => {
     const id = localStorage.getItem('dnd-active-char'); if (!id) return;
     document.activeElement?.blur(); if (window.SyncQueue) await window.SyncQueue.quitter();
     sessionStorage.removeItem('bnb-creation');          // la création est finie : revenir en arrière ne la relance pas
-    location.href = 'fiche/index.html?perso=' + encodeURIComponent(id);
+    location.href = 'fiche/?perso=' + encodeURIComponent(id);
 };

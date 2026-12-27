@@ -563,7 +563,7 @@
     function construireLecteur() {
         // L'index n'a pas encore servi : on le charge en tâche de fond, le prochain rendu
         // aura tous ses liens. En attendant, « Mon contenu » est déjà là.
-        if (!lastIndex) index().catch(() => {});
+        if (!lastIndex) index().then(() => document.dispatchEvent(new CustomEvent('srd:noms'))).catch(() => {});
         const noms = hbIndexEntries().concat(lastIndex || []).filter(e => LIES.includes(e.c)).map(e => ({ cat: e.c, id: e.i, nom: e.n }));
         lecteur = window.LiensTextes.lecteur(noms);
     }
@@ -573,9 +573,11 @@
         if (!t || t.length > 20000) return esc(t);
         if (!lecteur) construireLecteur();
         return window.LiensTextes.relier(t, lecteur(t, { sauf: renderSkipNom, quoi }).filter(l => l.id !== renderSkipId), esc,
-            (l, dit) => `<a href="#" class="rw-link rw-xref" data-cat="${l.cat}" data-id="${esc(l.id)}">${dit}</a>`);
+            (l, dit) => `<a href="${esc(versFiche(l.cat, l.id))}" class="rw-link rw-xref" data-cat="${l.cat}" data-id="${esc(l.id)}">${dit}</a>`);
     }
 
+    /** L'adresse d'une fiche : un clic l'ouvre sur place, la molette dans un nouvel onglet. */
+    const versFiche = (cat, id) => window.Adresses ? window.Adresses.lien(window.Adresses.fiche(cat, id, edition)) : '#';
     let renderSkipId = null, renderSkipNom = '';   // une fiche ne se cite pas elle-même
     const txt = (s) => relier(s);
 
@@ -694,7 +696,7 @@
     const armesDeBotte = (e) => [...new Set((e.weapons || []).concat(['equipment', 'magic-items'].flatMap(t => hbAll()[t]).filter(x => x.mastery === e.id && (!x.edition || x.edition === '2024')).map(x => x.name)))];
     function botteDe(e) {
         const m = e.mastery && (hbAll().masteries.find(x => x.id === e.mastery) || { name: isHb(e.mastery) ? '' : e.mastery_name });
-        return m && m.name ? `<p><b>Botte d’arme :</b> <a href="#" class="rw-link" data-cat="masteries" data-id="${esc(e.mastery)}">${esc(m.name)}</a></p>` : '';
+        return m && m.name ? `<p><b>Botte d’arme :</b> <a href="${esc(versFiche('masteries', e.mastery))}" class="rw-link" data-cat="masteries" data-id="${esc(e.mastery)}">${esc(m.name)}</a></p>` : '';
     }
 
     function renderBody(cat, e) {
@@ -769,12 +771,12 @@
                  + NAMED(e.traits, (e.traits || []).length ? 'Traits' : '')
                  + NAMED(e.features, (e.features || []).length ? 'Aptitudes' : '')
                  + (subs.length ? `<h4 class="rw-h">${cat === 'races' ? 'Sous-races' : 'Sous-classes'}</h4>`
-                     + subs.map(s => `<p><a href="#" class="rw-link" data-cat="${cat}" data-id="${esc(s.id)}">${esc(s.name)}</a></p>`).join('') : '');
+                     + subs.map(s => `<p><a href="${esc(versFiche(cat, s.id))}" class="rw-link" data-cat="${cat}" data-id="${esc(s.id)}">${esc(s.name)}</a></p>`).join('') : '');
         }
         if (cat === 'rules') {
             return BLOCKS(e.content)
                  + ((e.children || []).length ? '<h4 class="rw-h">Sections</h4>'
-                     + e.children.map(c => `<p><a href="#" class="rw-link" data-cat="rules" data-id="${esc(c.id)}">${esc(c.name)}</a></p>`).join('') : '');
+                     + e.children.map(c => `<p><a href="${esc(versFiche('rules', c.id))}" class="rw-link" data-cat="rules" data-id="${esc(c.id)}">${esc(c.name)}</a></p>`).join('') : '');
         }
         if (cat === 'conditions' && e.table) {
             return P(e.desc) + '<table class="rw-table"><tr>'

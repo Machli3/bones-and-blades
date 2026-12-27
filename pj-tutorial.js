@@ -756,7 +756,7 @@
     function gearSummary() {
         const g = chosenGear();
         const block = (title, items) => items.length ? `<div class="pjw-sum-block"><h4>${title}</h4><ul>${items.join('')}</ul></div>` : '';
-        const li = (x) => `<li>${x.qty > 1 ? x.qty + ' × ' : ''}${x.srd ? `<a href="#" data-preview-eq="${esc(x.srd.id)}">${esc(x.label)}</a>` : esc(x.label)}</li>`;
+        const li = (x) => `<li>${x.qty > 1 ? x.qty + ' × ' : ''}${x.srd ? `<a href="${esc(window.Adresses.lien(window.Adresses.fiche('equipment', x.srd.id, window.SRD.getEdition())))}" data-preview-eq="${esc(x.srd.id)}">${esc(x.label)}</a>` : esc(x.label)}</li>`;
         const coins = Object.entries(g.coins).map(([k, n]) => `<li>${n} ${k}</li>`);
         const html = block('Armes', g.weapons.map(li)) + block('Armure', g.armors.map(li))
             + block('Sac', g.gear.map(li)) + block('Bourse', coins);
@@ -862,6 +862,12 @@
 
     const grandHtml = () => `<div class="pjw-confirm pjw-grand" role="dialog" aria-label="Aperçu en grand">
         <div class="pjw-confirm-box"><button type="button" class="pjw-x" data-pjw="petit" aria-label="Fermer">✕</button><article>${previewHtml()}</article></div></div>`;
+
+    // Les noms du site viennent d'arriver : le texte déjà affiché reçoit ses liens.
+    document.addEventListener('srd:noms', () => {
+        const la = document.querySelector('#pj-wizard .pjw-preview .pjw-rules'), f = wiz && wiz.focus, entry = la && f && findEntry(f.cat, f.id);
+        if (entry) la.innerHTML = window.SRD.renderEntry(f.cat, entry);
+    });
 
     let token = 0, lastStep = -1, lastFocus = '';
     const DEFILENT = '.pjw-split, .pjw-pane, .pjw-preview, .pjw-solo, .pjw-objets';
@@ -1111,6 +1117,7 @@
     function onClick(e) {
         if (!root) return;
         const t = e.target;
+        if (window.Adresses.ailleurs(e)) return;
         // Liens internes des fiches de règles : ils ouvrent l'entrée dans l'aperçu.
         const link = t.closest('.pjw-rules .rw-link');
         if (link) {

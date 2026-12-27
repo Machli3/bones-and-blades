@@ -15,7 +15,7 @@
     M.creerTable = (nom, edition, plus) => { const id = Date.now().toString(36); try { localStorage.setItem(cleDe(id), JSON.stringify({ ...neuve(), nom, edition, ouverte: Date.now(), ...plus })); return id; } catch { M.outils.annoncer('La table n’a pas été créée', null, 'La mémoire du navigateur est pleine.'); return ''; } };
     /** Si c'est la table ouverte, on la lâche d'abord : sans cela elle s'enregistrerait de nouveau en partant. */
     M.supprimerTable = (id) => { M.ligneMJ?.supprimer(id); if (M.P.groupe && cleDe(id) === CLE) lacher(); localStorage.removeItem(cleDe(id)); };
-    function lacher() { M.P.groupe = null; history.replaceState(history.state, '', 'index.html?mj=1&table='); }
+    function lacher() { M.P.groupe = null; history.replaceState(history.state, '', './?mj=1&table='); }
     function ecrire(texte) { try { localStorage.setItem(CLE, texte); return true; } catch { M.outils.annoncer('La table n’a pas été gardée', null, 'La mémoire du navigateur est pleine. Allège une image, puis réessaie.'); M.dessiner(); return false; } }
 
     // ---------- Lire la fiche d'un joueur ----------

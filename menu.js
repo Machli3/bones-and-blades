@@ -29,25 +29,27 @@
     /** Le menu de la fiche envoie ici avec « ?aller=regles&retour=<personnage> ». On ouvre la page demandée ;
      *  dès qu'on en sort, on retourne à la fiche (ou à l'écran du MJ). */
     async function venirDeLaFiche(aller, rubrique) {
-        const q = new URLSearchParams(location.search), ou = q.get('aller') || (q.has('contenu') ? 'contenu' : ''), retour = q.get('retour') || '';
+        const q = new URLSearchParams(location.search), ou = window.Adresses.ou() || q.get('aller') || '', retour = q.get('retour') || '';
         if (!ou) return;
         const html = document.documentElement, pause = () => new Promise(r => setTimeout(r, 80));
         const ecran = () => (document.querySelector('.screen-view:not(.hidden)') || {}).id;
         for (let i = 0; i < 100 && (!ecran() || ecran() === 'loading-screen' || document.readyState !== 'complete'); i++) await pause();
         const page = { regles: 'rules-screen', contenu: 'homebrew-screen' }[ou], menu = document.getElementById('settings-dropdown');
         // « Mon contenu » rechargé, mais personne n'est connecté : l'écran d'accueil d'abord.
-        if (!q.get('aller') && ecran() !== 'home-screen') { html.classList.remove('en-route'); return; }
-        try { if (page) { if (window.charger && !(ou === 'regles' ? window.RulesPage : window.Homebrew)) await window.charger(ou === 'regles' ? 'regles' : 'contenu-perso'); aller(ou); } else rubrique(ou); } catch (e) { console.error('[menu]', e); }
+        // (Les règles, elles, se lisent sans compte.)
+        if (!q.get('aller') && ou !== 'regles' && ecran() !== 'home-screen') { html.classList.remove('en-route'); return; }
+        try { if (page) { if (window.charger && !(ou === 'regles' ? window.RulesPage : window.Homebrew)) await window.charger(ou === 'regles' ? 'regles' : 'contenu-perso'); if (window.Adresses.ou() === 'regles') window.RulesPage.ouvrirAdresse(ecran()); else aller(ou); } else rubrique(ou); } catch (e) { console.error('[menu]', e); }
         const la = () => page ? ['rules-screen', 'homebrew-screen'].includes(ecran()) : !menu.classList.contains('hidden');
         for (let i = 0; i < 100 && !la(); i++) await pause();
         html.classList.remove('en-route');
         if (!la() || !retour) return;
         while (la()) await pause();
         html.classList.add('en-route');
-        location.replace('fiche/index.html?' + (retour.startsWith('mj:') ? 'mj=1&table=' + encodeURIComponent(retour.slice(3)) : 'perso=' + encodeURIComponent(retour)));
+        location.replace('fiche/?' + (retour.startsWith('mj:') ? 'mj=1&table=' + encodeURIComponent(retour.slice(3)) : 'perso=' + encodeURIComponent(retour)));
     }
 
-    // La flèche « suivant » ramène dans « Mon contenu » après un rechargement de l'accueil.
+    // La flèche « suivant », ou une adresse collée dans la barre, ramène dans les règles ou dans « Mon contenu » après un rechargement de l'accueil.
+    window.addEventListener('popstate', () => { if (window.Adresses.ou() === 'regles' && !document.getElementById('rules-screen')) window.RulesPage.ouvrirAdresse((document.querySelector('.screen-view:not(.hidden)') || {}).id); });
     window.addEventListener('popstate', () => { if (history.state && history.state.contenu && !document.getElementById('homebrew-screen')) window.Homebrew.open('home-screen'); });
 
     document.addEventListener('DOMContentLoaded', () => {
@@ -117,7 +119,7 @@
             const ecran = [...document.querySelectorAll('.screen-view')].find(x => !x.classList.contains('hidden'));
             const ici = ecran ? ecran.id : 'home-screen';
             fermer();
-            if (ou === 'mj') { location.href = 'fiche/index.html?mj=1'; return; }
+            if (ou === 'mj') { location.href = 'fiche/?mj=1'; return; }
             if (ou === 'regles' && ici !== 'rules-screen') window.RulesPage.open('home-screen');
             if (ou === 'contenu' && ici !== 'homebrew-screen') window.Homebrew.open(ici === 'rules-screen' ? ici : 'home-screen');
         }

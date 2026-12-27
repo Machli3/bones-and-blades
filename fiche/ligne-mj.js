@@ -108,7 +108,7 @@
         if (d.ligne === 'copier') { try { await navigator.clipboard.writeText(G().code); b.textContent = 'Copié'; } catch { b.textContent = 'Touche « Voir », puis recopie-le'; } return; }
         if (d.ligne === 'fermer') return M.outils.ouvrir('Retirer la table d’Internet ?', '<p>Tes joueurs ne la verront plus sur leur fiche. Elle reste entière sur cet appareil, et tu gardes la dernière fiche de chacun.</p>', { garder: 'La retirer', fermer: 'La laisser', valider: () => setTimeout(fermer) });
         b.disabled = true; const dit = b.textContent; b.textContent = 'Un instant…';
-        try { if (d.ligne === 'ouvrir') { await ouvrir(); document.querySelectorAll('.en-ligne').forEach(x => { x.innerHTML = carte(); }); } if (d.ligne === 'reprendre') { const la = await reprendre(d.q); if (la) { location.href = 'index.html?mj=1&table=' + la; return; } } }
+        try { if (d.ligne === 'ouvrir') { await ouvrir(); document.querySelectorAll('.en-ligne').forEach(x => { x.innerHTML = carte(); }); } if (d.ligne === 'reprendre') { const la = await reprendre(d.q); if (la) { location.href = './?mj=1&table=' + la; return; } } }
         catch (x) { if (!x.code) console.error(x); if (s) s.textContent = X.dire(x); else { M.outils.annoncer('Ça n’a pas marché', null, X.dire(x)); M.dessiner(); } } if (b.isConnected) { b.disabled = false; b.textContent = dit; }
     }, true);
     /** Le bloc « en ligne » des fenêtres : le code à donner, ou le bouton pour ouvrir la table. */

@@ -60,7 +60,7 @@
 
     // ---------- Quitter la fiche, imprimer, exporter ---------- (le menu est dans menu.js)
     const partir = (ou) => { F.garder(); location.href = ou; };
-    M.dessinerAccueil = () => { localStorage.removeItem('dnd-active-char'); partir('../index.html'); };
+    M.dessinerAccueil = () => { localStorage.removeItem('dnd-active-char'); partir('../'); };
 
     const C = {
         accueil: () => M.dessinerAccueil(), niveau: () => M.atelier('niveau'),
@@ -87,7 +87,7 @@
     // ---------- Ouvrir la fiche ----------
     const dessiner = M.dessiner; M.dessiner = () => { dessiner(); F.bientot(); };
     M.demarrer = () => {
-        M.appliquerReglages(); if (M.coteMJ) return M.demarrerMJ(); if (!F.ouvrir()) { location.replace('../index.html'); return; }
+        M.appliquerReglages(); if (M.coteMJ) return M.demarrerMJ(); if (!F.ouvrir()) { location.replace('../'); return; }
         // L'accueil propose de reprendre le dernier personnage ouvert.
         try { const m = JSON.parse(localStorage.getItem('dnd-char-meta') || '{}') || {}; m[F.id] = Object.assign({}, m[F.id], { lastOpened: Date.now() }); localStorage.setItem('dnd-char-meta', JSON.stringify(m)); } catch { /* tant pis */ }
         localStorage.setItem('dnd-active-char', F.id); document.title = `${M.P.nom}, Bones & Blades`; V.jets = M.H.jets.slice(0, 3); M.dessiner(); M.reprendre(); M.H.jets.length || (V.jets = []); setTimeout(M.demanderDons, 900);

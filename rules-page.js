@@ -30,23 +30,30 @@
     const hauteurs = () => [$('rules-screen').scrollTop, window.scrollY];
     const remonter = (h) => { $('rules-screen').scrollTop = h ? h[0] : 0; window.scrollTo(0, h ? h[1] : 0); };
     /** Dans une longue liste, la hauteur ne suffit pas (le navigateur devine celle des lignes cachées) : on retient aussi la ligne lue. */
+    /** Où est cette ligne à l'écran, sans compter une animation en cours. */
+    const posee = (el) => { let y = -window.scrollY; for (let x = el; x; x = x.offsetParent) y += x.offsetTop; return y; };
     function repere() {
         const l = [...document.querySelectorAll('#rules-page .rg-livres [data-id]')].map(b => b.closest('li')), li = l.find(x => x.getBoundingClientRect().bottom > 150);
-        return li ? [li.querySelector('[data-id]').dataset.id, li.getBoundingClientRect().top] : null;
+        return li ? [li.querySelector('[data-id]').dataset.id, posee(li)] : null;
     }
     async function retrouver(r) {
         remonter(r.haut);
         for (let i = 0; r.repere && i < 8; i++) {
-            const b = document.querySelector(`#rules-page .rg-livres [data-id="${CSS.escape(r.repere[0])}"]`), ecart = b ? b.closest('li').getBoundingClientRect().top - r.repere[1] : 0;
+            const b = document.querySelector(`#rules-page .rg-livres [data-id="${CSS.escape(r.repere[0])}"]`), ecart = b ? posee(b.closest('li')) - r.repere[1] : 0;
             if (Math.abs(ecart) > 1) window.scrollBy({ top: ecart, behavior: 'instant' });
             await new Promise(f => requestAnimationFrame(f));      // les lignes qui arrivent à l'écran prennent leur vraie taille
         }
     }
-    const renoter = (plus) => { const r = note(); if (r) history.replaceState({ regles: Object.assign({}, r, plus) }, ''); };
+    // Chaque note a son adresse (adresses.js) : on peut la copier, la garder, l'ouvrir dans un autre onglet.
+    const A = window.Adresses;
+    const adresse = (r) => A.nue() + (r.contenu ? '' : A.regles(r.vue, r.ed, r.etat));
+    const poser = (faire, r) => history[faire]({ regles: r }, '', adresse(r));
+    const renoter = (plus) => { const r = note(); if (r && !r.contenu) poser('replaceState', Object.assign({}, r, plus)); };
+    const reperer = () => renoter({ haut: hauteurs(), repere: repere(), vue });
     function noter(suite) {
         const ici = note();
-        renoter({ haut: hauteurs(), repere: repere(), vue });
-        history.pushState({ regles: Object.assign({ jeton, n: (ici ? ici.n : 0) + 1, ed: window.SRD.getEdition() }, suite) }, '');
+        reperer();
+        poser('pushState', Object.assign({ jeton, n: (ici ? ici.n : 0) + 1, seul: !!(ici && ici.seul), ed: window.SRD.getEdition() }, suite));
     }
     const page = (v) => [v.v, v.id, v.sous, v.cat, v.q].join('|');       // la même page, ou une autre ?
     /** Ouvre une page et la note. */
@@ -54,17 +61,42 @@
         noter({ vue: v });
         await afficher(v);
         if (vue === v && !v.sous) remonter();
+        arriver();
     }
+    /** La page qui s'ouvre se pose comme les autres du site (arrivees.js). */
+    const arriver = () => window.Arrivees.page($('rules-page'));
+    /** L'adresse ouverte directement (lien, nouvel onglet, page rechargée). `seul` : aucune page du site derrière elle.
+     *  Rechargée, la page a gardé sa note : la liste dépliée et la hauteur reviennent. */
+    function deLAdresse() {
+        const a = A.lireRegles(), s = history.state || {}, avant = s.regles && !s.regles.contenu ? s.regles : null;
+        if (!a || s.legal || s.contenu) return null;
+        poser('replaceState', Object.assign({}, avant || { vue: a.vue, etat: a.etat }, { jeton, n: 0, seul: true, prof: 0, ed: a.ed || window.SRD.getEdition() }));
+        return note();
+    }
+    /** Montre la page d'une note, à la hauteur où on l'a laissée. */
+    async function rendre(r) {
+        lireEnEdition(r.ed);
+        const v = r.vue;
+        await afficher(v, !!r.haut);
+        if (vue !== v) return;
+        if (r.haut) await retrouver(r); else if (!v.sous) remonter();
+        if (r.etat && !r.haut) { const e = parNom(etats, r.etat); if (e) montrerMemo(e.id); }
+    }
+    // La hauteur est notée dès qu'on s'arrête de défiler : une page rechargée la retrouve.
+    let arret;
+    window.addEventListener('scroll', () => {
+        clearTimeout(arret);
+        arret = setTimeout(() => { const r = note(); if (r && !r.contenu && page(r.vue) === page(vue) && !$('rules-screen').classList.contains('hidden')) reperer(); }, 200);
+    }, { passive: true });
     window.addEventListener('popstate', async () => {
+        clearTimeout(arret);
         if (!built) return;
-        const r = note(), visible = !$('rules-screen').classList.contains('hidden');
+        const r = note() || deLAdresse(), visible = !$('rules-screen').classList.contains('hidden');
         if (r && r.contenu) { if ($('homebrew-screen')) window.navTo('homebrew-screen'); }
         else if (r) {
             window.navTo('rules-screen');
             if (r.ed === window.SRD.getEdition() && page(r.vue) === page(vue)) { if (r.etat) montrerMemo(r.etat); else cacherMemo(); return; }
-            lireEnEdition(r.ed);
-            await afficher(r.vue, true);
-            if (vue === r.vue) await retrouver(r);
+            await rendre(r);
         }
         else if (visible) window.navTo(lastScreen);
     });
@@ -150,7 +182,7 @@
             <p class="rg-note" id="rules-ed-note" hidden></p>
             <div class="rg-cherche"><label for="rules-search">Que cherches-tu ?</label>
                 <input type="search" id="rules-search" placeholder="abri, bougie, loup…" autocomplete="off"></div>
-            <nav class="rg-parties" aria-label="Parties"><a href="#" data-va="sommaire">Les règles</a><a href="#" data-va="rayon">Monstres, objets, sorts</a></nav>
+            <nav class="rg-parties" aria-label="Parties"><a data-va="sommaire">Les règles</a><a data-va="rayon">Monstres, objets, sorts</a></nav>
             <main id="rules-page"></main>
             <aside class="rg-memo" id="rules-memo" aria-live="polite" hidden></aside>
             <footer class="rg-pied" id="rules-foot"></footer>
@@ -159,7 +191,7 @@
 
         $('rules-back').addEventListener('click', () => {
             const r = note();
-            if (r) history.go(-r.n); else window.navTo(lastScreen);   // quitte les règles d'un coup
+            if (r && !r.seul) history.go(-r.n); else window.navTo(lastScreen);   // quitte les règles d'un coup
         });
         $('rules-homebrew').addEventListener('click', () => versContenu());
         // Le pack s'ajoute sans quitter les règles, puis on montre le rayon qu'il a rempli.
@@ -180,6 +212,10 @@
 
         // De retour de « Mon contenu » : sa page sort de l'historique, et l'écran se met à jour.
         document.addEventListener('screen:change', (e) => {
+            if (!['rules-screen', 'legal-screen', 'loading-screen'].includes(e.detail.id)) {
+                A.titre('');
+                if (A.ou() === 'regles') history.replaceState(null, '', A.nue());      // l'écran affiché n'est plus celui des règles : son adresse non plus
+            }
             if (e.detail.id !== 'rules-screen') return;
             const r = note();
             if (r && r.contenu) history.back();
@@ -194,12 +230,13 @@
 
     function clic(e) {
         const de = (sel) => e.target.closest(sel);
+        if (A.ailleurs(e)) return;
         let b = de('.rw-etoile'); if (b) return;                                   // les étoiles ont leur propre écouteur
         if ((b = de('[data-etat]'))) { e.preventDefault(); memo(b.dataset.etat); return; }
         if ((b = de('.rg-fermer'))) { fermerMemo(); return; }
         if ((b = de('[data-ed]')) && b.closest('.rg-edition')) { changerEdition(b.dataset.ed); return; }
         if ((b = de('[data-creer]'))) { versContenu(b.dataset.creer, b.dataset.action || 'nouveau', b.dataset.id); return; }
-        if ((b = de('.rg-livres [aria-expanded]'))) { deplier(b); return; }
+        if ((b = de('.rg-livres [aria-expanded]'))) { e.preventDefault(); deplier(b).then(() => renoter({ vue })); return; }
         if ((b = de('[data-f], [data-tri], [data-ranger]'))) { trier(b.dataset); return; }
         // Liens écrits par SRD.renderEntry : un état, une sous-classe, un sort reconnu dans le texte…
         if ((b = de('.rw-link'))) { e.preventDefault(); suivre(b.dataset.cat, b.dataset.id); return; }
@@ -254,25 +291,28 @@
         // sujet de Wizards of the Coast. La mention « compatible 5e », elle, est autorisée.
         $('rules-foot').innerHTML = (window.Edition ? window.Edition.attributionHtml(ed) : '') + '<span>Compatible avec la 5<sup>e</sup> édition.</span>';
         const table = ['rayon', 'fiche'].includes(vue.v), regles = ['sommaire', 'theme', 'regle'].includes(vue.v);
-        $('rg').querySelectorAll('.rg-parties a').forEach((a, i) => { if (i ? table : regles) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+        A.titre({ sommaire: 'Les règles', rayon: nomRayon(vue.cat), listes: 'Tes favoris', cherche: `« ${vue.q} »` }[vue.v] || $('rules-page').querySelector('h1')?.firstChild.textContent.trim());
+        $('rg').querySelectorAll('.rg-parties a').forEach((a, i) => {
+            a.href = A.regles(i ? { v: 'rayon', cat: dernierRayon } : { v: 'sommaire' }, ed); if (i ? table : regles) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
         if (vue.v !== 'cherche') $('rules-search').value = '';
         else if (document.activeElement !== $('rules-search')) $('rules-search').value = vue.q;
     }
 
+    const lienEtat = (e, texte) => `<a href="${esc(A.fiche('conditions', e.id, window.SRD.getEdition()))}" class="rg-etat" data-etat="${esc(e.id)}">${texte || esc(e.name)}</a>`;
     // ---------- Les textes : un état cité s'ouvre sur place ----------
     function enrichir(texte) {
         const mots = etats.filter(e => e.name.length > 4).map(e => e.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/é$/, 'é(?:e|s|es)?'));
         if (!mots.length) return esc(texte);
         return esc(texte).replace(new RegExp(`(?<![\\p{L}])(${mots.join('|')})(?![\\p{L}])`, 'gu'), (m) => {
             const e = etats.find(x => plat(m).startsWith(plat(x.name)));
-            return e ? `<button type="button" class="rg-etat" data-etat="${esc(e.id)}">${m}</button>` : m;
+            return e ? lienEtat(e, m) : m;
         });
     }
     const contenu = (blocs) => (blocs || []).map(b => b && b.table
         ? `<div class="rg-table"><table>${b.table.title ? `<caption>${esc(b.table.title)}</caption>` : ''}<tr>${b.table.headers.map(h => `<th>${esc(h)}</th>`).join('')}</tr>${b.table.rows.map(r => `<tr>${r.map(c => `<td>${enrichir(c)}</td>`).join('')}</tr>`).join('')}</table></div>`
         : `<p>${enrichir(b)}</p>`).join('');
     const parties = (n, rang) => (n.children || []).map(c => `<h${rang} id="rg-n-${esc(c.id)}">${esc(c.name)}</h${rang}>${contenu(c.content)}${parties(c, 3)}`).join('');
-    const va = (v, texte, plus) => `<a href="#" data-va="${v.v}"${['id', 'sous', 'cat'].map(k => v[k] ? ` data-${k}="${esc(v[k])}"` : '').join('')}${plus || ''}>${texte}</a>`;
+    const va = (v, texte, plus, ed) => `<a href="${esc(A.regles(v, ed || window.SRD.getEdition()))}" data-va="${v.v}"${['id', 'sous', 'cat'].map(k => v[k] ? ` data-${k}="${esc(v[k])}"` : '').join('')}${plus || ''}>${texte}</a>`;
 
     // ---------- Les pages ----------
     async function charger() {
@@ -294,9 +334,9 @@
             const html = await ({ sommaire, theme, regle, rayon, fiche: seule, listes, cherche }[vue.v] || sommaire)(vue, rejoue);
             if (mien !== tour) return;
             page.innerHTML = html;
-            habiller();
             if (vue.v === 'rayon') { dessinerRayon(); await Promise.all((vue.ouverts || []).map(id => { const b = page.querySelector(`.rg-livres [data-id="${CSS.escape(id)}"]`); return b && deplier(b, true); })); if (mien !== tour) return; }
             if (vue.v === 'fiche' && ficheLue) remplir($('rg-fiche'), vue.cat, ficheLue, rejoue, true);
+            habiller();
             if (vue.v === 'regle' && vue.sous && !rejoue) {
                 const c = $('rg-n-' + vue.sous);
                 if (c) { c.scrollIntoView(); c.classList.add('rg-vise'); } else remonter();
@@ -319,7 +359,7 @@
     function sommaire() {
         const lus = Favoris.recents().filter(f => f.nom && f.cat !== 'conditions').slice(0, 6), nb = Favoris.liste().length;
         return `<section class="rg-etats bb-cadre"><h2>Un état vient de tomber ?</h2><p>Touche-le, son effet s’affiche tout de suite.</p>
-                <div class="rg-mots">${etats.map(e => `<button type="button" class="rg-etat" data-etat="${esc(e.id)}">${esc(e.name)}</button>`).join('')}
+                <div class="rg-mots">${etats.map(e => lienEtat(e)).join('')}
                 <button type="button" class="bb-lien rg-creer" data-creer="conditions">Créer un état</button></div></section>
             ${lus.length || nb ? `<section class="rg-reperes"><h2 class="rg-titre">Lu récemment</h2><p>${lus.map(lienFiche).join('')}${va({ v: 'listes' }, nb ? `Tes favoris (${nb})` : 'Tout voir')}</p></section>` : ''}
             <div class="rg-sommaire">${L.themes.map(t => `<section class="rg-theme"><h2 class="rg-titre">${va({ v: 'theme', id: t.id }, esc(t.nom))}</h2><p>${esc(t.sous)}</p>
@@ -333,8 +373,10 @@
             <ul class="rg-lignes">${t.pages.map(p => `<li>${va({ v: 'regle', id: p.id }, esc(p.n.name))}</li>`).join('')}</ul></div>`;
     }
     function regle({ id }, rejoue) {
-        const p = L.pages.get(id);
+        const o = !L.pages.has(id) && L.ou.get(id);                 // l'adresse d'une sous-partie : sa page
+        const p = o ? o.p : L.pages.get(id);
         if (!p) return absent();
+        if (o) { vue.id = p.id; if (o.x !== p.n) vue.sous = o.x.id; }
         const t = L.themes.find(x => x.id === p.theme), i = t.pages.indexOf(p), av = t.pages[i - 1], ap = t.pages[i + 1];
         const f = { cat: 'rules', id: p.n.id, nom: p.n.name, sub: t.nom, ed: L.ed };
         if (!rejoue) {
@@ -350,12 +392,12 @@
     // ---------- Favoris et déjà lu ----------
     function lienFiche(f) {
         const d = f.ed ? ` data-dans="${esc(f.ed)}"` : '';
-        if (f.cat === 'conditions') return `<a href="#" data-etat="${esc(f.id)}">${esc(f.nom)}</a>`;
+        if (f.cat === 'conditions') return `<a href="${esc(A.fiche('conditions', f.id, f.ed || window.SRD.getEdition()))}" data-etat="${esc(f.id)}">${esc(f.nom)}</a>`;
         if (f.cat === 'rules') {
             const o = L.ed === f.ed && L.ou.get(f.id);
-            return va({ v: 'regle', id: o ? o.p.id : f.id, sous: o && o.x !== o.p.n ? o.x.id : '' }, esc(f.nom), d);
+            return va({ v: 'regle', id: o ? o.p.id : f.id, sous: o && o.x !== o.p.n ? o.x.id : '' }, esc(f.nom), d, f.ed);
         }
-        return va({ v: 'fiche', cat: f.cat, id: f.id }, esc(f.nom), d);
+        return va({ v: 'fiche', cat: f.cat, id: f.id }, esc(f.nom), d, f.ed);
     }
     function listes() {
         const court = { 2014: '5e', 2024: '5.5e' };
@@ -393,7 +435,7 @@
         const couper = (s) => { s = String(s); const i = Math.max(0, plat(s).indexOf(k) - 60), c = (i ? s.slice(i).replace(/^\S*\s/, '') : s).slice(0, 170); return (i ? '… ' : '') + surligner(c) + (s.length > i + 170 ? ' …' : ''); };
         return `<div class="rg-resultats"><p role="status">${out.length ? `${out.length} résultat${out.length > 1 ? 's' : ''} pour « ${esc(q)} »` : `Rien pour « ${esc(q)} ». Essaie un mot plus court.`}</p><ul>${out.slice(0, 60).map(r => {
             const dedans = `<strong>${surligner(r.nom)}</strong> <em>${esc(r.quoi)}</em><br>${couper(r.extrait || '')}`;
-            return `<li>${r.lien.etat ? `<a href="#" data-etat="${esc(r.lien.etat)}">${dedans}</a>` : va(r.lien, dedans)}</li>`;
+            return `<li>${r.lien.etat ? `<a href="${esc(A.fiche('conditions', r.lien.etat, window.SRD.getEdition()))}" data-etat="${esc(r.lien.etat)}">${dedans}</a>` : va(r.lien, dedans)}</li>`;
         }).join('')}</ul></div>`;
     }
 
@@ -452,7 +494,7 @@
         const groupes = [];
         l.forEach(({ e }) => { const g = rg.titre ? rg.titre(e) : ''; if (!groupes.length || groupes[groupes.length - 1].g !== g) groupes.push({ g, l: [] }); groupes[groupes.length - 1].l.push(e); });
         $('rg-livres').innerHTML = groupes.map(({ g, l }) => `${g ? `<h2 class="rg-groupe">${esc(g)}</h2>` : ''}<ul class="rg-livres">${l.map(e =>
-            `<li><button type="button" aria-expanded="false" data-id="${esc(e.id)}">${R.vignette ? R.vignette(e) : R.icone ? window.Icones.svg(...R.icone(e)) || '<i></i>' : ''}<strong>${esc(e.name)}</strong><span>${e.source === 'perso' ? '<em>créé par toi</em> ' : ''}${esc(R.resume(e).filter(Boolean).join(', '))}</span></button><div class="rg-detail" hidden></div></li>`).join('')}</ul>`).join('')
+            `<li><a href="${esc(A.fiche(cat, e.id, window.SRD.getEdition()))}" aria-expanded="false" data-id="${esc(e.id)}">${R.vignette ? R.vignette(e) : R.icone ? window.Icones.svg(...R.icone(e)) || '<i></i>' : ''}<strong>${esc(e.name)}</strong><span>${e.source === 'perso' ? '<em>créé par toi</em> ' : ''}${esc(R.resume(e).filter(Boolean).join(', '))}</span></a><div class="rg-detail" hidden></div></li>`).join('')}</ul>`).join('')
             || '<p class="rg-vide">Rien ne correspond. <button type="button" class="bb-lien" data-tri="effacer">Tout effacer</button></p>';
         if (cle) { const b = $('rg-facettes').querySelector(`[data-f="${cle[0]}"][data-i="${cle[1]}"]`); if (b) b.focus({ preventScroll: true }); }
     }
@@ -466,6 +508,7 @@
         else if (d.tri === 'perso') { G.choix = JSON.parse(JSON.stringify(raccourci.choix)); G.mot = ''; }
         else { G.choix = {}; G.mot = ''; }
         vue.ouverts = [];
+        renoter({ vue });
         dessinerRayon();
     }
 
@@ -475,10 +518,13 @@
         b.setAttribute('aria-expanded', String(ouvrir));
         box.hidden = !ouvrir;
         vue.ouverts = (vue.ouverts || []).filter(x => x !== id).concat(ouvrir ? [id] : []);
-        if (!ouvrir || box.dataset.pret) return;
-        box.dataset.pret = '1';
-        const e = await window.SRD.entry(cat, id);
-        if (e) remplir(box, cat, e, rejoue, false);
+        if (!ouvrir) return;
+        if (!box.dataset.pret) {
+            box.dataset.pret = '1';
+            const e = await window.SRD.entry(cat, id);
+            if (e) remplir(box, cat, e, rejoue, false);
+        }
+        if (!rejoue) window.Arrivees.deplier(box);
     }
     function remplir(box, cat, e, rejoue, titre) {
         const ed = window.SRD.getEdition(), f = { cat, id: e.id, nom: e.name, sub: RAYONS[cat] ? RAYONS[cat].resume(e).filter(Boolean).join(', ') : '', ed };
@@ -490,9 +536,12 @@
         document.dispatchEvent(new CustomEvent('regles:fiche', { detail: { cat, id: e.id, box } }));
     }
     let ficheLue = null;
+    /** Une adresse peut porter le nom court d'une fiche (« etats/a-terre ») au lieu de son numéro. */
+    const parNom = (liste, id) => liste.find(x => x.id === id) || liste.find(x => A.court(x.name) === A.court(String(id).replace(/^perso-/, '')));
     async function seule({ cat, id }) {
         ficheLue = await window.SRD.entry(cat, id);
-        if (!ficheLue) return absent();
+        if (!ficheLue) { const e = parNom(await window.SRD.category(cat), id); ficheLue = e && await window.SRD.entry(cat, e.id); }
+        if (!ficheLue) return String(id).startsWith('perso-') ? `<div class="rg-resultats"><h1 class="bb-titre">Cette création n’est pas ici</h1><p>Elle appartient au contenu de celui qui l’a faite. Si c’est la tienne, connecte-toi ; sinon, demande-lui son pack.</p></div>` : absent();
         const e = ficheLue, parent = e.parent && e.parent_name ? ', ' + va({ v: 'fiche', cat, id: e.parent }, esc(e.parent_name)) : '';
         return `<article class="rg-texte rg-seule"><p class="rg-chemin">${va({ v: 'rayon', cat }, esc(nomRayon(cat)))}${parent}</p><div id="rg-fiche" class="rg-detail"></div></article>`;
     }
@@ -511,8 +560,10 @@
         const f = { cat: 'conditions', id: e.id, nom: e.name, sub: 'État', ed: window.SRD.getEdition() }, m = $('rules-memo');
         m.innerHTML = `<div class="rg-memo-haut"><h2>${esc(e.name)}</h2>${Favoris.etoile(f)}<button type="button" class="rg-fermer" aria-label="Fermer" title="Fermer">×</button></div>
             <div class="rg-memo-texte rg-detail">${window.SRD.renderEntry('conditions', e)}${e.source === 'perso' ? `<button type="button" class="bb-lien rg-creer" data-creer="conditions" data-action="modifier" data-id="${esc(e.id)}">Modifier</button>` : ''}</div>`;
+        const nouveau = m.hidden;
         m.hidden = false;
         m.scrollTop = 0;
+        if (nouveau) window.Arrivees.glisser(m); else window.Arrivees.deplier(m.querySelector('.rg-memo-texte'));
         Favoris.consulter(f);
         document.dispatchEvent(new CustomEvent('regles:fiche', { detail: { cat: 'conditions', id: e.id, box: m } }));
     }
@@ -534,12 +585,24 @@
         ouvrir(v);
         await afficher(v);
         if (!v.sous) remonter();
+        arriver();
         if (etat) memo(id);
         if (!telephone() && v.v === 'sommaire' && !etat) $('rules-search').focus({ preventScroll: true });
     }
     function ouvrir(v) {
-        history.pushState({ regles: { jeton, n: 1, vue: v, ed: window.SRD.getEdition() } }, '');
+        poser('pushState', { jeton, n: 1, vue: v, ed: window.SRD.getEdition() });
         history.scrollRestoration = 'manual';              // c'est `remonter` qui rend la hauteur ; vaut pour les pages ouvertes ensuite
+    }
+
+    /** Ouvre la page que demande l'adresse. */
+    async function ouvrirAdresse(fromScreen) {
+        build();
+        lastScreen = fromScreen && fromScreen !== 'loading-screen' ? fromScreen : 'home-screen';
+        const r = deLAdresse(); if (!r) return;
+        history.scrollRestoration = 'manual';
+        window.navTo('rules-screen');
+        await rendre(r);
+        if (!r.haut) arriver();
     }
 
     /** Après une création : la nouvelle fiche, à la place du formulaire. */
@@ -547,16 +610,17 @@
         const r = note();
         lireEnEdition(ed);                                 // créée pour l'autre édition : on la lit dans la sienne
         const v = RAYONS[cat] ? { v: 'fiche', cat, id } : { v: 'sommaire' };
-        if (r) history.replaceState({ regles: { jeton, n: r.n, vue: v, ed: window.SRD.getEdition() } }, '');
+        if (r) poser('replaceState', { jeton, n: r.n, seul: r.seul, vue: v, ed: window.SRD.getEdition() });
         perime = false;
         vue = v;
         window.navTo('rules-screen');
         await afficher(v);
         remonter();
+        arriver();
         if (cat === 'conditions') montrerMemo(id);
     }
 
-    window.RulesPage = { open, revenir };
+    window.RulesPage = { open, ouvrirAdresse, revenir };
 
     // Le bouton « Règles du jeu » de l'accueil passe par charger.js, qui charge ce module (LOT 10).
 })();

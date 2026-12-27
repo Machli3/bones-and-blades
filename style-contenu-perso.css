@@ -10,17 +10,23 @@
 #hb .rg-pied { display: block; }
 .hb-rien { max-width: 34rem; padding: 1.5rem 0; font-size: 1.12rem; }
 .hb-lignes li { display: flex; align-items: center; border-bottom: 1px solid color-mix(in srgb, var(--trait) 50%, transparent); }
-.bb .hb-lignes li > button:first-child { border: 0; }
+.bb .hb-lignes li > :first-child { border: 0; }
 .bb .hb-lignes .bb-lien { flex: none; width: auto; display: block; font-size: 1rem; }
 .bb .hb-lignes .bb-lien:hover { background: none; color: var(--sang); }
 /* En haut d’une classe ouverte : ses sous-classes. */
-#hb-sous { padding: .9rem 1.1rem 1rem; background: var(--creux); border-radius: .6rem; }
-#hb-sous .rg-actions { margin-top: .8rem; }
+.hb-corps { display: contents; }
+#hb-sous, .hb-futures { padding: .9rem 1.1rem 1rem; background: var(--creux); border-radius: .6rem; }
+#hb-sous .rg-actions, .hb-futures .rg-actions { margin-top: .8rem; }
+.hb-futur { padding: .5rem 0; border-bottom: 1px solid color-mix(in srgb, var(--trait) 50%, transparent); }
+.hb-futur-tete { display: flex; flex-wrap: wrap; align-items: center; gap: .2rem 1rem; } .hb-futur-tete > div { flex: 1 1 16rem; min-width: 0; }
+.hb-futur strong { display: block; font: 1.35rem/1.25 var(--bb-texte); } .hb-futur-tete .hb-note { display: block; }
+.bb .hb-futur [aria-expanded="true"] { color: var(--or); }
+.hb-futur > .rg-detail, .hb-futur-corps { margin: .8rem 0 1rem; padding: 1rem 1.1rem; background: var(--fond); border-left: 3px solid var(--or); }
 
 /* --- Le formulaire : deux colonnes, les longs textes prennent toute la largeur --- */
-.hb-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(17rem, 100%), 1fr)); gap: 1.1rem 1.6rem; align-items: start; max-width: 52rem; }
+.hb-form, .hb-futur-corps { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(17rem, 100%), 1fr)); gap: 1.1rem 1.6rem; align-items: start; max-width: 52rem; }
 .hb-form > h2, .hb-form > p, .hb-large, .hb-named, .hb-levels-field, .hb-actions, .hb-dup-res { grid-column: 1 / -1; min-width: 0; }
-.hb-form > [data-si] { display: contents; }
+:is(.hb-form, .hb-corps) > [data-si] { display: contents; }
 .hb-field { min-width: 0; }
 .hb-inline { align-self: end; }
 .hb-lbl, .hb-lbl-sm { display: block; margin-bottom: .25rem; font: 1.12rem var(--bb-capitales); color: var(--or); }
@@ -31,9 +37,6 @@
 .hb-check--large { display: flex; align-items: flex-start; padding: .35rem 0; }
 .hb-check--large input { flex: none; margin-top: .15rem; }
 .hb-check--large .hb-note { display: block; margin: 0; }
-.hb-trouve { padding-bottom: .4rem; border-bottom: 1px solid color-mix(in srgb, var(--trait) 50%, transparent); }
-.hb-trouve summary { width: fit-content; min-height: 2.6rem; line-height: 2.6rem; margin-left: 1.9rem; color: var(--or); cursor: pointer; }
-.hb-trouve .rg-detail { max-width: 42rem; margin: .2rem 0 .6rem .4rem; padding-left: 1.5rem; border-left: 3px solid var(--trait); }
 .hb-note { margin: 0; font-style: italic; opacity: .85; }
 .hb-abil { display: grid; grid-template-columns: repeat(auto-fit, minmax(6.4rem, 1fr)); gap: .6rem; }
 .hb-abil label { display: block; text-align: center; font-size: .98rem; }

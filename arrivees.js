@@ -39,11 +39,13 @@
     }
 
     function arriver(id) {
+        // Ouvert à la molette, un onglet attend derrière : il se met en place quand on le regarde.
+        if (document.hidden) { document.addEventListener('visibilitychange', () => arriver(avant), { once: true }); return; }
         clearTimeout(fin);
         if (guette) guette.disconnect();
         guette = null;
         const ecran = document.getElementById(id);
-        if (!ecran || calme() || document.hidden) return;
+        if (!ecran || !ECRANS.includes(id) || calme()) return;
         const faits = new WeakSet(), debut = performance.now();
         poser(ecran, faits, debut);
         // Une page qui va chercher son texte l'affiche un peu après : ce qui arrive se pose aussi.
@@ -51,6 +53,23 @@
         guette.observe(ecran, { childList: true, subtree: true });
         fin = setTimeout(() => { guette.disconnect(); guette = null; }, ECOUTE);
     }
+
+    // ---------- Dans un écran ----------
+    const COURBE = 'cubic-bezier(.2,.8,.3,1)';
+    /** Une page change dans l'écran déjà là (une fiche des règles, une rubrique de « Mon contenu »). */
+    function page(el) { if (el && !guette && !calme() && !document.hidden) poser(el, new WeakSet(), performance.now()); }
+    /** Ce qui se déplie : chaque ligne descend à sa place, l'une après l'autre. */
+    function deplier(el) {
+        if (!el || calme()) return;
+        const l = el.children.length === 1 ? el.firstElementChild.children : el.children;
+        [...(l.length ? l : [el])].slice(0, 14).forEach((x, i) => x.animate([{ opacity: 0, transform: 'translateY(-.7rem)' }, { opacity: 1, transform: 'none' }], { duration: 260, delay: i * 28, easing: COURBE, fill: 'backwards' }));
+    }
+    /** Un volet : il vient du bord, à droite sur ordinateur, en bas sur téléphone. */
+    function glisser(el) {
+        if (!el || calme()) return;
+        el.animate([{ opacity: 0, transform: innerWidth > 860 ? 'translateX(2rem)' : 'translateY(3rem)' }, { opacity: 1, transform: 'none' }], { duration: 300, easing: COURBE });
+    }
+    window.Arrivees = { page, deplier, glisser };
 
     document.addEventListener('screen:change', (e) => {
         const id = e.detail && e.detail.id;

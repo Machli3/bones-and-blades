@@ -419,7 +419,7 @@
         const temoin = Object.assign({}, e, { saves: p.saves, skills: p.skills.from || [], armor: p.armor, weapons: p.weapons });
         const sansNiveau = e.features.filter(a => !a.level).map(a => a.name);
         const sousClasses = A.suite.length ? separerSousClasses(A.suite) : [];
-        const note = [A.reste && !sousClasses.length ? 'Les sous-classes ne sont pas prises : enregistre la classe, rouvre-la, et colle-les une par une dans son cadre « Sous-classes ».' : '',
+        const note = [A.reste && !sousClasses.length ? 'Je n’ai pas su séparer ses sous-classes : colle-les une par une dans le cadre « Sous-classes », juste en dessous.' : '',
             sansNiveau.length ? `Niveau à écrire toi-même pour : ${sansNiveau.slice(0, 6).join(', ')}${sansNiveau.length > 6 ? '…' : ''}.` : ''].filter(Boolean).join(' ');
         return { entree: e, manque: nommer(temoin, noms), note, sousClasses };
     }

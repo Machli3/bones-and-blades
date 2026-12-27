@@ -2,7 +2,7 @@
 // Les tables elles-mêmes sont lues et gardées dans table.js.
 (function () {
     const { esc, bouton } = M;
-    const aller = (id) => { window.FICHE.garder(); location.href = 'index.html?mj=1' + (id ? '&table=' + encodeURIComponent(id) : '&table='); };
+    const aller = (id) => { window.FICHE.garder(); location.href = './?mj=1' + (id ? '&table=' + encodeURIComponent(id) : '&table='); };
 
     M.dessinerTables = () => {
         const f = document.getElementById('fiche'), L = M.tables(); document.title = 'Mes tables, Bones & Blades';

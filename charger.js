@@ -30,7 +30,7 @@
         seance: { js: ['seance.js'] },
         // LOT 10 — sortis du premier chargement
         regles: { js: ['regles-icones.js', 'regles-icones-heros.js', 'regles-livre.js', 'regles-rayons.js', 'rules-page.js'], css: ['style-regles.css'] },
-        'contenu-perso': { js: ['regles-icones.js', 'regles-icones-heros.js', 'coller-texte.js', 'coller-contenu.js', 'packs.js', 'contenu-adresses.js', 'homebrew.js'], css: ['style-regles.css', 'style-contenu-perso.css'] },
+        'contenu-perso': { js: ['regles-icones.js', 'regles-icones-heros.js', 'coller-texte.js', 'coller-contenu.js', 'packs.js', 'contenu-adresses.js', 'sous-contenu.js', 'homebrew.js'], css: ['style-regles.css', 'style-contenu-perso.css'] },
         createur: { js: ['createur-objet.js'], css: ['style-createur.css'] },
         'export-import': { js: ['foundry-export.js', 'sheet-io.js'], css: ['style-export-import.css'] },
         impression: { js: ['fiche-dessin.js', 'print-sheet.js'] },
@@ -177,7 +177,7 @@
 
     facade('Dialogue', 'dialogues', ['confirmer', 'demander', 'informer', 'choisir', 'fenetre']);
     // LOT 10
-    facade('RulesPage', 'regles', ['open']);
+    facade('RulesPage', 'regles', ['open', 'ouvrirAdresse']);
     facade('Homebrew', 'contenu-perso', ['open']);
     facade('Packs', 'contenu-perso', ['choisir']);
     facade('SheetIO', 'export-import', ['open', 'download']);

@@ -803,7 +803,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             return;
         }
         await SupaAuth.signOut().catch(() => {});
-        location.href = 'index.html';
+        location.href = './';
     });
 
     // --- Afficher / masquer les mots de passe ---

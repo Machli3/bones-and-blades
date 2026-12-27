@@ -5,7 +5,7 @@
     const TITRES = { niveau: 'La montée de niveau', imprimer: 'L’impression', cartes: 'Les cartes de sorts', exporter: 'L’export', importer: 'L’import', creer: 'Le créateur d’objet' };
     let boite = null, garde = 0;
     function fermer(suite = {}) {
-        if (!boite) return; clearTimeout(garde); const b = boite; boite = null; F.pause = false; b.classList.add('sort'); setTimeout(() => { b.close(); b.remove(); if (suite.perso && suite.perso !== F.id) location.href = 'index.html?perso=' + encodeURIComponent(suite.perso); else { if (M.coteMJ) localStorage.removeItem('dnd-active-char'); else { localStorage.setItem('dnd-active-char', F.id); F.ouvrir(); } if (suite.onglet) V.onglet = suite.onglet; if (suite.cree) M.apresCreation(suite.cree); M.dessiner(); setTimeout(M.demanderDons, 300); } }, 180);
+        if (!boite) return; clearTimeout(garde); const b = boite; boite = null; F.pause = false; b.classList.add('sort'); setTimeout(() => { b.close(); b.remove(); if (suite.perso && suite.perso !== F.id) location.href = './?perso=' + encodeURIComponent(suite.perso); else { if (M.coteMJ) localStorage.removeItem('dnd-active-char'); else { localStorage.setItem('dnd-active-char', F.id); F.ouvrir(); } if (suite.onglet) V.onglet = suite.onglet; if (suite.cree) M.apresCreation(suite.cree); M.dessiner(); setTimeout(M.demanderDons, 300); } }, 180);
     }
     /** `perso` : un autre personnage que celui de la fiche (impression choisie dans le menu). `plus` : ce que le geste doit savoir (créateur d'objet). */
     M.atelier = (geste, perso = F.id, plus = {}) => {

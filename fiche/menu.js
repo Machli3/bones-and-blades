@@ -93,10 +93,10 @@
     boite.addEventListener('change', (e) => { if (e.target.type === 'checkbox') regler(e.target.dataset.regle, e.target.checked); });
     /** Règles, contenu, compte : ces pages sont à côté. En sortir ramène ici (voir « aller » dans ../menu.js). */
     function partir(ou) {
-        F.garder(); if (ou === 'mj') { location.href = 'index.html?mj=1'; return; }
+        F.garder(); if (ou === 'mj') { location.href = './?mj=1'; return; }
         localStorage.setItem('dnd-srd-edition', M.edition === '5e' ? '2014' : '2024');
         try { sessionStorage.setItem('bb-ou-j-etais', JSON.stringify({ id: F.id, onglet: V.onglet, ouverts: [...V.ouverts], y: scrollY })); } catch { /* on reviendra en haut */ }
-        location.href = `../index.html?aller=${ou}&retour=${M.coteMJ ? 'mj:' + (M.P.groupe ? M.tableId() : '') : encodeURIComponent(F.id)}`;
+        location.href = `../?aller=${ou}&retour=${M.coteMJ ? 'mj:' + (M.P.groupe ? M.tableId() : '') : encodeURIComponent(F.id)}`;
     }
     M.partir = partir;
     /** De retour : le même onglet, les mêmes lignes ouvertes, à la même hauteur. */
