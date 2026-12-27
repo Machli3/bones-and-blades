@@ -188,6 +188,8 @@
             sources.push(source('Base', 10, 'base', true), source('DEX', dex, 'carac'), sourceCarac('con'));
         } else if (d.unarmored === 'monk' && !bouclier) {
             sources.push(source('Base', 10, 'base', true), source('DEX', dex, 'carac'), sourceCarac('wis'));
+        } else if (d.unarmored === 'sorcerer' || (d.unarmored === 'bard' && !bouclier)) {
+            sources.push(source('Base', 10, 'base', true), source('DEX', dex, 'carac'), sourceCarac('cha'));
         } else if (d.unarmored === 'custom') {
             sources.push(source('Base', entier(d.customBase, 10), 'base', true), source('DEX', dex, 'carac'));
         } else {

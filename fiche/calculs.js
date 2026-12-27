@@ -31,7 +31,7 @@
     function armure(parts) {
         const d = M.P.armure, l = d.armors || [], corps = l.find(a => a.equipped && a.kind !== 'shield'), bouclier = l.find(a => a.equipped && a.kind === 'shield'), dex = mod('dex');
         if (corps) { parts.push([corps.name || 'Armure', ent(corps.base, 10)]); if (corps.kind === 'light') parts.push(['Dextérité', dex]); if (corps.kind === 'medium') { const max = corps.dexMax === '' || corps.dexMax == null ? 2 : ent(corps.dexMax, 2); parts.push([`Dextérité, ${max} au plus`, Math.min(dex, max)]); } if (corps.isMagic && ent(corps.magic)) parts.push(['Magie de l’armure', ent(corps.magic)]); }
-        else { parts.push(['Sans armure', d.unarmored === 'custom' ? ent(d.customBase, 10) : 10], ['Dextérité', dex]); if (d.unarmored === 'barbarian') parts.push(['Constitution', mod('con')]); if (d.unarmored === 'monk' && !bouclier) parts.push(['Sagesse', mod('wis')]); }
+        else { parts.push(['Sans armure', d.unarmored === 'custom' ? ent(d.customBase, 10) : 10], ['Dextérité', dex]); if (d.unarmored === 'barbarian') parts.push(['Constitution', mod('con')]); if (d.unarmored === 'monk' && !bouclier) parts.push(['Sagesse', mod('wis')]); if (d.unarmored === 'sorcerer' || (d.unarmored === 'bard' && !bouclier)) parts.push(['Charisme', mod('cha')]); }
         if (bouclier) parts.push([bouclier.name || 'Bouclier', ent(bouclier.base, 2) + (bouclier.isMagic ? ent(bouclier.magic) : 0)]);
         [d.misc || []].flat().filter(Boolean).forEach(m => { if (ent(m.value)) parts.push([m.label || 'Bonus', ent(m.value)]); });
     }

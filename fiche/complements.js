@@ -42,7 +42,7 @@
 
     // ---------- Mon armure ----------
     const GENRES = [['light', 'Légère'], ['medium', 'Intermédiaire'], ['heavy', 'Lourde'], ['shield', 'Bouclier']];
-    const SANS = [['base', 'Rien de spécial'], ['barbarian', 'Défense du barbare'], ['monk', 'Défense du moine'], ['custom', 'Une autre base']];
+    const SANS = [['base', 'Rien de spécial'], ['barbarian', 'Défense du barbare'], ['monk', 'Défense du moine'], ['sorcerer', 'Dextérité et Charisme'], ['bard', 'Dextérité et Charisme, sans bouclier'], ['custom', 'Une autre base']];
     // Nom, genre, classe d'armure, dextérité au plus, force demandée, gêne la discrétion : les armures du SRD.
     const JEU = [['Matelassée', 'light', 11, null, 0, 1], ['Cuir', 'light', 11], ['Cuir clouté', 'light', 12], ['Peaux', 'medium', 12, 2], ['Chemise de mailles', 'medium', 13, 2], ['Écailles', 'medium', 14, 2, 0, 1], ['Cuirasse', 'medium', 14, 2], ['Demi-plate', 'medium', 15, 2, 0, 1], ['Broigne', 'heavy', 14, null, 0, 1], ['Cotte de mailles', 'heavy', 16, null, 13, 1], ['Clibanion', 'heavy', 17, null, 15, 1], ['Harnois', 'heavy', 18, null, 15, 1], ['Bouclier', 'shield', 2]];
     function armure(garde) {

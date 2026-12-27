@@ -41,6 +41,9 @@
         mait: { mettre: (v) => { if (M.P.mait[v]) return false; M.P.mait[v] = true; return true; }, oter: (v) => { M.P.mait[v] = false; }, dit: (v) => F.MAITRISES[v].toLowerCase() },
         vitesse: { mettre: (v, c) => { const avant = M.P.base.vitesse ?? 9; if (M.P.unite === 'ft' || avant >= +v) return false; c.src.auto.vitesse = avant; M.P.base.vitesse = +v; return true; }, oter: (v, c) => { if (M.P.base.vitesse === +v) M.P.base.vitesse = c.src.auto.vitesse ?? 9; }, dit: (v) => `vitesse de ${v.replace('.', ',')} m` },
         plus: { mettre: (v, c) => { if (M.P.unite === 'ft' || M.P.bonus.some(b => b.nom === c.nom)) return false; M.P.bonus.push({ nom: c.nom, cibles: ['vitesse'], valeur: +v, on: true }); return true; }, oter: (v, c) => { M.P.bonus = M.P.bonus.filter(b => b.nom !== c.nom); }, dit: (v) => `vitesse + ${v.replace('.', ',')} m` },
+        // La défense sans armure : jamais par-dessus celle que le joueur a choisie, ni une classe d'armure qu'il a écrite.
+        ca: { mettre: (v) => { const a = M.P.armure, [genre, base] = v.split(':'); if ((a.unarmored || 'base') !== 'base') return false; const dex = 10 + mod('dex'), ecrite = M.P.base.ca; if (!a.auto && ecrite != null && ecrite !== 10 && ecrite !== dex) return false; a.unarmored = genre; if (genre === 'custom') a.customBase = +base; a.auto = true; return true; },
+            oter: (v) => { if (M.P.armure.unarmored === v.split(':')[0]) M.P.armure.unarmored = 'base'; }, dit: () => 'classe d’armure sans armure' },
         magie: { mettre: (v) => { if (M.P.magie) return false; M.P.magie = v; return true; }, oter: (v) => { if (M.P.magie === v) M.P.magie = ''; }, dit: (v) => 'incantation : ' + M.nomCarac(v) },
         sort: { mettre: (v) => { if (M.P.sorts.some(s => cle(s.nom) === cle(v))) return false; const s = miens().find(x => x.name === v); if (!s) return false; const x = F.enLigne('sorts', window.SortsNiveaux.versFiche(s)); x.toujours = true; M.P.sorts.push(x); return true; }, oter: (v) => { M.P.sorts = M.P.sorts.filter(s => cle(s.nom) !== cle(v)); }, dit: (v) => 'sort ' + v }
     };
@@ -53,7 +56,7 @@
     function voulu(c, r) {
         const o = option(c), resist = r.resist.concat(r.resistDe && !r.resist.length && o?.option?.type ? [o.option.type] : []);
         return [...resist.map(v => ['resist', v]), ...r.immune.map(v => ['immune', v]), ...r.comps.map(v => ['comp', v]), ...(r.armures || []).map(v => ['mait', v]), ...(r.outils || []).map(v => ['outils', v]),
-            ...(c.type === 'espece' && r.vitesse ? [['vitesse', String(r.vitesse)]] : []), ...(c.type === 'espece' && r.vitessePlus ? [['plus', String(r.vitessePlus)]] : []), ...(r.magie ? [['magie', r.magie]] : []), ...sorts(r).map(v => ['sort', v])];
+            ...(c.type === 'espece' && r.vitesse ? [['vitesse', String(r.vitesse)]] : []), ...(c.type === 'espece' && r.vitessePlus ? [['plus', String(r.vitessePlus)]] : []), ...(r.ca ? [['ca', r.ca.genre + ':' + r.ca.base]] : []), ...(r.magie ? [['magie', r.magie]] : []), ...sorts(r).map(v => ['sort', v])];
     }
 
     /** Une capacité, remise d'accord avec son texte. Rend ce qui a changé, en mots. */

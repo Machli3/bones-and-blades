@@ -26,6 +26,8 @@
         base:      { label: 'Sans armure',                    formule: '10 + Dex' },
         barbarian: { label: 'Défense sans armure (Barbare)',  formule: '10 + Dex + Con, bouclier permis' },
         monk:      { label: 'Défense sans armure (Moine)',    formule: '10 + Dex + Sag, sans bouclier' },
+        sorcerer:  { label: 'Défense sans armure (Ensorceleur)', formule: '10 + Dex + Cha, bouclier permis' },
+        bard:      { label: 'Défense sans armure (Barde)',    formule: '10 + Dex + Cha, sans bouclier' },
         custom:    { label: 'Base personnalisée',             formule: 'base + Dex — Armure du mage : 13' }
     };
     // [clé des données, champ de la fiche, libellé, effet]

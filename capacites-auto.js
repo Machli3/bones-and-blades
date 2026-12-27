@@ -143,6 +143,13 @@
             if (p.includes("caracteristique d'incantation")) { const l = CARACS.filter(c => new RegExp(`\\b${c[1]}\\b`).test(p)); if (l.length === 1) r.magie = l[0][0]; else if (l.length > 1) r.magieChoix = l.map(c => c[2]); }
         });
         if (r.magieChoix) choix.push({ type: 'autre', nom: 'Caractéristique d’incantation', nombre: 1, parmi: r.magieChoix, magie: true });
+        // ---------- La défense sans armure ----------
+        // « Tant que vous ne portez pas d'armure, votre CA est égale à 10 plus vos modificateurs de Dextérité et de Constitution »
+        if (/ne portez (?:pas d'|ni |aucune )armure|\bsans armure\b|equipe ni d'une armure/.test(plat(nom) + ' ' + ps.join(' '))) acquis.forEach(p => {
+            const m = !r.ca && p.match(/\bvotre (?:classe d'armure|ca)\b[^.]*?\b(?:egale? a|de) (\d+) ?(?:\+|plus)([^.]*)/), l = m ? CARACS.filter(c => new RegExp(`\\b${c[1]}\\b`).test(m[2])).map(c => c[0]) : [];
+            if (!l.includes('dex') || l.length > 2) return; const autre = l.find(k => k !== 'dex'), nu = /(?:ne portez ni|equipe ni|ne portez pas)[^.]*\bbouclier/.test(ps.join(' '));      // « ni armure, ni bouclier »
+            const genre = !autre ? 'custom' : +m[1] !== 10 ? '' : { con: 'barbarian', wis: 'monk', cha: nu ? 'bard' : 'sorcerer' }[autre]; if (genre) r.ca = { genre, base: +m[1], dite: `${m[1]} + Dextérité${autre ? ' + ' + CARACS.find(c => c[0] === autre)[2] : ''}` };
+        });
         // ---------- Ce qui se lance ----------
         const tout = ps.join(' '), degats = ici.filter(p => !/\bcout\b|\bretir|\bsacrifi/.test(p)).map(p => p.match(/\b(\d*d\d+)\b([^.]{0,60}?)\bdegats?\b(.{0,40})/)).find(Boolean);
         const s = ici.map(p => p.match(new RegExp(`(?:sauvegarde|\\bjs\\b)[^.]{0,12}\\b${MOTS_C}\\b`))).find(Boolean), dd = tout.match(new RegExp(`\\bdd\\b[^.]*?\\b8\\b[^.]*?\\b(?:mod(?:ificateur|\\.)? (?:de |d')?)${MOTS_C}`));
@@ -176,6 +183,7 @@
         if (r.comps.length) l.push('maîtrise : ' + r.comps.join(', '));
         if (r.outils) l.push('outils : ' + r.outils.join(', '));
         if (r.armures?.length) l.push('maîtrise d’armes ou d’armures');
+        if (r.ca) l.push('classe d’armure sans armure : ' + r.ca.dite);
         if (r.vision && !classe) l.push(`vision dans le noir à ${String(r.vision).replace('.', ',')} m`);
         if (r.vitesse && !classe) l.push(`vitesse de ${String(r.vitesse).replace('.', ',')} m`);
         if (r.vitessePlus && !classe) l.push(`vitesse : + ${String(r.vitessePlus).replace('.', ',')} m`);
