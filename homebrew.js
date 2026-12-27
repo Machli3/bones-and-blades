@@ -225,7 +225,11 @@
                                 <button id="hb-dup" class="bb-lien" type="button">Partir d’un modèle</button>
                             </div>
                         </div>
-                        <div id="hb-entries"></div>
+                        <div id="hb-outils">
+                            <input type="search" class="hb-in" id="hb-mot" placeholder="Chercher dans tout ce que tu as écrit" aria-label="Chercher dans mon contenu" autocomplete="off">
+                            <select class="hb-in" id="hb-tri" aria-label="Ranger"></select>
+                        </div>
+                        <div id="hb-entries" aria-live="polite"></div>
                     </div>
                     <article id="hb-editor" class="hb-editor" hidden></article>
                 </section>
@@ -255,6 +259,8 @@
         $('hb-import').addEventListener('click', () => window.Packs.choisir());
         document.addEventListener('srd-homebrew-change', renderList);      // un pack importé, une autre fenêtre…
         $('hb-entries').addEventListener('click', onListClick);
+        $('hb-mot').addEventListener('input', (e) => { mot = e.target.value; renderEntries(); });
+        $('hb-tri').addEventListener('change', (e) => { tri = e.target.value; try { localStorage.setItem(CLE_TRI, tri); } catch (x) { /* navigation privée */ } renderEntries(); });
     }
 
     // Ouvert depuis l'assistant de création : un seul formulaire, puis on lui rend la main.
@@ -346,19 +352,70 @@
         $('hb-types').innerHTML = HB().TYPES.map(t => `<div class="rg-rayon${t.id === currentType ? ' is-on' : ''}"><a href="#" data-type="${t.id}"${t.id === currentType ? ' aria-current="page"' : ''}>${window.Icones.svg(t.id)}${PLURIEL[t.id]}<span>${HB().list(t.id).length || ''}</span></a></div>`).join('');
         const on = $('hb-types').querySelector('.is-on');
         $('hb-types').scrollLeft = on.offsetLeft - 60;           // sur téléphone, les rubriques défilent de côté
-        const list = HB().list(currentType);
-        $('hb-entries').innerHTML = list.length ? `<ul class="rg-livres hb-lignes">${list.slice().sort((a, b) => a.name.localeCompare(b.name, 'fr')).map(e =>
-            `<li><button type="button" data-act="edit" data-id="${esc(e.id)}" title="Modifier">${window.Icones.svg(currentType)}<strong>${esc(e.name)}</strong><span>${esc([HB().subtitle(currentType, e), ED_COURT[e.edition || '']].filter(Boolean).join(', '))}</span></button>
-                <button type="button" class="bb-lien" data-act="del" data-id="${esc(e.id)}" aria-label="Supprimer ${esc(e.name)}">Supprimer</button></li>`).join('')}</ul>`
-            : `<p class="hb-rien">Rien ici pour l’instant. Crée ${UN[currentType]}, colle un texte que tu as déjà, ou importe le pack d’un ami.</p>`;
+        $('hb-tri').innerHTML = TRIS.filter(t => !t.pour || t.pour === currentType).map(t => `<option value="${t.id}">${t.nom}</option>`).join('');
+        $('hb-tri').value = triActif().id;
+        renderEntries();
+    }
+
+    // ---------- Chercher et ranger ----------
+    const francais = (a, b) => a.localeCompare(b, 'fr', { numeric: true });
+    const RARETES = ['courant', 'peu courant', 'rare', 'tres rare', 'legendaire', 'artefact'];
+    const rarete = (e) => { const p = plat(e.rarity || ''); return RARETES.findIndex(r => p.startsWith(r)); };
+    // `de` : la valeur qui range ; à égalité, l'ordre alphabétique départage.
+    const TRIS = [
+        { id: 'nom', nom: 'De A à Z', de: () => 0 },
+        { id: 'recent', nom: 'Les plus récents d’abord', de: (e, i) => e.modifie ? -Date.parse(e.modifie) : -i },      // sans date (d'avant) : l'ordre d'ajout
+        { id: 'niveau', nom: 'Par niveau', pour: 'spells', de: (e) => Number(e.level) || 0 },
+        { id: 'puissance', nom: 'Par puissance', pour: 'monsters', de: (e) => Number(e.cr) || 0 },
+        { id: 'rarete', nom: 'Par rareté', pour: 'magic-items', de: rarete }
+    ];
+    const CLE_TRI = 'bb-contenu-tri';
+    let tri = 'nom', mot = '';
+    try { tri = localStorage.getItem(CLE_TRI) || 'nom'; } catch (e) { /* navigation privée */ }
+    const triActif = () => TRIS.find(t => t.id === tri && (!t.pour || t.pour === currentType)) || TRIS[0];
+    const plat = (t) => String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[’]/g, "'").toLowerCase();
+
+    /** « Armure d’eau » → « armure d eau », avec une espace devant : on cherche au début des mots. */
+    const enMots = (t) => ' ' + plat(t).replace(/[^a-z0-9]+/g, ' ').trim();
+    /** Tout ce qu'on a écrit dans une création, prêt à être cherché. */
+    const textes = new WeakMap();
+    function texteDe(type, e) {
+        if (!textes.has(e)) {
+            const l = [HB().subtitle(type, e)], muets = ['id', 'source', 'edition', 'parent', 'modifie'];
+            (function lire(x) { if (typeof x === 'string') l.push(x); else if (x && typeof x === 'object') Object.keys(x).forEach(k => { if (!muets.includes(k)) lire(x[k]); }); })(e);
+            textes.set(e, enMots(l.join(' ')));
+        }
+        return textes.get(e);
+    }
+    /** Les créations d'une rubrique qui contiennent tous les mots cherchés, rangées. Un mot trouvé dans le nom passe devant. */
+    function trouver(type) {
+        const mots = enMots(mot).split(' ').filter(Boolean).map(m => ' ' + m), t = triActif(), devant = (e) => (mots.length && !mots.every(m => enMots(e.name).includes(m)) ? 1 : 0);
+        return HB().list(type).map((e, i) => [e, t.de(e, i)]).filter(([e]) => mots.every(m => texteDe(type, e).includes(m)))
+            .sort((a, b) => devant(a[0]) - devant(b[0]) || a[1] - b[1] || francais(a[0].name, b[0].name)).map(x => x[0]);
+    }
+    const ligne = (type, e) => `<li><button type="button" data-act="edit" data-type="${type}" data-id="${esc(e.id)}" title="Modifier">${window.Icones.svg(type)}<strong>${esc(e.name)}</strong><span>${esc([HB().subtitle(type, e), ED_COURT[e.edition || '']].filter(Boolean).join(', '))}</span></button>
+                <button type="button" class="bb-lien" data-act="del" data-type="${type}" data-id="${esc(e.id)}" aria-label="Supprimer ${esc(e.name)}">Supprimer</button></li>`;
+    const lignes = (type, l) => `<ul class="rg-livres hb-lignes">${l.map(e => ligne(type, e)).join('')}</ul>`;
+
+    function renderEntries() {
+        $('hb-outils').hidden = !HB().count();
+        const l = trouver(currentType);
+        if (!mot.trim()) {
+            $('hb-entries').innerHTML = l.length ? lignes(currentType, l)
+                : `<p class="hb-rien">Rien ici pour l’instant. Crée ${UN[currentType]}, colle un texte que tu as déjà, ou importe le pack d’un ami.</p>`;
+            return;
+        }
+        // Ce qu'on cherche est peut-être dans une autre rubrique : on le montre à la suite.
+        const ailleurs = HB().TYPES.filter(t => t.id !== currentType).map(t => [t.id, trouver(t.id)]).filter(x => x[1].length);
+        $('hb-entries').innerHTML = (l.length ? lignes(currentType, l) : `<p class="hb-rien">${ailleurs.length ? 'Rien dans cette rubrique, mais regarde dessous.' : `Aucune de tes créations ne contient « ${esc(mot.trim())} ».`}</p>`)
+            + ailleurs.map(([type, x]) => `<h3 class="hb-ailleurs">${PLURIEL[type]}</h3>${lignes(type, x)}`).join('');
     }
 
     function onListClick(e) {
         const b = e.target.closest('[data-act]'); if (!b) return;
-        const entry = HB().get(currentType, b.dataset.id);
+        const type = b.dataset.type, entry = HB().get(type, b.dataset.id);
         if (!entry) return;
-        if (b.dataset.act === 'edit') { aller({ vue: 'modifier', id: entry.id }); return; }
-        const type = currentType;
+        if (b.dataset.act === 'edit') { aller({ type, vue: 'modifier', id: entry.id }); return; }
         const index = HB().indexOf(type, entry.id);
         HB().remove(type, entry.id);
         renderList();
@@ -832,6 +889,7 @@
             if (apres) { finir(saved); return; }
             // Créé depuis une rubrique des règles : on y retourne, sur la nouvelle fiche.
             ranges.clear();
+            mot = $('hb-mot').value = '';                // la création qu'on vient d'enregistrer doit se voir dans la liste
             if (retour) {
                 const e = A().ici();
                 if (e) await A().reculer(e.n - 1);

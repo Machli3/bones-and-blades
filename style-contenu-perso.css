@@ -83,3 +83,7 @@ body.hb-seul :is(#btn-vers-nouvelle, #btn-global-search-trigger, #btn-toggle-dic
 .hb-actes { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem 1rem; margin-top: .6rem; }
 @media (max-width: 640px) { .hb-palier { grid-template-columns: 1fr auto; } .hb-palier textarea { grid-column: 1 / -1; grid-row: 2; } }
 #hb-colle { grid-column: 1 / -1; }
+/* Chercher et ranger */
+#hb-outils:not([hidden]) { display: grid; grid-template-columns: 1fr minmax(11rem, 16rem); gap: .6rem .8rem; margin: 1rem 0 .4rem; }
+.bb h3.hb-ailleurs { margin: 1.8rem 0 .4rem; font: 400 1.3rem var(--bb-capitales); color: var(--or); }
+@media (max-width: 640px) { #hb-outils:not([hidden]) { grid-template-columns: 1fr; } }

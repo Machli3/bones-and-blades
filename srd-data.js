@@ -279,6 +279,7 @@
             if (!e.name || !String(e.name).trim()) throw new Error('Il faut au moins un nom.');
             e.name = String(e.name).trim();
             if (!e.id) e.id = hbNewId(type, e.name);
+            e.modifie = new Date().toISOString();            // pour ranger par date dans « Mon contenu »
             const i = list.findIndex(x => x.id === e.id);
             if (i >= 0) list[i] = e; else list.push(e);
             hbPersist();
