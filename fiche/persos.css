@@ -16,8 +16,12 @@
 .accueil-persos .des-ouvrir { display: none; }
 
 /* --- La fiche : maison, points visibles, sac --- */
-.coin { grid-template-columns: repeat(2, auto); } .coin .loupe { grid-column: 1 / -1; width: 100%; } .cote-mj .coin { display: flex; } .cote-mj .coin .menu { height: 2.75rem; }
-@media (max-width: 1239px) { .bandeau .maison { display: none; } .coin { grid-template-columns: auto; } }
+.coin { grid-template-columns: repeat(2, auto); } .cote-mj .coin { display: flex; } .cote-mj .coin .menu { height: 2.75rem; }
+@media (max-width: 1239px) { .bandeau .maison { display: none; } .coin .menu:first-child { grid-column: 1 / -1; width: 100%; } }
+/* Téléphone : le haut est plein. « Règles » passe au bout de la ligne des points de vie. */
+.regles-tel { display: none; }
+@media (max-width: 385px) { .pv-ligne { gap: .3rem; font-size: .93rem; white-space: nowrap; } .bb .pv-ligne button { font-size: .95rem; } }
+@media (max-width: 960px) { .coin { grid-template-columns: auto; } .coin .regles { display: none; } .coin .menu:first-child { width: 2.75rem; } .bb .regles-tel { display: inline-flex; align-items: center; min-height: 2.75rem; margin: -.8rem 0 -.6rem auto; padding: 0 .3rem; } }
 .points { align-self: center; margin-left: .6rem; } .points .compte button { width: 2.1rem; height: 2.1rem; } .rang .points + .gestes { align-self: center; }
 @container (max-width: 34rem) { .a-points { flex-wrap: wrap; } .a-points details { flex: 1 0 calc(100% - 6rem); } .a-points .points { order: 3; flex-basis: 100%; padding: 0 0 .5rem 1.1rem; margin-top: -.3rem; } .a-points .ronds { justify-content: flex-start; } }
 .voir-tout { display: block; margin-top: .3rem !important; }

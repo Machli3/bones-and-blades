@@ -142,7 +142,7 @@
         annuler: () => { if (V.avant) { M.P = JSON.parse(V.avant); annoncer('Annulé', null, ''); } },
         relancer: () => { const [n, c, t] = V.dernier.relance; M.P.insp = false; lancerD20(n + ', relancé', c, t, true); },
         'oter-temp': () => { const a = copie(); M.P.temp = 0; annoncer('PV temporaires retirés', null, '', a); },
-        chercher: () => M.ouvrirRecherche(),
+        chercher: () => M.ouvrirRecherche(), regles: () => M.partir('regles'),
         bonus: () => ouvrirBonus(),
         identite: () => ouvrir('Qui est-ce ?', `<div class="grille">${[['nom', 'Nom', 'text', 'required'], ['classe', 'Classe'], ['sousClasse', 'Sous-classe'], ['espece', M.edition === '5.5e' ? 'Espèce' : 'Race'], ['historique', 'Historique', 'text', 'list="mes-historiques" autocomplete="off"'], ['niveau', 'Niveau total', 'number', 'min="1" max="20"'], ['xp', 'Expérience', 'number', 'min="0"'], ['alignement', 'Alignement'], ['taille', 'Taille'], ['dvMax', 'Dés de vie', 'number', 'min="1" max="20"'], ['dvDe', 'Type de dé de vie', 'choix', [[6, 'd6'], [8, 'd8'], [10, 'd10'], [12, 'd12']]]].map(c => champ(c, M.P)).join('')}</div>${M.listeHistoriques()}`, { suite: M.historiqueConnu(M.P.historique) ? '<button type="button" class="bb-lien" data-equiper="1">Recevoir l’équipement de l’historique</button>' : '', valider: (f) => { const neuf = f.historique !== M.P.historique && f.historique; if (neuf) setTimeout(() => M.equiperHistorique(neuf)); ['niveau', 'dvMax', 'dvDe'].forEach(k => { f[k] = +f[k] || 1; }); if (f.niveau !== M.P.niveau && f.dvMax === M.P.dvMax && M.P.dvMax === M.P.niveau) f.dvMax = f.niveau; Object.assign(M.P, f); } }),
         bourse: () => V.modifier ? ouvrir('Ma bourse', `<div class="grille">${Object.entries(M.P.pieces).map(([n, q]) => champ([n, n, 'number', 'min="0"'], { [n]: q })).join('')}</div>`, { valider: (f) => { Object.keys(f).forEach(k => { M.P.pieces[k] = +f[k] || 0; }); } }) : M.ouvrirBourse(),
@@ -210,7 +210,7 @@
         else if (d.formule) M.lancerFormule(d.nom, d.formule, 'attaque' in d);
         else if (d.compagnon) { const c = P.compagnons[+d.compagnon]; c.pv = Math.max(0, Math.min(c.max, c.pv + +d.n)); }
         else if (d.compagnonToucher) { const c = P.compagnons[+d.compagnonToucher], x = de(20); annoncer(c.nom + ', toucher', x + +c.toucher, `${x} ${signe(+c.toucher)}`); Object.assign(V.dernier, { naturel: x, attaque: true, faces: 20, des: [x], parts: [['Bonus', +c.toucher]] }); }
-        else if (FAIT[d.fait]) { FAIT[d.fait](); if (['menu', 'chercher', 'bonus', 'identite', 'bourse', 'ajouter-bonus'].includes(d.fait)) return; }
+        else if (FAIT[d.fait]) { FAIT[d.fait](); if (['menu', 'chercher', 'regles', 'bonus', 'identite', 'bourse', 'ajouter-bonus'].includes(d.fait)) return; }
         else return;
         M.dessiner();
     });

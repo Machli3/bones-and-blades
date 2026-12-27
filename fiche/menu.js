@@ -95,8 +95,17 @@
     function partir(ou) {
         F.garder(); if (ou === 'mj') { location.href = 'index.html?mj=1'; return; }
         localStorage.setItem('dnd-srd-edition', M.edition === '5e' ? '2014' : '2024');
+        try { sessionStorage.setItem('bb-ou-j-etais', JSON.stringify({ id: F.id, onglet: V.onglet, ouverts: [...V.ouverts], y: scrollY })); } catch { /* on reviendra en haut */ }
         location.href = `../index.html?aller=${ou}&retour=${M.coteMJ ? 'mj:' + (M.P.groupe ? M.tableId() : '') : encodeURIComponent(F.id)}`;
     }
+    M.partir = partir;
+    /** De retour : le même onglet, les mêmes lignes ouvertes, à la même hauteur. */
+    M.reprendre = () => {
+        let x = null; try { x = JSON.parse(sessionStorage.getItem('bb-ou-j-etais')); sessionStorage.removeItem('bb-ou-j-etais'); } catch { /* rien à reprendre */ }
+        if (!x || x.id !== F.id) return; V.onglet = x.onglet; x.ouverts.forEach(o => V.ouverts.add(o)); M.dessiner(); scrollTo(0, x.y);
+        // Les lettres arrivent parfois après : la page s'allonge, on se replace si personne n'a encore bougé.
+        const la = scrollY; document.fonts.ready.then(() => { if (scrollY === la) scrollTo(0, x.y); });
+    };
     boite.addEventListener('click', (e) => {
         if (e.target === boite && e.clientX > boite.getBoundingClientRect().right) return boite.close();       // un clic à côté ferme
         const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
