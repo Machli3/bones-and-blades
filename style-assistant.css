@@ -62,7 +62,7 @@ body.pjw-open { overflow: hidden; } body.pjw-open #app-screen { visibility: hidd
 .pjw-rules { font-size: 1.05rem; line-height: 1.5; } .pjw-rules p { margin: 0 0 .5rem; }
 .bb .pjw .rw-h, .bb .pjw-rules h3, .bb .pjw-rules h4 { margin: 1.1rem 0 .3rem; font: 400 1.25rem var(--bb-capitales); color: var(--or); }
 .pjw .rw-table { font-size: 1rem; } .pjw .rw-table th, .pjw .rw-table td { border: 0; border-bottom: 1px solid color-mix(in srgb, var(--trait) 60%, transparent); padding: .35rem .5rem .35rem 0; } .bb .pjw .rw-table th { font: 1rem var(--bb-capitales); color: var(--or); }
-.bb .pjw .rw-link { color: var(--or); border: 0; text-decoration: underline dotted 1.5px; text-underline-offset: 4px; } .bb .pjw .rw-src, .bb .pjw .rw-perso-line { font-size: 1rem; color: inherit; }
+.bb .pjw .rw-link { color: var(--or); border: 0; text-decoration: underline dotted 1.5px; text-underline-offset: 4px; } .bb .pjw .rw-perso-line { font-size: 1rem; color: inherit; }
 .bb .pjw .rw-perso { background: none; border: 0; padding: 0; color: var(--or); font: italic 1rem var(--bb-texte); text-transform: none; letter-spacing: 0; }
 .pjw-atlevel { margin: 0 0 1rem; } .pjw-atlevel ul { margin: .3rem 0 0; padding-left: 1.1rem; } .pjw-atlevel em { color: var(--or); }
 .pjw-compare { width: 100%; border-collapse: collapse; margin-bottom: .8rem; } .pjw-compare th, .pjw-compare td { padding: .4rem .6rem .4rem 0; border-bottom: 1px solid color-mix(in srgb, var(--trait) 60%, transparent); text-align: left; vertical-align: top; } .pjw-compare th { font: 400 1.05rem var(--bb-capitales); color: var(--or); }
