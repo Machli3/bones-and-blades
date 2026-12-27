@@ -70,7 +70,7 @@
                          'Chaotique Neutre', 'Loyal Mauvais', 'Neutre Mauvais', 'Chaotique Mauvais'];
     const POINT_COST = { 8: 0, 9: 1, 10: 2, 11: 3, 12: 4, 13: 5, 14: 7, 15: 9 };
     const STANDARD = [15, 14, 13, 12, 10, 8];
-    const GENERIC_TRAITS = ['age', 'alignement', 'categorie de taille', 'taille', 'vitesse', 'langues',
+    const GENERIC_TRAITS = ['type de creature', 'age', 'alignement', 'categorie de taille', 'taille', 'vitesse', 'langues',
         'augmentation de caracteristique', 'augmentation de caracteristiques'];
 
     // =====================================================
@@ -329,7 +329,7 @@
     }
     const speciesTraits = () => [race(), subrace()].filter(Boolean).flatMap(src =>
         (src.traits || []).filter(t => !GENERIC_TRAITS.includes(fold(t.name)))
-            .map(t => ({ name: t.name, type: 'race', desc: t.text })));
+            .map(t => ({ name: t.name, type: 'race', desc: t.text, neuf: true })));
     function featTraits() {
         const b = bg(), don = window.Dons.donne(b);
         if (!don) return [];
@@ -1248,6 +1248,8 @@
                 if (speed) setField('speed', /m\s*$/.test(speed) ? speed : speed + ' m');
                 const size = r && r.size ? sizeCode(r.size) : sizeCode(traitValue(srcs, /taille/, /(moyenne|petite|grande)/i));
                 if (size) setField('char-size', size);
+                const langues = [r, sr].map(x => x && x.languages).filter(x => typeof x === 'string' && x.trim()).join(', ');
+                if (langues && !String(($('char-languages') || {}).value || '').trim()) setField('char-languages', langues);
                 if (b) addTools((b.proficiencies || {}).tools);
                 if (api) api.addTraits(speciesTraits().concat(featTraits()));
             }

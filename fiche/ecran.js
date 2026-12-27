@@ -92,7 +92,7 @@
     const depli = (liste, x, i, tete, fin, dedans, cote = '') => { const cle = liste + '/' + x.nom; return `<div class="rang${cote ? ' a-points' : ''}" data-glisse="ligne/${esc(cle)}" data-prise="summary"><details data-cle="${esc(cle)}"${V.ouverts.has(cle) && !(V.enCartes && liste === 'sorts') ? ' open' : ''}><summary>${tete}<span class="fin pale">${fin}</span></summary><div class="dedans">${dedans}</div></details>${cote ? `<span class="points">${cote}</span>` : ''}<span class="gestes">${crayon(liste, i, x.nom)}${etoile(cle, x.nom)}</span></div>`; };
     const DEDANS = {
         sorts: (s) => `<p class="pale">${esc(s.temps)}, ${esc(s.portee.toLowerCase())}. Durée : ${esc(s.duree)}. Composantes : ${[s.v && 'verbal', s.s && 'somatique', s.m && 'matériel (' + esc(s.materiel) + ')'].filter(Boolean).join(', ') || 'aucune'}.</p><div class="actes-sort">${M.pret(s) ? bouton(`data-lancer="${esc(s.nom)}"`, 'Lancer ce sort', 'bb-btn') : `<p class="pale">Pas préparé aujourd’hui.</p>${bouton(`data-prete="${esc(s.nom)}"`, 'Le préparer', 'bb-btn')}`}${M.jetsSort(s)}</div><p class="recit">${M.relier(M.descSort(s), s.nom)}</p>${M.paliersSort(s)}`,
-        capacites: (c, i, fav) => `<p class="recit">${M.relier(c.desc, c.nom) || '<span class="pale">Rien d’écrit.</span>'}</p>${fav && +c.max ? jauge(c, i) : ''}${M.choixDon?.(c, i) || ''}`,
+        capacites: (c, i, fav) => `<p class="recit">${M.relier(c.desc, c.nom) || '<span class="pale">Rien d’écrit.</span>'}</p>${fav && +c.max ? jauge(c, i) : ''}${M.jetsCapacite?.(c) || ''}${M.choixDon?.(c, i) || ''}`,
         objets: (o, i, fav) => `${o.image || o.photo ? `<div class="image son-image" style="--c:${esc(o.couleur || '#c9762f')}">${M.gravure(o)}</div>` : ''}${o.desc ? `<p class="recit">${M.relier(o.desc, o.nom)}</p>` : ''}${M.magieObjet(o)}${+o.chargesMax ? `<p class="pale">Charges ${compte(`data-charge="objets/${i}"`, `${o.charges} / ${o.chargesMax}`, 'Dépenser une charge', 'Rendre une charge')}</p>` : ''}${compte(`data-objet="${i}"`, o.qte, 'En retirer un', 'En ajouter un')}${fav ? '' : `<div class="pied-objet">${M.rangerDans(o, i)}${M.P.groupe && +o.qte ? bouton(`data-deposer="${i}"`, 'Mettre au butin…', 'discret') : ''}</div>`}`
     };
     // Ce qu'on lit sans ouvrir : le nom et ses marques, puis un mot à droite.
@@ -101,7 +101,7 @@
         capacites: (c) => `<span class="nom">${esc(c.nom)}</span>`,
         objets: (o) => `<span class="nom">${esc(o.nom)}</span>${o.harmo || /Harmonisée/.test(o.desc) ? '<span class="marque">harmonisée</span>' : ''}`
     };
-    const FINS = { sorts: (s) => esc([s.temps, s.portee.toLowerCase()].filter(Boolean).join(', ')), capacites: (c) => +c.max && c.repos ? `repos ${c.repos}` : '', objets: (o) => +o.qte !== 1 ? '× ' + o.qte : '' };
+    const FINS = { sorts: (s) => esc([s.temps, s.portee.toLowerCase()].filter(Boolean).join(', ')), capacites: (c) => +c.max && c.repos ? `repos ${c.repos}` : esc(M.motCapacite?.(c) || ''), objets: (o) => +o.qte !== 1 ? '× ' + o.qte : '' };
     M.dedans = (liste, x, i) => (liste === 'sorts' ? marques(x) : '') + DEDANS[liste](x, i, true);
     const marques = (s) => (s.conc ? '<span class="marque">concentration</span>' : '') + (s.rituel ? '<span class="marque">rituel</span>' : '');
     const capacites = (type) => M.P.capacites.map((c, i) => c.type === type ? depli('capacites', c, i, TETES.capacites(c), FINS.capacites(c), DEDANS.capacites(c, i), +c.max ? jauge(c, i) : '') : '').join('') || '<p class="pale">Rien ici pour l’instant.</p>';

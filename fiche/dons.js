@@ -22,6 +22,7 @@
         if (c.type === 'compoutil') return libre('Compétence ou outil', 'Perception, outils de voleur', D.COMPS.filter(x => !P.comps[x]));
         if (c.type === 'outil') return libre('Outil', 'outils de voleur', c.parmi);
         if (c.type === 'langue') return libre('Langue', 'elfique', c.parmi);
+        if (c.don) return libre('Don', 'Son nom', rangs('feats').filter(x => D.categorie(x) === 'origine').map(x => x.name));
         if (c.type === 'sort') return libre(+c.niveau ? 'Sort de niveau ' + c.niveau : 'Sort mineur', 'Son nom', rangs('spells').filter(s => (+s.level || 0) === (+c.niveau || 0) && !P.sorts.some(x => x.nom === s.name)).map(s => s.name));
         return (c.parmi || []).length ? liste(esc(c.nom) || 'À choisir', c.parmi.map(x => [x, x])) : libre(esc(c.nom) || 'À choisir', 'Écris ton choix');
     }
@@ -47,7 +48,7 @@
             else if (c.type === 'sort') {
                 const s = rangs('spells').find(x => plat(x.name) === plat(v) && (+x.level || 0) === (+c.niveau || 0)), deja = P.sorts.find(x => plat(x.nom) === plat(v));
                 const x = deja || F.enLigne('sorts', window.SortsNiveaux.versFiche(s || { name: v, level: +c.niveau || 0, desc: [] })); x.toujours = true; if (!deja) P.sorts.push(x); dit.push('sort ' + x.nom);
-            } else dit.push(`${c.nom || 'choix'} : ${v}`);
+            } else dit.push(`${(c.nom || 'choix').replace(/^Ton d/, 'd')} : ${v}`);
         });
         const hausses = Object.entries(points).map(([v, n]) => `${v} +${n}`), con = Math.floor((P.scores.con - 10) / 2) - avantCon;
         return { choisi: [...hausses, ...dit].join(', '), rappel: con > 0 ? `Ta Constitution monte : ajoute ${con * P.niveau} à tes points de vie maximum.` : '' };
@@ -56,17 +57,18 @@
     // ---------- La fenêtre ----------
     /** i : le don déjà sur la fiche (montée de niveau, création) ; sans lui, on le prend. */
     function choisir(d, i = -1) {
-        const l = cases(d), neuf = i < 0, avant0 = M.outils.copie(), deux = D.choix(d).some(c => c.type.startsWith('carac') && +c.nombre > 1);
+        const l = cases(d), neuf = i < 0, change = !neuf && !!M.P.capacites[i].src?.choixFaits, avant0 = M.outils.copie(), deux = D.choix(d).some(c => c.type.startsWith('carac') && +c.nombre > 1);
         M.outils.ouvrir(esc(neuf ? d.name : M.P.capacites[i].nom), `<p class="pale">${esc([D.nommer(D.categorie(d)), d.prerequisite && 'Prérequis : ' + d.prerequisite].filter(Boolean).join('. '))}</p>
             ${l.length ? `<h3>${l.length > 1 ? 'Tes choix' : 'Ton choix'}</h3>${deux ? '<p class="pale">Choisis deux fois la même caractéristique pour lui donner +2.</p>' : ''}<div class="grille">${l.map(x => laCase(x, d)).join('')}</div>` : ''}<p id="souci" role="alert"></p>
             ${texte(d) ? `<h3>Ce qu’il fait</h3><p class="recit">${M.relier(texte(d), d.name)}</p>` : ''}`, {
-            garder: neuf ? 'Prendre ce don' : 'Garder ces choix', fermer: neuf ? 'Annuler' : 'Plus tard', suite: neuf ? '' : `<button type="button" class="bb-lien danger" data-don-fait="${i}">C’est déjà fait</button>`,
+            garder: neuf ? 'Prendre ce don' : 'Garder ces choix', fermer: neuf ? 'Annuler' : 'Plus tard', suite: neuf || change ? '' : `<button type="button" class="bb-lien danger" data-don-fait="${i}">C’est déjà fait</button>`,
             valider: (f) => {
                 const non = souci(d, f); if (non) { document.getElementById('souci').textContent = non; return true; }
                 const P = M.P, r = appliquer(d, f); if (neuf) { P.capacites.push({ nom: nomLibre(d.name), type: 'don', desc: texte(d), max: 0, actuel: 0, repos: '' }); i = P.capacites.length - 1; }
                 const c = P.capacites[i]; if (!c.src) c.src = { name: '', type: 'feat', level: P.niveau, desc: '', pinned: false }; delete c.src.aChoisir; c.src.choixFaits = true;
-                if (r.choisi) c.desc = `Choisi : ${r.choisi}.${c.desc ? '\n\n' + c.desc : ''}`;
-                V.ouverts.add('capacites/' + c.nom); M.outils.annoncer(neuf ? `${c.nom} ajouté à tes dons` : c.nom, null, [r.choisi && r.choisi + '.', r.rappel].filter(Boolean).join(' '), avant0);
+                cases(d).forEach(([x, , k]) => M.choixRetenu(c, x, String(f[k]).trim()));
+                if (r.choisi && !change) c.desc = `Choisi : ${r.choisi}.${c.desc ? '\n\n' + c.desc : ''}`;
+                V.ouverts.add('capacites/' + c.nom); M.outils.annoncer(neuf ? `${c.nom} ajouté à tes dons` : c.nom, null, [r.choisi && r.choisi + '.', r.rappel].filter(Boolean).join(' '), avant0); setTimeout(M.demanderDons, 700);
             }
         });
     }
@@ -98,9 +100,10 @@
     };
 
     // ---------- Les dons déjà sur la fiche ----------
-    const attend = (c) => { if (M.coteMJ || c.type !== 'don' || !c.src || c.src.choixFaits) return null; const d = D.trouver(rangs('feats'), c.nom); return d && D.choix(d).length ? d : null; };
+    M.mesDons = () => rangs('feats');
+    const attend = (c) => { if (M.coteMJ) return null; if (c.type === 'espece') return M.choixTrait(c); if ( c.type !== 'don' || !c.src || c.src.choixFaits) return null; const d = D.trouver(rangs('feats'), c.nom); return d && D.choix(d).length ? d : null; };
     /** Le bouton sous un don dont les choix ne sont pas notés. */
-    M.choixDon = (c, i) => (attend(c) ? `<p>${bouton(`data-choix-don="${i}"`, 'Faire ses choix', 'bb-btn')}</p>` : '');
+    M.choixDon = (c, i) => (attend(c) ? `<p>${bouton(`data-choix-don="${i}"`, 'Faire ses choix', 'bb-btn')}</p>` : !M.coteMJ && M.choixTrait(c, true) ? `<p>${bouton(`data-choix-don="${i}"`, 'Changer ce choix', 'discret')}</p>` : '');
     let tour = 0;
     /** Un don tout juste reçu (niveau, création) demande ses choix sans attendre. */
     M.demanderDons = () => { clearTimeout(tour); if (M.coteMJ) return; const i = M.P.capacites.findIndex(c => c.src?.aChoisir && attend(c)); if (i < 0) return;
@@ -109,7 +112,7 @@
     document.addEventListener('click', (e) => {
         const d = e.target.closest('button')?.dataset; if (!d) return;
         if (d.don === 'ajouter') return M.prendreDon();
-        if (d.choixDon) { const c = M.P.capacites[+d.choixDon], x = c && attend(c); if (x) choisir(x, +d.choixDon); }
+        if (d.choixDon) { const c = M.P.capacites[+d.choixDon], x = c && (attend(c) || M.choixTrait(c, true)); if (x) choisir(x, +d.choixDon); }
         if (d.donFait) { const c = M.P.capacites[+d.donFait]; delete c.src.aChoisir; c.src.choixFaits = true; M.outils.fermer(); M.dessiner(); }
     });
 })();

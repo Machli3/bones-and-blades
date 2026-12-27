@@ -504,6 +504,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         pinned: false
                     });
                     if (t.aChoisir) traits[traits.length - 1].aChoisir = true;      // la fiche demandera ce que ce don laisse choisir (fiche/dons.js)
+                    if (t.neuf) traits[traits.length - 1].neuf = true;              // un trait d’espèce : la fiche remplit ce qu’il donne (fiche/regler.js)
                     added++;
                 });
                 if (added) { setStore('dnd-traits', traits);  }
