@@ -29,7 +29,6 @@
     // ---------- En haut, toujours visible ----------
     function bandeau() {
         const P = M.P, max = val('pvmax').total, pct = (n) => Math.max(0, Math.min(100, n / (max + P.temp) * 100)), mal = P.etats[0] && V.effets ? M.etat(P.etats[0]) : null;
-        const arme = (x) => V.arme === x ? ' arme' : '';
         // Le niveau est un sceau de cire, à la suite de la classe : le toucher fait monter de niveau. Quand on ne peut pas monter, il s'écrit en toutes lettres.
         const monte = P.niveau < 20 && !P.forme && !V.modifier && !V.lecture, nomClasse = monte && !/\d/.test(P.classe) ? P.classe : M.direClasse(P), classe = [nomClasse, P.sousClasse].filter(Boolean).join(', ');
         const sceau = monte ? `<button type="button" class="monter" data-c="niveau" title="Monter au niveau ${P.niveau + 1}" aria-label="Niveau ${P.niveau}. Monter au niveau ${P.niveau + 1}"><span class="cire" aria-hidden="true"><i></i><b>${P.niveau}</b><b>${P.niveau + 1}</b></span></button>` : '';
@@ -41,7 +40,7 @@
             ${chiffre('ca', 'Classe d’armure', `<svg viewBox="0 0 41 47"><path class="dedans-ecu" d="M20.5 2C15 5 8 6 2.6 5C1.6 24 6 38 20.5 45C35 38 39.4 24 38.4 5C33 6 26 5 20.5 2Z"/><path transform="scale(.1)" d="${M.ENCRE.ecu}"/></svg><span><small>CA</small><b>${val('ca').total}</b></span>`, 'ca', '')}
             <div class="vie${P.pv <= 0 && max > 0 ? ' mourant' : ''}"><div class="pv-ligne"><span><strong>${P.pv}</strong> / ${chiffre('pvmax', 'Points de vie maximum', max, 'max', '')} points de vie</span>${P.temp ? bouton('data-fait="oter-temp" title="Les retirer"', `+${P.temp} temporaires`, 'marque') : ''}${V.lecture ? '' : bouton('data-fait="regles"', 'Règles', 'bb-lien regles-tel')}</div>
                 <div class="barre${P.pv <= max / 4 ? ' bas' : ''}"><i style="width:${pct(P.pv)}%"></i><u style="left:${pct(P.pv)}%;width:${pct(P.temp)}%"></u></div>
-                <div class="pv-geste"><button type="button" class="moins${arme('-1')}" data-pv="-1">Dégâts</button><input id="montant" inputmode="numeric" aria-label="Combien" placeholder="0" autocomplete="off" enterkeyhint="done"><button type="button" class="plus${arme('1')}" data-pv="1">Soin</button><button type="button" class="temp${arme('temp')}" data-pv="temp" title="Points de vie temporaires">PV temp.</button></div></div>
+                <div class="pv-geste"><button type="button" class="moins" data-pv="-1">Dégâts</button><input id="montant" inputmode="numeric" aria-label="Combien : 5 soigne, -5 blesse" title="Entrée : 5 soigne, -5 blesse" placeholder="0" autocomplete="off" enterkeyhint="done"><button type="button" class="plus" data-pv="1">Soin</button><button type="button" class="temp" data-pv="temp" title="Points de vie temporaires">PV temp.</button></div></div>
             ${mesures()}
             ${bouton('data-fait="modifier"', `${dessin('crayon')}<span>${V.modifier ? 'J’ai fini' : 'Modifier'}</span>`, 'outil' + (V.modifier ? ' on' : ''))}</header>
             ${V.modifier ? `<div class="mode"><p>Tu modifies la fiche. Touche un chiffre en pointillés pour voir d’où il vient et le changer.</p>${bouton('data-fait="bonus"', 'Mes bonus', 'bb-btn')}${bouton('data-fait="niveau"', 'Monter de niveau', 'bb-btn')}${bouton('data-fait="modifier"', 'J’ai fini', 'bb-btn bb-btn-plein')}</div>` : ''}`;

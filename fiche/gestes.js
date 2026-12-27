@@ -187,12 +187,13 @@
         else if (d.degats) M.lancerDegats(+d.degats);
         else if (d.charge) { const [l, i] = d.charge.split('/'), o = P[l][+i]; o.charges = Math.max(0, Math.min(+o.chargesMax, +o.charges + +d.n)); }
         else if (d.pv) {
-            const m = document.getElementById('montant'), n = Math.abs(parseInt(m.value, 10) || 0), max = val('pvmax').total; if (!n) { V.arme = d.pv; M.dessiner(); const c = document.getElementById('montant'); c.focus(); c.classList.add('appel'); return; } m.value = ''; V.arme = ''; let fini2 = '';
+            // Case vide : un seul point. Sinon le nombre écrit, et c'est le bouton qui décide du sens.
+            const m = document.getElementById('montant'), vide = !m.value.trim(), n = vide ? (d.pv === 'temp' ? P.temp + 1 : 1) : Math.abs(lireMontant()), max = val('pvmax').total; if (!n) { m.focus(); m.classList.remove('appel'); void m.offsetWidth; m.classList.add('appel'); return; } m.value = ''; let fini2 = '';
             // Les points de vie temporaires ne s'ajoutent pas entre eux : on garde le plus grand nombre.
-            if (d.pv === 'temp') { const garde = P.temp >= n; if (!garde) P.temp = n; annoncer(garde ? `Tu gardes tes ${P.temp} PV temporaires` : `${n} PV temporaires`, null, garde ? 'Ils ne s’ajoutent pas : le plus grand nombre compte.' : 'Les dégâts les enlèvent en premier.', avant); return M.dessiner(); }
+            if (d.pv === 'temp') { const garde = P.temp >= n; if (!garde) P.temp = n; annoncer(garde ? `Tu gardes tes ${P.temp} PV temporaires` : `${n} PV temporaire${n > 1 ? 's' : ''}`, null, garde ? 'Ils ne s’ajoutent pas : le plus grand nombre compte.' : 'Les dégâts les enlèvent en premier.', avant); return M.dessiner(); }
             if (d.pv === '1') P.pv = Math.min(max, P.pv + n); else { const F = P.forme, t = Math.min(P.temp, n), a = P.pv; P.temp -= t; P.pv = Math.max(0, P.pv - (n - t)); fini2 = M.formeTouchee(Math.max(0, n - t - a)); if (n > t) M.tomber(F && F.mode === 'pv' && fini2 ? F.avant : a); }
             if (d.pv === '1') M.relever();
-            annoncer(d.pv === '1' ? `Soin de ${n}` : `${n} dégâts reçus`, null, P.pv <= 0 && d.pv === '-1' ? 'Tu tombes à terre, inconscient.' : fini2 ? fini2 : P.conc && d.pv === '-1' ? `Concentration : sauvegarde DD ${Math.max(10, Math.floor(n / 2))}` : '', avant);
+            annoncer(d.pv === '1' ? `Soin de ${n}` : n > 1 ? `${n} dégâts reçus` : '1 dégât reçu', null, P.pv <= 0 && d.pv === '-1' ? 'Tu tombes à terre, inconscient.' : fini2 ? fini2 : P.conc && d.pv === '-1' ? `Concentration : sauvegarde DD ${Math.max(10, Math.floor(n / 2))}` : '', avant);
             if (P.conc && d.pv === '-1') V.dernier.jet = ['Concentration (DD ' + Math.max(10, Math.floor(n / 2)) + ')', 'save:con', 'save:con'];
         }
         else if (d.rond) { const i = +d.i, j = +d.j; if (d.rond === 'dv') P.dv += j < P.dvMax - P.dv ? 1 : -1; else if (d.rond === 'cap') { const c = P.capacites[i]; c.actuel += j < c.actuel ? -1 : 1; } else { const [max, pris] = P.emp[i]; P.emp[i][1] = pris + (j < max - pris ? 1 : -1); } }
@@ -228,12 +229,13 @@
         if (!e.target.classList.contains('recherche')) return;
         V.cherche = e.target.value; M.dessiner(); const c = document.querySelector('.recherche'); c.focus(); c.setSelectionRange(99, 99);
     });
-    // Entrée dans la case des points de vie : des dégâts, sauf si tu viens de choisir « Soin » ou « PV temp. ».
+    // Entrée dans la case des points de vie : « 5 » ou « +5 » soigne, « -5 » blesse.
+    const lireMontant = () => parseInt(document.getElementById('montant').value.replace(/[−–—]/g, '-').replace(/\s/g, ''), 10) || 0;
     document.addEventListener('keydown', (e) => {
         if (e.target.id !== 'montant') { if (e.key === '/' && !V.mj && V.ecran === 'fiche' && !e.target.closest('input, textarea, select, [contenteditable], dialog')) { e.preventDefault(); FAIT.chercher(); } return; }
-        if (e.key === 'Escape') { V.arme = ''; M.dessiner(); }
+        if (e.key === 'Escape') e.target.value = '';
         if (e.key !== 'Enter') return;
-        e.preventDefault(); document.querySelector(`[data-pv="${V.arme || '-1'}"]`).click(); document.getElementById('montant').focus({ preventScroll: true });
+        e.preventDefault(); if (!e.target.value.trim()) return; document.querySelector(`[data-pv="${lireMontant() < 0 ? '-1' : '1'}"]`).click(); document.getElementById('montant').focus({ preventScroll: true });
     });
     document.addEventListener('submit', (e) => { if (e.target.id !== 'formule') return; e.preventDefault(); const f = new FormData(e.target).get('f'); M.lancerFormule('Jet libre', f); M.dessiner(); const c = document.querySelector('#formule input'); c.value = f; c.focus(); });
     document.addEventListener('change', (e) => {

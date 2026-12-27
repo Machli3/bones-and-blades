@@ -1,6 +1,5 @@
 /* Le livre, la banque d'images, et les blocs arrivés avec eux. */
 .coin { display: grid; gap: .35rem; } .coin .menu { width: 2.75rem; height: 2.5rem; }
-.pv-geste .arme { border-image-source: var(--t-doux-or); background: var(--creux); }
 
 /* --- Les états --- */
 .photo { object-fit: cover; border-radius: 48% 52% 50% 50% / 52% 48% 52% 48%; } .jeton .photo { width: 2.7rem; height: 2.7rem; margin: .3rem .2rem; } .vignette .photo { width: 4.4rem; height: 4.4rem; margin: .4rem; }
