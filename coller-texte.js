@@ -207,6 +207,11 @@
         // Le nom : la dernière ligne avant le niveau qui ne soit pas la traduction entre crochets.
         const noms = avant.filter(l => !/^\[.*\]$/.test(l) && l.length < 70);
         e.name = titre(noms[noms.length - 1] || '');
+        // Ce qu'il gagne à plus haut niveau : sous son titre, ou caché dans la description.
+        if (window.SortsNiveaux) {
+            if (!plusHaut || !plusHaut.length) { const { reste, plus } = window.SortsNiveaux.extraire(e.desc.join('\n')); if (plus) { plusHaut = [plus]; e.desc = reste.split('\n').filter(Boolean); } }
+            if (plusHaut && plusHaut.length) e.paliers = window.SortsNiveaux.lire(plusHaut.join('\n'), e.level);
+        }
         if (plusHaut && plusHaut.length) e.higher_levels = plusHaut.join('\n');
         if (classes.length) e.classes = [...new Set(classes)];
         if (/rituel|ritual/.test(plat(e.casting_time))) e.ritual = true;

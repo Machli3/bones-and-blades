@@ -8,7 +8,7 @@
         const d = V.dernier; if (!d) return []; d.cle = d.cle || 'fait' + ++rang;
         const jet = d.total != null, titre = d.naturel === 20 ? (d.attaque ? 'Coup critique !' : '20 naturel !') : d.naturel === 1 ? (d.attaque ? 'Échec critique' : '1 naturel') : '';
         return [{ cle: d.cle, cls: 'resultat' + (d.naturel === 20 ? ' vingt' : d.naturel === 1 ? ' un' : ''), image: jet ? `<b class="total-jet">${d.total}</b>` : '', corps: `<div class="nom-notif">${esc(d.nom)}</div>${titre ? `<strong class="titre-notif">${titre}</strong>` : ''}<span class="pale">${esc(d.detail || '')}</span>`,
-            choix: (V.avant ? bouton('data-fait="annuler"', 'Annuler') : '') + (d.geste ? bouton(d.geste[0], d.geste[1]) : '') + (d.jet ? bouton(`data-jet="${d.jet[0]}" data-cle="${d.jet[1]}" data-type="${d.jet[2]}"`, 'Lancer la sauvegarde') : '') + (d.relance && M.P.insp ? bouton('data-fait="relancer"', 'Relancer avec l’inspiration') : '') }];
+            choix: (V.avant ? bouton('data-fait="annuler"', 'Annuler') : '') + (d.gestes || [d.geste]).filter(Boolean).map(g => bouton(g[0], g[1])).join('') + (d.jet ? bouton(`data-jet="${d.jet[0]}" data-cle="${d.jet[1]}" data-type="${d.jet[2]}"`, 'Lancer la sauvegarde') : '') + (d.relance && M.P.insp ? bouton('data-fait="relancer"', 'Relancer avec l’inspiration') : '') }];
     }
     M.notifs = () => {
         const L = [...M.annonces(), ...resultat()];

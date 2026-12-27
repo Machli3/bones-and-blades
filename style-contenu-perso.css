@@ -74,3 +74,12 @@
 /* Ouvert depuis l'assistant de création : le formulaire seul, sans les rubriques ni les boutons de l'ancienne fiche. */
 body.hb-seul #hb-types, body.hb-seul .rg-outils { display: none; } body.hb-seul .rg-rayons { display: block; }
 body.hb-seul :is(#btn-vers-nouvelle, #btn-global-search-trigger, #btn-toggle-dice) { display: none !important; }
+
+/* Passer de « Créer » à « Coller », et l'inverse */
+.hb-autre { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; padding: .7rem 1rem; background: var(--creux); border: 1.5px solid var(--trait); border-radius: 12px 4px 11px 5px / 5px 11px 4px 12px; }
+.hb-autre span { flex: 1 1 14rem; }
+/* Un sort à plus haut niveau : une ligne par niveau */
+.hb-palier { display: grid; grid-template-columns: minmax(11rem, 15rem) 1fr auto; gap: .5rem .8rem; align-items: start; margin: .6rem 0; }
+.hb-actes { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem 1rem; margin-top: .6rem; }
+@media (max-width: 640px) { .hb-palier { grid-template-columns: 1fr auto; } .hb-palier textarea { grid-column: 1 / -1; grid-row: 2; } }
+#hb-colle { grid-column: 1 / -1; }

@@ -40,7 +40,7 @@
         // LOT 10 — sortis du premier chargement
         'carte-heros': { js: ['hero-card.js'], css: ['style-carte-heros.css'] },
         regles: { js: ['regles-icones.js', 'regles-livre.js', 'regles-rayons.js', 'rules-page.js'], css: ['style-regles.css'] },
-        'contenu-perso': { js: ['regles-icones.js', 'coller-texte.js', 'coller-contenu.js', 'packs.js', 'homebrew.js'], css: ['style-regles.css', 'style-contenu-perso.css'] },
+        'contenu-perso': { js: ['regles-icones.js', 'coller-texte.js', 'coller-contenu.js', 'packs.js', 'contenu-adresses.js', 'homebrew.js'], css: ['style-regles.css', 'style-contenu-perso.css'] },
         createur: { js: ['createur-objet.js'], css: ['style-createur.css'] },
         'export-import': { js: ['foundry-export.js', 'sheet-io.js'], css: ['style-export-import.css'] },
         impression: { js: ['fiche-dessin.js', 'print-sheet.js'] },

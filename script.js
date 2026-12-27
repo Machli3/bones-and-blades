@@ -1295,38 +1295,7 @@ document.addEventListener('DOMContentLoaded', () => {
         // conversions différentes finiraient par diverger.
         // Ce qu'on ne sait pas déduire reste vide : mieux vaut un champ vide
         // qu'une valeur inventée.
-        window.srdSpellToSheet = (s) => {
-            // Composantes : « V, S, M (une petite boule de guano…) »
-            const comp = String(s.components || '');
-            const head = comp.split('(')[0];
-            const c = {
-                v: /\bV\b/.test(head), s: /\bS\b/.test(head), m: /\bM\b/.test(head),
-                mat: (comp.match(/\(([^)]*)\)/) || [])[1] || ''
-            };
-            const paras = (s.desc || []).map(p => `<p>${window.SRD.esc(p)}</p>`).join('');
-            const hl = s.higher_levels
-                ? `<p><strong>À plus haut niveau.</strong> ${window.SRD.esc(s.higher_levels)}</p>` : '';
-
-            const txt = (s.desc || []).join(' ');
-            const sav = txt.match(/jet de sauvegarde de (Force|Dextérité|Constitution|Intelligence|Sagesse|Charisme)/i);
-            // Le SRD français dit « Effectuez une attaque de sort à distance »,
-            // pas « jet d'attaque » : les deux tournures comptent.
-            const mode = sav ? 'save'
-                : (/attaque de sort|jet d[’']attaque/i.test(txt) ? 'attack' : 'none');
-            const dmg = txt.match(/(\d+d\d+)\s+dégâts\s+((?:de|d’|d')\s?\w+|\w+s)/i)
-                     || txt.match(/dégâts\s+de\s+(\w+)[^.]*?(\d+d\d+)/i);
-            const dice = dmg ? (/^\d+d\d+$/.test(dmg[1]) ? dmg[1] : dmg[2]) : '';
-            const dtype = dmg ? (/^\d+d\d+$/.test(dmg[1]) ? dmg[2] : 'de ' + dmg[1]) : '';
-
-            return {
-                name: s.name || '', level: parseInt(s.level, 10) || 0, rituel: !!s.ritual,
-                time: s.casting_time || '', range: s.range || '', duration: s.duration || '',
-                comp: c, res: spellResString(c),
-                desc: paras + hl, notes: '',
-                mode, saveAbility: sav ? sav[1] : '',
-                dmg: dice, dmgType: String(dtype).trim()
-            };
-        };
+        window.srdSpellToSheet = (s) => { const f = window.SortsNiveaux.versFiche(s); return Object.assign(f, { res: spellResString(f.comp) }); };
 
         // ===== AUTOCOMPLÉTION SRD DANS LES FORMULAIRES =====
         // Un composant unique (srd-autocomplete.js) branché trois fois. Remplir

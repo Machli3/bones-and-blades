@@ -19,7 +19,7 @@
 // `srd-data-v3` appartient à srd-data.js (les règles hors connexion) : on n'y
 // touche jamais, ni pour écrire ni pour purger.
 // =====================================================
-const VERSION = 'v41';
+const VERSION = 'v42';
 const CACHE = 'dnd-companion-' + VERSION;
 const DELAI_RESEAU = 2500;
 // Le seul fichier d'ailleurs qu'on garde : sans lui, un joueur connecté ne retrouve pas ses personnages hors ligne.
@@ -41,7 +41,7 @@ const ESSENTIEL = [
     './confort.js', './coffre.js', './seance.js', './vitrine.js',
     // À la demande (LOT 10)
     './hero-card.js',
-    './fiche-dessin.js', './print-sheet.js', './foundry-export.js', './sheet-io.js', './homebrew.js', './coller-texte.js', './coller-contenu.js', './packs.js', './createur-objet.js', './regles-icones.js', './regles-livre.js', './regles-rayons.js', './rules-page.js',
+    './fiche-dessin.js', './print-sheet.js', './foundry-export.js', './sheet-io.js', './homebrew.js', './contenu-adresses.js', './coller-texte.js', './coller-contenu.js', './packs.js', './createur-objet.js', './regles-icones.js', './regles-livre.js', './regles-rayons.js', './rules-page.js',
     './help.js', './classes-connues.js', './assistant-objets.js', './pj-tutorial.js', './legal.js',
     './style-carte-heros.css', './style-regles.css', './style-contenu-perso.css', './style-createur.css', './style-export-import.css',
     './style-legal.css', './style-aide.css', './style-assistant.css', './style-multiclasse.css', './style-jets.css',
@@ -52,7 +52,7 @@ const ESSENTIEL = [
     './fiche/lien.js', './fiche/invite.js', './fiche/ecran.js', './fiche/table.js', './fiche/etats.js', './fiche/livre-anime.js', './fiche/livre.js', './fiche/recherche.js', './fiche/reserves.js', './fiche/preparer.js',
     './fiche/cartes.js', './fiche/betes.js', './fiche/ligne.js', './fiche/ligne-mj.js', './fiche/ligne-joueur.js', './fiche/groupe.js', './fiche/glisser.js', './fiche/pieces.js',
     './fiche/seance.js', './fiche/butin.js', './fiche/mj.js', './fiche/mj-tables.js', './fiche/mj-combat.js', './fiche/mj-banque.js', './fiche/monstres.js', './fiche/rencontres.js',
-    './fiche/sac.js', './fiche/armes.js', './fiche/arranger.js', './fiche/complements.js', './fiche/menu.js', './fiche/atelier.js', './fiche/personnage.js', './fiche/carte-image.js', './fiche/arcanes.js',
+    './fiche/sac.js', './fiche/armes.js', './fiche/sorts.js', './sorts-niveaux.js', './fiche/arranger.js', './fiche/complements.js', './fiche/menu.js', './fiche/atelier.js', './fiche/personnage.js', './fiche/carte-image.js', './fiche/arcanes.js',
     './fiche/lecture.js', './fiche/notifs.js', './fiche/mouvement.js', './fiche/trajet.js', './fiche/des-3d.js', './fiche/historique.js', './fiche/deplacer.js', './fiche/resultat.js',
     './fiche/trophees.js', './fiche/gestes.js', './fiche/style-modele.css', './fiche/ecran.css', './fiche/livre.css', './fiche/groupe.css', './fiche/mj.css', './fiche/persos.css',
     './fiche/clair.css', './fiche/mouvement.css', './fiche/des-3d.css', './fiche/resultat.css', './fiche/fiche.css', './fiche/personnage.css', './fiche/trophees.css', './fiche/menu.css',

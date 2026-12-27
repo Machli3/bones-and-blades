@@ -16,9 +16,9 @@
         const total = Math.max(0, des.reduce((s, n) => s + n, 0) + parts.reduce((s, p) => s + p[1], 0));
         M.outils.annoncer(a.nom + ', dégâts', total, dit.join(', ')); Object.assign(V.dernier, { faces: f ? +f[2] : 0, des, parts });
     };
-    M.jetsSort = (s) => { const l = [];
+    M.jetsSort = (s) => { const l = [], { degats, mot } = M.desSort(s);
         if (s.genre === 'attack') l.push(`<button type="button" class="de" data-jet="${esc(s.nom)}, toucher" data-cle="sortatt" data-type="attaque"><small>Toucher</small> ${signe(val('sortatt').total)}</button>`);
-        if (/\d/.test(s.degats)) l.push(`<button type="button" class="de" data-formule="${esc(s.degats)}" data-nom="${esc(s.nom)}"><small>${s.type ? 'Dégâts' : 'Effet'}</small> ${esc(s.degats)} ${esc(s.type)}</button>`);
+        if (/\d/.test(degats)) l.push(`<button type="button" class="de" data-formule="${esc(degats)}" data-nom="${esc(s.nom)}"><small>${s.type ? 'Dégâts' : 'Effet'}${mot}</small> ${esc(degats)} ${esc(s.type)}</button>`);
         return `${s.genre === 'save' && s.sauve ? `<p class="pale">Sauvegarde de ${M.CARACS.find(c => c[0] === s.sauve)?.[1] || esc(s.sauve)}, DD ${val('sortdd').total}.</p>` : ''}${l.length ? `<div class="choix">${l.join('')}</div>` : ''}`; };
     M.attaquesCompagnon = (c) => { const l = [c.src?.attacks || []].flat(); l[0] = Object.assign({}, l[0], { bonus: c.toucher, dmg: c.de }); if (!c.de && !+c.toucher && l.length < 2) return '';
         return l.map((a, j) => { const nom = `${c.nom}, ${String(a.name || 'attaque').toLowerCase()}`, b = ent(String(a.bonus).replace('−', '-')); return `${l.length > 1 ? `<span class="nom">${esc(a.name || 'Attaque')}</span>` : ''}<button type="button" class="de" data-formule="1d20${b < 0 ? b : '+' + b}" data-attaque="1" data-nom="${esc(nom)}"><small>Toucher</small> ${signe(b)}</button>${/\d/.test(a.dmg || '') ? `<button type="button" class="de" data-formule="${esc(a.dmg)}" data-nom="${esc(nom)}, dégâts"><small>Dégâts</small> ${esc(a.dmg)}</button>` : ''}`; }).join(''); };

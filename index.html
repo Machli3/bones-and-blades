@@ -79,7 +79,7 @@
     <noscript><style>#vitrine-screen { display: block !important; } #loading-screen { display: none !important; }</style></noscript>
 </head>
 <body>
-<script>/* Appelée en coulisses par la nouvelle fiche (fiche/invite.js) : la page reste invisible, seule la fenêtre demandée se montre. */ if (window.parent !== window && /[?&]geste=/.test(location.search)) document.documentElement.classList.add('en-geste'); /* Venue du menu de la fiche (menu.js) : rien ne se montre avant la page demandée. */ if (/[?&]aller=/.test(location.search)) document.documentElement.classList.add('en-route');</script>
+<script>/* Appelée en coulisses par la nouvelle fiche (fiche/invite.js) : la page reste invisible, seule la fenêtre demandée se montre. */ if (window.parent !== window && /[?&]geste=/.test(location.search)) document.documentElement.classList.add('en-geste'); /* Venue du menu de la fiche (menu.js) : rien ne se montre avant la page demandée. */ if (/[?&](aller|contenu)=/.test(location.search)) document.documentElement.classList.add('en-route');</script>
 <script>
 // =====================================================
 // Démarrage — avant le tout premier affichage (LOT 6)
@@ -919,6 +919,7 @@
 <script src="srd-autocomplete.js"></script>
 <script src="calcul.js"></script>
 <script src="accueil-persos.js"></script>
+<script src="sorts-niveaux.js"></script>
 <script src="script.js"></script>
 <script src="armor.js"></script>
 <script src="etats.js"></script>

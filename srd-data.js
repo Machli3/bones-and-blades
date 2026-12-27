@@ -721,7 +721,7 @@
             return KV('Temps d’incantation', e.casting_time) + KV('Portée', e.range)
                  + KV('Composantes', e.components) + KV('Durée', e.duration)
                  + '<hr class="rw-sep">' + P(e.desc)
-                 + (e.higher_levels ? `<p><b>À plus haut niveau.</b> ${txt(e.higher_levels)}</p>` : '');
+                 + (e.higher_levels ? `<p><b>À plus haut niveau.</b> ${txt(e.higher_levels).replace(/\n/g, '<br>')}</p>` : '');
         }
         if (cat === 'monsters') {
             const ab = e.abilities || {};
