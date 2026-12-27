@@ -394,7 +394,7 @@
     async function index() {
         const srd = (await load(base() + 'index.json')).entries;
         lastIndex = srd;
-        linkRx = undefined;            // l'index a pu changer d'édition
+        lecteur = undefined;            // l'index a pu changer d'édition
         return srd.concat(hbIndexEntries());
     }
 
@@ -553,62 +553,28 @@
     // le nom devient cliquable vers sa fiche. La détection se fait sur l'index
     // déjà chargé — jamais de requête réseau au moment du rendu, et si l'index
     // n'est pas là, le texte reste simplement du texte.
-    // Seuls les noms sans ambiguïté sont retenus : les états (« empoigné »)
-    // quelle que soit leur longueur, mais uniquement les sorts et objets en
-    // plusieurs mots. « Bouclier » ou « Lumière » sont d'abord des mots
-    // courants — les lier renverrait sans cesse vers le mauvais sort.
-    const LINK_CATS = ['spells', 'conditions', 'magic-items'];
-    const MIN_LINK = 5;
-    const linkable = (e) => e.n.length >= MIN_LINK
-        && (e.c === 'conditions' || /\s/.test(e.n.trim()));
-    let linkRx, linkMap;
+    // Ce qui compte comme une citation : voir liens-textes.js.
+    const LIES = ['spells', 'feats', 'conditions', 'magic-items', 'equipment', 'classes', 'races', 'backgrounds', 'monsters'];
+    let lecteur;                                   // undefined : à construire
 
-    function buildLinkIndex() {
-        linkRx = null; linkMap = null;
-        if (!lastIndex) {
-            // L'index n'a pas encore servi (fiche ouverte directement depuis
-            // l'autocomplétion) : on le charge en tâche de fond, le prochain
-            // rendu aura ses liens. Le texte reste lisible entre-temps.
-            index().catch(() => {});
-            return;
-        }
-        // Le motif est bâti sur les noms ACCENTUÉS : le texte du SRD l'est aussi,
-        // et « paralysé » ne se reconnaîtrait pas dans un motif replié.
-        // La table de correspondance, elle, reste repliée (recherche insensible).
-        const map = new Map(), raw = [];
-        const add = (e) => {
-            if (!LINK_CATS.includes(e.c) || !linkable(e)) return;
-            const k = fold(e.n);
-            if (map.has(k)) return;
-            map.set(k, { cat: e.c, id: e.i });
-            raw.push(e.n.trim());
-        };
-        lastIndex.forEach(add);
-        hbIndexEntries().forEach(add);
-        if (!map.size) return;
-        const names = raw.sort((a, b) => b.length - a.length)
-            .map(n => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
-        // Bornes de mot tolérantes aux accents (\b ne les reconnaît pas) et
-        // accord facultatif : « la cible est paralysée » doit pointer sur
-        // l'état « paralysé ».
-        linkRx = new RegExp('(?<![\\wÀ-ÿ])(' + names.join('|') + ')(e|es|s)?(?![\\wÀ-ÿ])', 'gi');
-        linkMap = map;
+    function construireLecteur() {
+        // L'index n'a pas encore servi : on le charge en tâche de fond, le prochain rendu
+        // aura tous ses liens. En attendant, « Mon contenu » est déjà là.
+        if (!lastIndex) index().catch(() => {});
+        const noms = hbIndexEntries().concat(lastIndex || []).filter(e => LIES.includes(e.c)).map(e => ({ cat: e.c, id: e.i, nom: e.n }));
+        lecteur = window.LiensTextes.lecteur(noms);
+    }
+    /** Un texte brut en HTML, les noms reconnus en liens. `quoi` : la catégorie, quand on la sait (le don d'un historique). */
+    function relier(s, quoi) {
+        const t = String(s == null ? '' : s);
+        if (!t || t.length > 20000) return esc(t);
+        if (!lecteur) construireLecteur();
+        return window.LiensTextes.relier(t, lecteur(t, { sauf: renderSkipNom, quoi }).filter(l => l.id !== renderSkipId), esc,
+            (l, dit) => `<a href="#" class="rw-link rw-xref" data-cat="${l.cat}" data-id="${esc(l.id)}">${dit}</a>`);
     }
 
-    /** Transforme en liens les noms reconnus d'un fragment DÉJÀ échappé. */
-    function linkify(html, skipId) {
-        if (linkRx === undefined) buildLinkIndex();
-        if (!linkRx || !html || html.length > 20000) return html;
-        linkRx.lastIndex = 0;
-        return html.replace(linkRx, (m, base) => {
-            const hit = linkMap.get(fold(base));
-            if (!hit || hit.id === skipId) return m;
-            return `<a href="#" class="rw-link rw-xref" data-cat="${hit.cat}" data-id="${esc(hit.id)}">${m}</a>`;
-        });
-    }
-
-    let renderSkipId = null;                       // ne pas s'auto-lier
-    const txt = (s) => linkify(esc(s), renderSkipId);
+    let renderSkipId = null, renderSkipNom = '';   // une fiche ne se cite pas elle-même
+    const txt = (s) => relier(s);
 
     const P = (arr) => (Array.isArray(arr) ? arr : (arr ? [arr] : []))
         .map(t => `<p>${txt(t)}</p>`).join('');
@@ -699,12 +665,12 @@
 
     function renderEntry(cat, e) {
         if (!e) return '<p>Entrée introuvable.</p>';
-        renderSkipId = e.id || null;
+        renderSkipId = e.id || null; renderSkipNom = e.name || '';
         try {
             return (e.source === 'perso' ? `<p class="rw-perso-line">${PERSO_BADGE} Créé par toi ou venu d’un pack.</p>` : '')
-                 + (e.prerequisite ? `<p><b>Prérequis :</b> ${esc(e.prerequisite)}</p>` : '')
+                 + (e.prerequisite ? `<p><b>Prérequis :</b> ${txt(e.prerequisite)}</p>` : '')
                  + renderBody(cat, e);
-        } finally { renderSkipId = null; }
+        } finally { renderSkipId = null; renderSkipNom = ''; }
     }
 
     function renderBody(cat, e) {
@@ -791,7 +757,7 @@
         }
         if (cat === 'backgrounds' && e.source === 'perso') {
             const p = e.proficiencies || {}, objets = window.EquipementDepart.lignes((e.equipment || {}).items || e.equipment_text);
-            return KV('Caractéristiques', (e.ability_scores || []).join(', ')) + KV('Don', e.feat)
+            return KV('Caractéristiques', (e.ability_scores || []).join(', ')) + (e.feat ? `<p><b>Don :</b> ${relier(e.feat, 'feats')}</p>` : '')
                  + KV('Compétences', (p.skills || e.skills || []).join(', ')) + KV('Outils', p.tools || e.tools) + KV('Langues', p.languages || e.languages)
                  + (objets.length ? `<h4 class="rw-h">Équipement de départ</h4><ul class="rw-list">${objets.map(i => `<li>${txt(i)}</li>`).join('')}</ul>` : '')
                  + P(e.desc);
@@ -819,7 +785,7 @@
         classByName, subclassByName, levelInfo, spellsForClass,
         homebrew: HOMEBREW,
 
-        setEdition: (e) => { edition = e; memory.clear(); lastIndex = null; linkRx = undefined; },
+        setEdition: (e) => { edition = e; memory.clear(); lastIndex = null; lecteur = undefined; },
 
         getEdition: () => edition,
 

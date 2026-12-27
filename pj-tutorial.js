@@ -379,7 +379,19 @@
             ${extra || ''}
         </button>`;
 
-    function findEntry(cat, id) {
+    // Une fiche citée dans une description (un état, un sort d'une autre classe…) : lue à la demande, puis gardée.
+    const citees = new Map();
+    const findEntry = (cat, id) => trouverListe(cat, id) || citees.get(cat + '/' + id) || null;
+    async function suivreLien(cat, id) {
+        if (!trouverListe(cat, id)) {
+            const e = await window.SRD.entry(cat, id).catch(() => null);
+            if (!e || !root) return;
+            citees.set(cat + '/' + id, e);
+        }
+        wiz.focus = { cat, id, avant: wiz.focus };
+        render();
+    }
+    function trouverListe(cat, id) {
         if (cat === 'classes') {
             for (const c of list('classes')) {
                 if (c.id === id) return c;
@@ -401,7 +413,8 @@
     }
     // Rubrique de « Mon contenu » : l'entrée seule, ou rattachée à un parent.
     const TYPE_PERSO = { classes: ['classes', 'subclasses'], races: ['races', 'subraces'], backgrounds: ['backgrounds'], feats: ['feats'], spells: ['spells'], equipment: ['equipment'] };
-    const KICKER = { classes: 'Classe', races: 'Origine', backgrounds: 'Historique', feats: 'Don', spells: 'Sort', equipment: 'Équipement' };
+    const KICKER = { classes: 'Classe', races: 'Origine', backgrounds: 'Historique', feats: 'Don', spells: 'Sort', equipment: 'Équipement',
+        conditions: 'État', 'magic-items': 'Objet magique', monsters: 'Monstre', rules: 'Règle' };
 
     function previewHtml() {
         const f = wiz.focus;
@@ -423,7 +436,8 @@
             const ft = findFeat(entry.feat);
             if (ft) extra = `<h4 class="rw-h">Don : ${esc(ft.name)}</h4><div class="pjw-rules">${window.SRD.renderEntry('feats', ft)}</div>`;
         }
-        const outils = `<div class="pjw-outils">${wiz.grand ? '' : '<button type="button" class="pjw-btn" data-pjw="grand">Voir en grand</button>'}
+        const avant = f.avant && findEntry(f.avant.cat, f.avant.id);
+        const outils = `<div class="pjw-outils">${avant ? `<button type="button" class="pjw-btn" data-pjw="lien-retour">Revenir à ${esc(avant.name)}</button>` : ''}${wiz.grand ? '' : '<button type="button" class="pjw-btn" data-pjw="grand">Voir en grand</button>'}
             ${entry.source === 'perso' && TYPE_PERSO[f.cat] ? '<button type="button" class="pjw-btn pjw-ghost" data-pjw="modifier">Modifier</button>' : ''}</div>`;
         const kicker = entry.parent_name ? `${KICKER[f.cat]}, ${entry.parent_name}` : KICKER[f.cat];
         return `<div class="pjw-preview-head"><span class="pjw-preview-kicker">${esc(kicker)}</span><h3>${esc(entry.name)}</h3></div>
@@ -751,7 +765,7 @@
             <section class="pjw-pane">${depart}${aide}
                 ${window.AssistantObjets.html(list('equipment'), wiz.rayon, combien)}
             </section>
-            <aside class="pjw-preview" aria-live="polite">${wiz.focus && wiz.focus.cat === 'equipment' ? previewHtml() + '<button type="button" class="pjw-btn" data-pjw="unfocus">Revoir mon paquetage</button>' : gearSummary()}</aside>
+            <aside class="pjw-preview" aria-live="polite">${wiz.focus && (wiz.focus.cat === 'equipment' || wiz.focus.avant) ? previewHtml() + '<button type="button" class="pjw-btn" data-pjw="unfocus">Revoir mon paquetage</button>' : gearSummary()}</aside>
         </div>`;
     }
 
@@ -908,7 +922,7 @@
         const poser = async () => {
             wiz.data.edition = id;
             window.Edition.consulter(id, false);      // rien n'est enregistré avant la fin
-            wiz.lists = {}; wiz.spellCache = {};
+            wiz.lists = {}; wiz.spellCache = {}; citees.clear();
             wiz.ids = { cls: '', sub: '', race: '', subrace: '', bg: '' };
             wiz.skills = []; wiz.expertise = []; wiz.spells = [];
             wiz.gear = { cls: 'A', bg: 'A', extra: [] };
@@ -1041,6 +1055,7 @@
             }
             case 'spell-level': wiz.spellLevel = el.dataset.level; render(); break;
             case 'unfocus': wiz.focus = null; render(); break;
+            case 'lien-retour': wiz.focus = wiz.focus.avant; render(); break;
         }
     }
     /** Ouvre « Mon contenu » sur un formulaire, l'assistant attend derrière. id : l'entrée à modifier. */
@@ -1071,7 +1086,7 @@
         if (!dejaLa && !pris) pick(sorte, e.id);
     }
     async function relire() {
-        wiz.lists = {}; wiz.spellCache = {};
+        wiz.lists = {}; wiz.spellCache = {}; citees.clear();
         await load(LISTES);
     }
 
@@ -1090,7 +1105,7 @@
         const link = t.closest('.pjw-rules .rw-link');
         if (link) {
             e.preventDefault();
-            if (findEntry(link.dataset.cat, link.dataset.id)) { wiz.focus = { cat: link.dataset.cat, id: link.dataset.id }; render(); }
+            suivreLien(link.dataset.cat, link.dataset.id);
             return;
         }
         const plusCarte = t.closest('[data-creer]');

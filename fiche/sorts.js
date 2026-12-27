@@ -13,7 +13,7 @@
     /** Le niveau auquel compter ses dés : celui du personnage pour un sort mineur, sinon celui du dernier lancer. */
     const rangDe = (s) => +s.niveau ? Math.max(+s.niveau, V.lances[s.nom] || 0) : M.P.niveau;
     M.desSort = (s) => { const r = rangDe(s); return { degats: auNiveau(s, r).degats, mot: +s.niveau && r > +s.niveau ? `, niveau ${r}` : '' }; };
-    M.paliersSort = (s) => { const l = lire(s).paliers; return l.length ? `<div class="paliers"><h4>À plus haut niveau</h4><ul>${l.map(x => `<li><b>${esc(N.nommer(x.quand))}</b> ${esc(x.effet)}</li>`).join('')}</ul></div>` : ''; };
+    M.paliersSort = (s) => { const l = lire(s).paliers; return l.length ? `<div class="paliers"><h4>À plus haut niveau</h4><ul>${l.map(x => `<li><b>${esc(N.nommer(x.quand))}</b> ${M.relier(x.effet, s.nom)}</li>`).join('')}</ul></div>` : ''; };
 
     // ---------- Lancer ----------
     function partir(s, rang, avant, rituel) {

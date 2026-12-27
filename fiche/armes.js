@@ -68,6 +68,6 @@
     // ---------- Ce qu'un objet a de magique, sous sa description ----------
     const REVIENT = { short: 'après un repos court', long: 'après un repos long', dawn: 'à l’aube' };
     M.magieObjet = (o) => { const s = o.src || {}, l = [s.rarity && 'Objet ' + s.rarity, s.attunement && (o.harmo ? 'tu y es lié' : 'il faut s’y lier')].filter(Boolean).join(', '), a = s.arme;
-        return `${a ? `<p>Dégâts : ${esc(dire(a))}</p>` : ''}${l ? `<p class="pale">${esc(l)}</p>` : ''}${[s.abilities || []].flat().filter(p => p?.name).map(p => `<p class="recit"><b>${esc(p.name)}</b>${p.chargesMax ? ` <span class="pale">(${esc(p.chargesMax)} fois${REVIENT[p.recharge] ? ', ' + REVIENT[p.recharge] : ''})</span>` : ''}${p.desc ? ` : ${esc(p.desc)}` : ''}</p>`).join('')}`; };
+        return `${a ? `<p>Dégâts : ${esc(dire(a))}</p>` : ''}${l ? `<p class="pale">${esc(l)}</p>` : ''}${[s.abilities || []].flat().filter(p => p?.name).map(p => `<p class="recit"><b>${esc(p.name)}</b>${p.chargesMax ? ` <span class="pale">(${esc(p.chargesMax)} fois${REVIENT[p.recharge] ? ', ' + REVIENT[p.recharge] : ''})</span>` : ''}${p.desc ? ` : ${M.relier(p.desc)}` : ''}</p>`).join('')}`; };
     document.addEventListener('click', (e) => { const d = e.target.closest('button')?.dataset; if (d?.refaire) M.creer({ [d.refaire]: +d.i }); });
 })();

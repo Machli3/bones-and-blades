@@ -239,7 +239,6 @@
         $('rules-foot').innerHTML = (window.Edition ? window.Edition.attributionHtml(ed) : '') + '<span>Compatible avec la 5<sup>e</sup> édition.</span>';
         const table = ['rayon', 'fiche'].includes(vue.v), regles = ['sommaire', 'theme', 'regle'].includes(vue.v);
         $('rg').querySelectorAll('.rg-parties a').forEach((a, i) => { if (i ? table : regles) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
-        $('rg').classList.toggle('en-lecture', vue.v !== 'sommaire');
         if (vue.v !== 'cherche') $('rules-search').value = '';
         else if (document.activeElement !== $('rules-search')) $('rules-search').value = vue.q;
     }

@@ -59,7 +59,7 @@
         const l = cases(d), neuf = i < 0, avant0 = M.outils.copie(), deux = D.choix(d).some(c => c.type.startsWith('carac') && +c.nombre > 1);
         M.outils.ouvrir(esc(neuf ? d.name : M.P.capacites[i].nom), `<p class="pale">${esc([D.nommer(D.categorie(d)), d.prerequisite && 'Prérequis : ' + d.prerequisite].filter(Boolean).join('. '))}</p>
             ${l.length ? `<h3>${l.length > 1 ? 'Tes choix' : 'Ton choix'}</h3>${deux ? '<p class="pale">Choisis deux fois la même caractéristique pour lui donner +2.</p>' : ''}<div class="grille">${l.map(x => laCase(x, d)).join('')}</div>` : ''}<p id="souci" role="alert"></p>
-            ${texte(d) ? `<h3>Ce qu’il fait</h3><p class="recit">${esc(texte(d))}</p>` : ''}`, {
+            ${texte(d) ? `<h3>Ce qu’il fait</h3><p class="recit">${M.relier(texte(d), d.name)}</p>` : ''}`, {
             garder: neuf ? 'Prendre ce don' : 'Garder ces choix', fermer: neuf ? 'Annuler' : 'Plus tard', suite: neuf ? '' : `<button type="button" class="bb-lien danger" data-don-fait="${i}">C’est déjà fait</button>`,
             valider: (f) => {
                 const non = souci(d, f); if (non) { document.getElementById('souci').textContent = non; return true; }

@@ -39,3 +39,8 @@ body.theme-dark:has(> #fiche > .attente) { background: radial-gradient(ellipse a
 .lots { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: .8rem; }
 .lot { display: flex; align-items: flex-start; gap: .7rem; padding: .8rem 1rem; border: 1.5px solid var(--trait); border-radius: 12px 4px 11px 5px / 5px 11px 4px 12px; cursor: pointer; }
 .lot:hover, .lot:has(:checked) { border-color: var(--or); } .lot ul { margin: .3rem 0 0; padding: 0; list-style: none; line-height: 1.6; }
+
+/* Un nom cité dans une description : il s'ouvre sans quitter la page. */
+.lien-texte { display: inline; min-height: 0; padding: 0; background: none; border: 0; color: var(--or); font: inherit; text-align: inherit; white-space: normal; cursor: pointer; text-decoration: underline dotted 1.5px; text-underline-offset: 4px; }
+.lien-texte:hover { text-decoration-style: solid; }
+dialog#lien-lu { border: 2px solid transparent; border-radius: 9px; border-image: var(--t-doux) 15 / 15px / 0 round; }

@@ -3,6 +3,7 @@
    Couleurs, cadres et boutons viennent du modèle commun (style-modele.css, classe .bb).
    ===================================================== */
 :root { --trait-main: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 10' preserveAspectRatio='none'%3E%3Cpath fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' vector-effect='non-scaling-stroke' d='M2 5C50 2 90 7 150 4.5C200 2.5 250 6.5 297 3.5'/%3E%3C/svg%3E"); }
+html:has(#rules-screen:not(.hidden)) { scrollbar-gutter: stable; }          /* une page courte ne décale pas le haut */
 #rules-screen, #homebrew-screen { overflow: visible; }                      /* la page entière défile : les sommaires de côté restent visibles */
 #rules-screen, #rules-screen *, #homebrew-screen, #homebrew-screen * { box-sizing: border-box; }
 .rg { max-width: 72rem; margin: 0 auto; padding: .4rem 1.25rem 2.5rem; background: var(--fond); border-radius: 22px 9px 20px 10px / 9px 20px 8px 22px; }
@@ -29,8 +30,6 @@
 .rg-cherche { max-width: 44rem; margin: 1rem auto 0; }
 .rg-cherche label { display: block; font: 1.7rem/1.2 var(--bb-capitales); margin-bottom: .4rem; }
 .bb.rg #rules-search { width: 100%; min-height: 3.2rem; font-size: 1.2rem; padding: .5rem 1rem; }
-.rg.en-lecture .rg-cherche label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-.rg.en-lecture .rg-cherche { margin-top: 0; }
 
 .rg-parties { display: flex; justify-content: center; flex-wrap: wrap; gap: 0 2.2rem; margin: 1rem 0 1.8rem; }
 .rg-parties a { padding: .6rem .2rem; font: 1.2rem var(--bb-capitales); text-decoration: none; border-bottom: 3px solid transparent; }
