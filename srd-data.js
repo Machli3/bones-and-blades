@@ -171,6 +171,13 @@
         document.dispatchEvent(new CustomEvent('srd-homebrew-change'));
     }
 
+    // Une autre fenêtre a changé « Mon contenu » : notre copie en mémoire ne vaut plus.
+    window.addEventListener('storage', (e) => {
+        if (e.key !== HB_KEY) return;
+        hb = null;
+        document.dispatchEvent(new CustomEvent('srd-homebrew-change'));
+    });
+
     function hbSlug(name) {
         const s = fold(name).replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
         return s || 'entree';
@@ -284,6 +291,22 @@
             const [gone] = list.splice(i, 1);
             hbPersist();
             return gone;
+        },
+        /** Oublie la copie en mémoire et relit le navigateur (contenu-compte.js). */
+        relire(sansLeDire) {
+            hb = null;
+            if (!sansLeDire) document.dispatchEvent(new CustomEvent('srd-homebrew-change'));
+        },
+        /** Plusieurs changements d'un coup : [{ type, id, entree }], sans entrée = à retirer, sans id = nouvelle. */
+        appliquer(changements) {
+            changements.forEach(({ type, id, entree }) => {
+                if (!HB_BY_TYPE[type]) return;
+                const list = hbAll()[type], i = list.findIndex(x => x.id === id);
+                if (!entree) { if (i >= 0) list.splice(i, 1); return; }
+                const e = Object.assign({}, entree, { source: 'perso', id: id || hbNewId(type, entree.name) });
+                if (i >= 0) list[i] = e; else list.push(e);
+            });
+            try { hbPersist(); } catch (e) { hb = null; throw e; }
         },
         /** Réinsère une entrée supprimée à sa place (annulation). */
         restore(type, entry, index) {

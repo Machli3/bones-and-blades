@@ -30,11 +30,11 @@ Puis ouvrir <http://localhost:8123/>. Un double-clic sur `index.html` ne suffit 
 
 ## Ce que le site fournit, et ce qu'il ne fournit pas
 
-Seules les règles libres (SRD 5.1 et 5.2.1 de Wizards of the Coast, licence CC BY 4.0) sont incluses. Les classes, races, historiques, dons et sorts ne sont **pas** fournis : chacun écrit les siens dans « Mon contenu », qui reste sur son appareil.
+Seules les règles libres (SRD 5.1 et 5.2.1 de Wizards of the Coast, licence CC BY 4.0) sont incluses. Les classes, races, historiques, dons et sorts ne sont **pas** fournis : chacun écrit les siens dans « Mon contenu », gardé sur son appareil et sur son compte (`contenu-compte.js`).
 
 ## Supabase
 
-L'adresse et la clé sont en tête d'`auth.js`. Cette clé est faite pour être publique : ce sont les règles d'accès de la base qui protègent les données. Pour refaire la base de zéro : `docs/base-1-personnages.sql`, puis `docs/base-2-groupe.sql`.
+L'adresse et la clé sont en tête d'`auth.js`. Cette clé est faite pour être publique : ce sont les règles d'accès de la base qui protègent les données. Pour refaire la base de zéro : `docs/base-1-personnages.sql`, puis `docs/base-2-groupe.sql` et `docs/base-3-sauvegarde.sql` (une copie des fiches chaque nuit).
 
 ## Publier
 

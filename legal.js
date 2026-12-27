@@ -127,8 +127,10 @@
                     + '(adresse IP, horodatage des connexions), conservées par Supabase selon ses propres '
                     + 'durées.'
                 ] },
-                { p: 'Votre contenu personnel (classes, sorts, monstres que vous créez) reste sur votre '
-                   + 'appareil : il ne suit pas votre compte. Pour l’emporter ailleurs, exportez-le.' },
+                { p: 'Votre contenu personnel (classes, sorts, monstres que vous créez) est enregistré sur votre '
+                   + 'appareil et, si vous êtes connecté, sur votre compte pour que vous le retrouviez ailleurs. '
+                   + 'Vous seul pouvez le lire depuis le site. Ce que vous supprimez est vidé de notre base (et des copies de secours en trente jours environ) ; seul son '
+                   + 'identifiant (tiré de son nom) y reste, pour l’effacer aussi de vos autres appareils.' },
                 { p: 'Le site est gratuit et ne vend rien : aucune donnée bancaire n’est demandée.' },
 
                 { h: 'Pourquoi, et sur quelle base légale' },
@@ -172,6 +174,9 @@
                      + 'personnages associés.'],
                     ['Compte resté inactif', 'il est gardé, pour que vous retrouviez vos personnages même des '
                      + 'années plus tard. Vous pouvez le supprimer quand vous voulez.'],
+                    ['Copies de secours', 'chaque nuit, une copie des fiches et du contenu personnel modifiés, gardée '
+                     + 'trente jours environ pour réparer une erreur. Un personnage effacé définitivement ou un compte '
+                     + 'supprimé emporte ses copies.'],
                     ['Messages reçus par le formulaire', 'le temps de vous répondre, et un an au plus.'],
                     ['Journaux techniques', 'selon les durées fixées par Supabase et GitHub.'],
                     ['Données stockées localement', 'jusqu’à ce que vous vidiez le stockage de votre '

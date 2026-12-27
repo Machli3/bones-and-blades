@@ -161,8 +161,8 @@ window.SupaAuth = {
     async signOut() {
         await _supabase.auth.signOut();
         this.currentUser = null;
-        // Les tables du MJ et « Mon contenu » restent : rien ne garantit qu'ils soient aussi en ligne.
-        const GARDER = ['dnd-theme-', 'dnd-custom-background', 'dnd-table-mj', 'dnd-ligne-mj_', 'dnd-homebrew'];
+        // Les tables du MJ restent. « Mon contenu » aussi, s'il n'a pas pu partir sur le compte (contenu-compte.js).
+        const GARDER = ['dnd-theme-', 'dnd-custom-background', 'dnd-table-mj', 'dnd-ligne-mj_', 'dnd-homebrew', 'bb-contenu'];
         Object.keys(localStorage).forEach(k => {
             if (!GARDER.some(g => k.startsWith(g))) {
                 localStorage.removeItem(k);
@@ -177,6 +177,7 @@ window.SupaAuth = {
         const { data, error } = await _supabase.rpc('compte_supprimer', { p_confirmation: 'SUPPRIMER' });
         if (error) throw error;
         if (data !== 'SUPPRIME') throw new Error(data);
+        window.MonContenu?.oublier();                  // ce qui est sur cet appareil n'appartient plus à ce compte
         return data;
     },
 
@@ -834,7 +835,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (btnSignOut) btnSignOut.addEventListener('click', async () => {
         if (!await window.Dialogue.confirmer({
             titre: 'Se déconnecter', icone: '⚿',
-            message: 'Te déconnecter de ce compte sur cet appareil ? Tes personnages restent sur ton compte. Tes tables de MJ et ton contenu restent aussi sur cet appareil.',
+            message: 'Te déconnecter de ce compte sur cet appareil ? Tes personnages et ton contenu restent sur ton compte. Tes tables de MJ restent sur cet appareil.',
             confirmer: 'Se déconnecter'
         })) return;
         await SyncQueue.quitter();
@@ -847,6 +848,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                    + 'Reconnecte-toi à Internet et attends l’icône « tout est enregistré », ou déconnecte-toi quand même.',
             confirmer: 'Se déconnecter quand même'
         })) return;
+        await window.MonContenu?.quitter();
         await SupaAuth.signOut();
         location.reload();
     });

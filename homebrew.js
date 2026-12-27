@@ -231,7 +231,7 @@
                 </section>
             </div>
             <footer class="rg-pied">Ce contenu reste dans ton navigateur et ton compte. Il n’est ni publié ni distribué par le site :
-                n’y recopie que ce que tu as le droit d’utiliser à ta table.</footer>
+                n’y recopie que ce que tu as le droit d’utiliser à ta table.<span id="hb-compte" role="status"></span></footer>
         </div>`;
         document.body.appendChild(scr);
 
@@ -1015,6 +1015,7 @@
         document.body.classList.toggle('hb-seul', !!apres);
         lastScreen = fromScreen || 'rules-screen';
         window.navTo('homebrew-screen');
+        document.dispatchEvent(new CustomEvent('contenu-ouvert'));
         openType(type || currentType);
         retour = !!action;
         if (action === 'nouveau') { startNew((options || {}).parent); $('hb-editor').querySelector('[data-k="name"]')?.focus({ preventScroll: true }); }
