@@ -19,6 +19,7 @@ Puis ouvrir <http://localhost:8123/>. Un double-clic sur `index.html` ne suffit 
 | Dossier | Contenu |
 |---|---|
 | *(racine)* | L'accueil, la connexion (`auth.js`), les règles, « Mon contenu » (`homebrew.js`), l'impression (`print-sheet.js`, `cartes-sorts.js`), l'export et l'import (`sheet-io.js`, `foundry-export.js`). `charger.js` ne charge ces morceaux que quand ils servent. |
+| `foundry/` | Le module pour Foundry VTT : il met à jour un personnage à partir de l'export du site. Après un changement, monter sa version dans `module.json` puis lancer `tools/faire-module-foundry.py` |
 | `fiche/` | La fiche de personnage et l'écran du MJ. `donnees.js` lit et enregistre un personnage, `calculs.js` fait les totaux, `table.js` et `ligne*.js` gèrent le jeu à plusieurs, `trophees.js` les trophées. |
 | `fiche/des3d/` | Les dés 3D de la fiche. Voir son `CREDITS.md`. |
 | `fiche/partage/` | Les icônes et l'image montrée quand on partage le lien. |

@@ -195,6 +195,23 @@
         const toutes = l.length > 1 && l.every(c => de(c.nom)); let reste = P.hitDice.spent; return l.map((c, i) => { const spent = Math.min(reste, c.niveau); reste -= spent; return { ...c, spent, de: toutes ? de(c.nom) : ent((str(P.hitDice.size).match(/\d+/) || [8])[0], 8), id: ID + String(10 + i).padStart(5, '0') }; });
     }
 
+    // ---------- La marque de chaque objet ----------
+    // Le module Foundry (dossier foundry/) s'en sert pour retrouver un objet d'un export à l'autre (« cle »)
+    // et savoir s'il a changé sur la fiche (« empreinte », sans compter ce qui se dépense en jouant).
+    const FAMILLES = { weapon: 'arme', spell: 'sort', feat: 'capacite', class: 'classe', subclass: 'sous-classe', race: 'race', background: 'historique' };
+    function empreinte(texte) {
+        let a = 0xdeadbeef, b = 0x41c6ce57;
+        for (let i = 0; i < texte.length; i++) { const c = texte.charCodeAt(i); a = Math.imul(a ^ c, 2654435761); b = Math.imul(b ^ c, 1597334677); }
+        return (a >>> 0).toString(36) + (b >>> 0).toString(36);
+    }
+    function marquer(items) {
+        const vus = {};
+        items.forEach(o => {
+            const base = (FAMILLES[o.type] || 'objet') + '/' + slug(o.name), n = vus[base] = (vus[base] || 0) + 1;
+            o.flags = { 'bones-and-blades': { cle: base + '/' + n, empreinte: empreinte(JSON.stringify([o.name, o.type, o.system], (k, v) => (k === 'spent' ? undefined : v))) } };
+        });
+    }
+
     // ---------- Le personnage ----------
     /** P : la fiche lue par sheetView (sheet-io.js) ; d : le stockage brut de cette fiche. */
     function versFoundry(P, d) {
@@ -236,7 +253,7 @@
 
         const coche = (paires) => paires.filter(x => oui(x[0])).map(x => x[1]);
         const compte = (l) => [1, 2, 3].filter(i => oui('death-' + l + i)).length;
-        if (P.avatar) lost.push('le portrait : ajoute l’image dans Foundry');
+        if (P.avatar) lost.push('le portrait, sauf avec le module Bones & Blades pour Foundry');
         if (t('prof-tools')) lost.push('les maîtrises d’outils (' + t('prof-tools') + ')');
         if (Object.keys(d).some(k => /^dnd-sheet-cond-/.test(k) && /^(true|1|on)$/.test(str(d[k])))) lost.push('les états en cours');
         if (P.profBonus && P.profBonus !== pb) lost.push(`ton bonus de maîtrise de ${signe(P.profBonus)} : Foundry le calcule d’après le niveau (${signe(pb)})`);
@@ -245,6 +262,7 @@
         if (niv.some(s => str(s.dmg))) lost.push('les dégâts en plus quand un sort est lancé à un niveau supérieur : ils restent écrits dans sa description');
         if (cl.length > 1 && P.hitDice.spent) lost.push('la classe d’où viennent tes dés de vie dépensés : vérifie-les');
 
+        marquer(items);
         const actor = {
             name: P.name, type: 'character',
             prototypeToken: { name: P.name, actorLink: true, disposition: 1, sight: { enabled: true } },      // le jeton d'un joueur suit sa fiche, et voit
@@ -272,7 +290,9 @@
                 }
             },
             items, effects: [],
-            flags: { 'bones-and-blades': { format: 'bones-and-blades/character', version: 2, exported: new Date().toISOString() } }
+            flags: { 'bones-and-blades': { format: 'bones-and-blades/foundry', version: 3, exported: new Date().toISOString() } },
+            // Lu par le module seulement : Foundry ignore ce qu'il ne connaît pas.
+            ...(/^"?data:image\//.test(str(P.avatar)) ? { bonesblades: { portrait: str(P.avatar).replace(/^"|"$/g, '') } } : {})
         };
         return { actor, lost };
     }

@@ -1,0 +1,9 @@
+.bnb { display: flex; flex-direction: column; gap: .6rem; }
+.bnb p, .bnb h4 { margin: 0; }
+.bnb-champ { display: flex; flex-direction: column; gap: .25rem; font-weight: bold; }
+.bnb-note, .bnb-case small { display: block; font-size: .9em; opacity: .8; }
+.bnb-liste { max-height: 45vh; overflow-y: auto; display: flex; flex-direction: column; gap: .5rem; }
+.bnb-liste ul { margin: .15rem 0 0; padding-left: 1.2rem; columns: 2; }
+.bnb-case { display: flex; gap: .5rem; align-items: flex-start; }
+.bnb-alerte { font-weight: bold; }
+.bnb-bouton { width: 100%; }

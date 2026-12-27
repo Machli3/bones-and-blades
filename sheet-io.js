@@ -889,8 +889,13 @@
             } else {
                 const { actor, lost } = toFoundry(v);
                 download('fvtt-Actor-' + safeFileName(v.name) + '.json', JSON.stringify(actor, null, 1));
-                say(`Personnage téléchargé. Dans Foundry, onglet <b>Acteurs</b> : crée un acteur de type <b>Personnage</b>,
-                     puis clic droit sur son nom, <b>Importer les données</b>, et choisis ce fichier.`
+                say(`Personnage téléchargé. Dans Foundry, avec le module <b>Bones &amp; Blades</b> : onglet <b>Acteurs</b>, bouton
+                     <b>Bones &amp; Blades</b>, et choisis ce fichier. Il crée le personnage, ou met à jour celui qui y est déjà.
+                     <details><summary>Installer le module, ou faire sans</summary>
+                        <p>Le MJ l’installe une fois : écran d’accueil de Foundry, <b>Modules</b>, <b>Installer un module</b>, puis colle cette adresse dans « URL du manifeste » :
+                        <br><b>https://bones-and-blades.fr/foundry/module.json</b><br>Il l’active ensuite dans son monde.</p>
+                        <p>Sans le module : crée un acteur de type <b>Personnage</b>, puis clic droit sur son nom, <b>Importer les données</b>. Attention, cela remplace tout le personnage, portrait et jeton compris.</p>
+                     </details>`
                     + (lost.length ? `<div class="sio-lost"><div class="sio-lost-head">Ce que la traduction laisse derrière</div>
                         <ul>${lost.map(l => `<li>${esc(l)}</li>`).join('')}</ul></div>` : ''), 'is-ok');
             }
