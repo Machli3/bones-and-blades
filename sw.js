@@ -15,7 +15,7 @@
 // `srd-data-v3` appartient à srd-data.js (les règles hors connexion) : on n'y
 // touche jamais, ni pour écrire ni pour purger.
 // =====================================================
-const VERSION = 'v35';
+const VERSION = 'v36';
 const CACHE = 'dnd-companion-' + VERSION;
 const DELAI_RESEAU = 2500;
 // Le seul fichier d'ailleurs qu'on garde : sans lui, un joueur connecté ne retrouve pas ses personnages hors ligne.

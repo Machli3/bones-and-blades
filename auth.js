@@ -2,8 +2,8 @@
 // auth.js — Supabase Auth & Sync (email/password)
 // =====================================================
 
-const SUPABASE_URL  = 'https://qzxexxoyzwpgzmkfgsdv.supabase.co';
-const SUPABASE_ANON_KEY = 'sb_publishable_cLTsW9jh0GM-j3xMw-lYvw_SlbLxJQ7';
+const SUPABASE_URL  = 'https://evqlchcerjqefbakridj.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_58JgEM-YyuvAefWH8UpSYg_IfYuOmr9';
 
 const _supabase = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 

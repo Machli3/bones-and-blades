@@ -3,7 +3,7 @@
 (function () {
     // Une fausse base pour les essais, seulement quand le site tourne sur cet ordinateur.
     const ici = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname), essai = ici && localStorage.getItem('bb-base-essai');
-    const BASE = essai || 'https://qzxexxoyzwpgzmkfgsdv.supabase.co', CLE = 'sb_publishable_cLTsW9jh0GM-j3xMw-lYvw_SlbLxJQ7';      // les mêmes que dans auth.js ; cette clé est publique
+    const BASE = essai || 'https://evqlchcerjqefbakridj.supabase.co', CLE = 'sb_publishable_58JgEM-YyuvAefWH8UpSYg_IfYuOmr9';      // les mêmes que dans auth.js ; cette clé est publique
     const JETON = `sb-${new URL(BASE).hostname.split('.')[0]}-auth-token`, SCRIPT = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
     const souci = (code) => Object.assign(new Error(code), { code });
     /** Un compte est-il ouvert sur cet appareil ? */
