@@ -1371,7 +1371,6 @@
             return;
         }
         unmount();
-        setTimeout(() => { if (window.Discover) window.Discover.offer(); }, 700);
     }
 
     // Un pack importé pendant la création : ses classes apparaissent aussitôt.
@@ -1461,8 +1460,6 @@
     }
 
     window.PjTutorial = {
-        startWizard, completion, demarrer,
-        // Compatibilité : l'ancienne visite guidée est devenue « Découvrir la fiche » (help.js).
-        startTutorial: () => { if (window.Discover) window.Discover.open(); }
+        startWizard, completion, demarrer
     };
 })();

@@ -25,15 +25,8 @@
     const MODULES = {
         dialogues: { js: ['dialogues.js'] },
         multiclasse: { js: ['multiclasse.js'], css: ['style-multiclasse.css'] },
-        'lancer-sort': { js: ['lancer-sort.js'] },
-        jets: { js: ['jets.js'], css: ['style-jets.css'] },
         'effets-actifs': { js: ['effets-actifs.js'], css: ['style-effets-actifs.css'] },
         formes: { js: ['formes.js'], css: ['style-formes.css'] },
-        'stats-des': { js: ['stats-des.js'], css: ['style-stats-des.css'] },
-        bourse: { js: ['bourse.js'] },
-        macros: { js: ['macros.js'] },
-        bestiaire: { js: ['bestiaire.js'] },
-        carnet: { js: ['carnet.js'] },
         confort: { js: ['confort.js'] },
         coffre: { js: ['coffre.js'] },
         seance: { js: ['seance.js'] },
@@ -48,13 +41,9 @@
         legal: { js: ['legal.js'], css: ['style-legal.css'] },
         vitrine: { js: ['vitrine.js'] },
         imprimer: { css: ['style-imprimer.css'] },
-        aide: { js: ['help.js'], css: ['style-aide.css'] },
         classes: { js: ['classes-connues.js'] },
-        assistant: { js: ['assistant-objets.js', 'pj-tutorial.js'], css: ['style-assistant.css'] },
-        // L'éditeur du journal, depuis son CDN habituel : seul adresse extérieure admise.
-        quill: { js: ['https://cdn.quilljs.com/1.3.7/quill.min.js'], css: ['https://cdn.quilljs.com/1.3.7/quill.snow.css'] }
+        assistant: { js: ['assistant-objets.js', 'pj-tutorial.js'], css: ['style-assistant.css'] }
     };
-    const EXTERIEURS = new Set(['https://cdn.quilljs.com/1.3.7/quill.min.js', 'https://cdn.quilljs.com/1.3.7/quill.snow.css']);
 
     const parFichier = new Map();       // fichier -> promesse
     const parModule = new Map();        // nom -> promesse
@@ -64,7 +53,7 @@
         const d = MODULES[nom] || { js: [/\.js$/.test(nom) ? nom : nom + '.js'] };
         [...(d.js || []), ...(d.css || [])].forEach(f => {
             // Un module est un fichier du site : ni adresse, ni remontée de dossier.
-            if (!EXTERIEURS.has(f) && !/^[\w-]+(\/[\w-]+)*\.(js|css)$/.test(f)) throw new Error('Nom de module invalide : ' + nom);
+            if (!/^[\w-]+(\/[\w-]+)*\.(js|css)$/.test(f)) throw new Error('Nom de module invalide : ' + nom);
         });
         return d;
     }
@@ -199,9 +188,7 @@
     facade('PrintSheet', 'impression', ['print', 'demander', 'preparer']);
     facade('Legal', 'legal', ['open', 'exportAll']);
     facade('Vitrine', 'vitrine', ['versConnexion', 'versVitrine']);
-    facade('Discover', 'aide', ['open', 'offer']);
-    facade('Help', 'aide', ['open']);
-    facade('PjTutorial', 'assistant', ['startWizard', 'startTutorial', 'demarrer']);
+    facade('PjTutorial', 'assistant', ['startWizard', 'demarrer']);
 
     // =====================================================
     // PORTES D'ENTRÉE
@@ -212,7 +199,6 @@
     const PORTES = [
         { sel: '#btn-hero-card, #btn-menu-hero-card', module: 'carte-heros', faire: () => window.HeroCard.open() },
         { sel: '#btn-open-rules', module: 'regles', toujours: true, faire: () => window.RulesPage.open('home-screen') },
-        { sel: '[data-discover]', module: 'aide', faire: () => window.Discover.open() },
         { sel: '#btn-pj-wizard-replay', module: 'assistant', faire: () => { fermerMenu(); return window.PjTutorial.startWizard(); } },
         { sel: '[data-legal-open]', module: 'legal', faire: (b) => { fermerMenu(); return window.Legal.open(b.dataset.legalOpen); } },
         { sel: '[data-vitrine="decouvrir"]', module: 'vitrine', faire: () => window.Vitrine.versVitrine() }
@@ -244,6 +230,5 @@
                 Promise.resolve(window.PjTutorial.demarrer()).catch(() => {});
             }
         }, lu('dnd-pj-wizard-pending') ? 0 : 900);
-        if (!decouverte) setTimeout(() => Promise.resolve(window.Discover.offer()).catch(() => {}), 1800);
     });
 })();

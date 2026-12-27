@@ -152,7 +152,7 @@
                     'Resend, seulement si vous demandez un nouveau mot de passe : ce service envoie le mail, et voit '
                     + 'donc votre adresse e-mail, mais rien de vos fiches ;',
                     'GitHub, qui héberge les pages du site et voit passer votre adresse IP quand vous les ouvrez ;',
-                    'Google Fonts (les polices d’écriture), jsDelivr et Quill (deux morceaux de code) : votre '
+                    'Google Fonts (les polices d’écriture) et jsDelivr (un morceau de code) : votre '
                     + 'navigateur va y chercher des fichiers, ils voient donc votre adresse IP, mais rien de vos fiches ;',
                     'Discord ou Google, seulement si vous choisissez de vous connecter avec l’un d’eux : ce '
                     + 'service sait alors que vous utilisez le site, mais ne reçoit rien de vos fiches ;',
