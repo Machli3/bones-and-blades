@@ -46,7 +46,8 @@
     // Don, état
     // =====================================================
     function lireDon(texte) {
-        const [nom, ...reste] = lignesDe(texte), e = { name: titre(nom || ''), desc: [] };
+        const [premiere, ...reste] = lignesDe(texte), [nom, sorte] = window.Dons.duNom(premiere || ''), e = { name: titre(nom), desc: [] };
+        if (sorte) e.categorie = sorte;
         reste.forEach((l, i) => {
             if (i < 2 && /^\[.*\]$/.test(l)) return;                 // le nom anglais entre crochets
             const direct = valeur(l, 'pre-?requis|prerequisites?');

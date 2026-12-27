@@ -28,10 +28,18 @@
     const lignes = (desc) => [desc || []].flat().join('\n').replace(/<[^>]*>/g, ' ').split('\n').map(l => l.trim()).filter(Boolean);
 
     // ---------- La catégorie ----------
-    const TITRE = /^(?:don )?(?:(d'origine|origine)|(general)|(?:de )?(style de combat)|(?:de )?(?:faveur )?(epique))\b/;
+    // Tolérant : « Don d'origines », « don origine », « Dons : généraux », « Catégorie : style de combat ».
+    const SORTES = "(?:(origin\\w*)|(genera(?:le?s?|ux))|((?:styles? (?:de |du )?combats?)|fighting styles?)|((?:faveurs? )?epiques?|faveurs?|epic boons?))";
+    const AVEC_DON = new RegExp(`^(?:(?:categorie|type|sorte)s?(?: de dons?)? ?:? ?)?dons? ?(?:(?:de|du|des|d|l)\\b ?|['\\-:–—(] ?)*${SORTES}\\b`);
+    const SEULE = new RegExp(`^(?:(?:categorie|type|sorte)s?(?: de dons?)? ?:? ?)?${SORTES}(?: feats?)?\\s*(?:$|[(:.,;])`);
     function deTitre(l) {
-        const m = plat(l).replace(/^categorie ?: ?/, '').match(TITRE);
-        return !m || !(/^(don|categorie)\b/.test(plat(l)) || plat(l).length < 24) ? '' : m[1] ? 'origine' : m[2] ? 'general' : m[3] ? 'style' : 'epique';
+        const p = plat(l).replace(/^[\s•*–—-]+/, ''), m = p.match(AVEC_DON) || (p.length < 60 && p.match(SEULE));
+        return !m ? '' : m[1] ? 'origine' : m[2] ? 'general' : m[3] ? 'style' : 'epique';
+    }
+    /** « Guérisseur (don d'origine) », « Guérisseur, don général » → [le nom, sa sorte]. */
+    function duNom(nom) {
+        const m = String(nom).match(/^(.+?)\s*(?:[,:–—|-]\s*|\(\s*|\[\s*)(dons?\b[^)\]]*)[)\]]?\s*$/i), c = m && deTitre(m[2]);
+        return c ? [m[1].trim(), c] : [nom, ''];
     }
     function categorie(e) {
         if (e.categorie) return e.categorie;
@@ -99,5 +107,5 @@
         if (Array.isArray(e.desc) && e.desc.length > 1 && e.desc[0].length < 40 && deTitre(e.desc[0])) e.desc = e.desc.slice(1);
         return e;
     }
-    window.Dons = { CATEGORIES, TYPES, CARACS, COMPS, categorie, deTitre, nommer, lire, choix, dire, trouver, ranger };
+    window.Dons = { CATEGORIES, TYPES, CARACS, COMPS, categorie, deTitre, duNom, nommer, lire, choix, dire, trouver, ranger };
 })();

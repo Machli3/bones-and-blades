@@ -665,7 +665,9 @@
         accorderChoix(form);
         form.addEventListener('change', (e) => {
             if (e.target.matches('[data-ct]')) accorderChoix(form);
-            // Un texte vient d'être écrit et rien n'est encore réglé : on lit ses choix.
+            // Un texte vient d'être écrit et rien n'est encore réglé : on lit sa sorte et ses choix.
+            const sorte = form.querySelector('[data-k="categorie"]');
+            if (['desc', 'name', 'prerequisite'].includes(e.target.dataset.k) && !sorte.value) sorte.value = window.Dons.categorie({ name: val('name'), prerequisite: val('prerequisite'), desc: val('desc').split('\n'), edition: (form.querySelector('[name="hb-edition"]:checked') || {}).value });
             if (e.target.dataset.k === 'desc' && !lignesChoix.children.length) { const l = lus(); if (l.length) { poser(l); msg('J’ai trouvé ce qu’il faut choisir dans le texte. Vérifie en dessous.'); } }
         });
         form.addEventListener('click', (e) => {
