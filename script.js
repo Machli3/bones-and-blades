@@ -226,38 +226,6 @@ document.addEventListener('DOMContentLoaded', () => {
     // ==========================================
     // 2. ÉCOUTEURS GLOBAUX INDÉPENDANTS
     // ==========================================
-    
-    // Couleurs personnalisées : posées en inline sur <body>. On n'écrit QUE ce que
-    // l'utilisateur a réellement modifié — les autres variables restent celles de :root.
-    const THEME_COLORS = [
-        ['dnd-theme-primary',       '--primary-color',       '#7A2828', 'color-primary'],
-        ['dnd-theme-accent',        '--accent-color',        '#C49B35', 'color-accent'],
-        ['dnd-theme-sheet-bg',      '--sheet-bg-color',      '#FAF3E0', 'color-sheet-bg'],
-        ['dnd-theme-widget-bg',     '--widget-bg',           '#FFFFFF', 'color-widget-bg'],
-        ['dnd-theme-concentration', '--concentration-color', '#2980b9', 'color-concentration']
-    ];
-
-    function applyTheme() {
-        const computed = getComputedStyle(document.body);
-        THEME_COLORS.forEach(function(entry) {
-            const key = entry[0], cssVar = entry[1], fallback = entry[2], inputId = entry[3];
-            const saved = DB.get(key);
-            if (saved) document.body.style.setProperty(cssVar, saved);
-            else document.body.style.removeProperty(cssVar);
-
-            const input = document.getElementById(inputId);
-            if (!input) return;
-            if (saved) { input.value = saved; return; }
-            // Pas de couleur perso : la pastille reflète la couleur du style actif.
-            const fromStyle = computed.getPropertyValue(cssVar).trim();
-            input.value = /^#[0-9a-f]{6}$/i.test(fromStyle) ? fromStyle : fallback;
-        });
-    }
-    // Le panneau d'apparence (cosmetics.js) écrit les mêmes clés `dnd-theme-*`
-    // et redemande l'application : une seule fonction de vérité pour le thème.
-    window.applyTheme = applyTheme;
-    window.THEME_COLOR_KEYS = THEME_COLORS.map(e => e[0]);
-    applyTheme();
 
     // --- Toasts : window.showAppToast vient de toasts.js, chargé avant ce fichier
     //     (parchemin, file d'attente, types réussite / erreur / info). ---
@@ -289,19 +257,6 @@ document.addEventListener('DOMContentLoaded', () => {
         // Les toasts montent au-dessus de cette barre (style.css, .tst-pile-bas).
         document.body.classList.add('undo-visible');
         t._timer = setTimeout(hide, delay);
-    };
-
-    /** Retire l'élément `index` d'un tableau, sauvegarde, redessine, et propose
-     *  de revenir en arrière. `label` sert au message. */
-    window.deleteWithUndo = function(arr, index, label, save, render) {
-        if (index < 0 || index >= arr.length) return;
-        const removed = arr[index];
-        arr.splice(index, 1);
-        save(); render();
-        window.showUndoToast(`« ${label} » supprimé`, () => {
-            arr.splice(Math.min(index, arr.length), 0, removed);
-            save(); render();
-        });
     };
 
     // --- Mode nuit : clair, sombre ou auto ---
@@ -367,13 +322,6 @@ document.addEventListener('DOMContentLoaded', () => {
         backupImportInput.value = '';
     });
 
-    const cPrim = document.getElementById('color-primary'); if(cPrim) cPrim.addEventListener('input', (e) => { document.body.style.setProperty('--primary-color', e.target.value); DB.set('dnd-theme-primary', e.target.value); });
-    const cAcc = document.getElementById('color-accent'); if(cAcc) cAcc.addEventListener('input', (e) => { document.body.style.setProperty('--accent-color', e.target.value); DB.set('dnd-theme-accent', e.target.value); });
-    const cShBg = document.getElementById('color-sheet-bg'); if(cShBg) cShBg.addEventListener('input', (e) => { document.body.style.setProperty('--sheet-bg-color', e.target.value); DB.set('dnd-theme-sheet-bg', e.target.value); });
-    const cWdBg = document.getElementById('color-widget-bg'); if(cWdBg) cWdBg.addEventListener('input', (e) => { document.body.style.setProperty('--widget-bg', e.target.value); DB.set('dnd-theme-widget-bg', e.target.value); });
-    const cConc = document.getElementById('color-concentration'); if(cConc) cConc.addEventListener('input', (e) => { document.body.style.setProperty('--concentration-color', e.target.value); DB.set('dnd-theme-concentration', e.target.value); });
-    const btnResetTheme = document.getElementById('btn-reset-theme'); if(btnResetTheme) btnResetTheme.addEventListener('click', () => { DB.remove('dnd-theme-primary'); DB.remove('dnd-theme-accent'); DB.remove('dnd-theme-sheet-bg'); DB.remove('dnd-theme-widget-bg'); DB.remove('dnd-theme-concentration'); applyTheme(); });
-
     const btnSettingsToggle = document.getElementById('btn-settings-toggle');
     const settingsDropdown = document.getElementById('settings-dropdown');
     if (btnSettingsToggle && settingsDropdown) {
@@ -403,7 +351,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const btnChangeBg = document.getElementById('btn-change-bg'); if(btnChangeBg && bgInput) { btnChangeBg.addEventListener('click', () => { bgInput.click(); }); }
     if(bgInput) { bgInput.addEventListener('change', (e) => { const file = e.target.files[0]; if(!file || !file.type.startsWith('image/')) return; const reader = new FileReader(); reader.onload = (event) => { const img = new Image(); img.onload = () => { const canvas = document.createElement('canvas'); const MAX_WIDTH = 1920; let width = img.width; let height = img.height; if(width > MAX_WIDTH) { height = Math.round((height * MAX_WIDTH) / width); width = MAX_WIDTH; } canvas.width = width; canvas.height = height; const ctx = canvas.getContext('2d'); ctx.drawImage(img, 0, 0, width, height); try { DB.set(CUSTOM_BG_KEY, canvas.toDataURL('image/jpeg', 0.7)); applySavedBackground(); window.Cosmetics?.maj(); } catch (err) { window.Dialogue.informer({ titre: 'Image trop lourde', message: "Même réduite, cette image ne tient pas dans la mémoire du navigateur. Essaie une image plus petite.", type: 'erreur' }); } bgInput.value = ''; }; img.src = event.target.result; }; reader.readAsDataURL(file); }); }
     const btnResetBg = document.getElementById('btn-reset-bg'); if(btnResetBg) { btnResetBg.addEventListener('click', () => { DB.remove(CUSTOM_BG_KEY); applySavedBackground(); window.Cosmetics?.maj(); }); }
-
 
     const btnCreateChar = document.getElementById('btn-create-char');
     if(btnCreateChar) {
@@ -816,7 +763,6 @@ document.addEventListener('DOMContentLoaded', () => {
             // Une file d'envoi orpheline relancerait l'envoi, sans fin, vers un personnage disparu.
             DB.remove('dnd-file-sync_' + id);
             delete charMeta[id]; saveCharMeta();
-            if (window.charger) window.charger('coffre').then(() => window.Coffre.effacer('vignettes', id)).catch(() => {});
         }
         const confirmerDefinitif = (nom) => window.Dialogue.confirmer({
             titre: 'Supprimer ce personnage ?', danger: true, icone: '🗑', confirmer: 'Supprimer définitivement',
@@ -974,30 +920,6 @@ document.addEventListener('DOMContentLoaded', () => {
             const listDiv = document.getElementById('character-list');
             const carte = (id) => listDiv ? [...listDiv.querySelectorAll('.heros')].find(x => x.dataset.id === id) : null;
             if (!window.charger) return;
-
-            if (liste.length) window.charger('coffre').then(() => Promise.all(liste.map(c =>
-                window.Coffre.lire('vignettes', c.id).then(v => ({ c, v }), () => ({ c, v: null }))
-            ))).then(res => {
-                if (jeton !== jetonCartes) return;
-                res.forEach(({ c, v }) => {
-                    const el = carte(c.id);
-                    if (!el || !v || !v.or) return;
-                    el.classList.add('a-style');
-                    el.style.setProperty('--carte-or', v.or);
-                    el.style.setProperty('--carte-f1', v.f1);
-                    el.style.setProperty('--carte-f2', v.f2);
-                    // Seul le décor du style habille la face. Une vignette d'avant (la carte
-                    // complète, sans `decor`) ne prête que ses couleurs, jusqu'à ce que la
-                    // fiche, rouverte, repeigne son décor au repos.
-                    if (!v.decor || !v.image) return;
-                    el.classList.add('a-decor');
-                    const img = document.createElement('img');
-                    img.className = 'vignette';
-                    img.src = v.image; img.alt = ''; img.width = 270; img.height = 337;
-                    const avatar = el.querySelector('.ovale');
-                    if (avatar) avatar.replaceWith(img);
-                });
-            }).catch(() => {});
 
             clearInterval(minuteurSeances); minuteurSeances = null;
             const avecSeance = liste.filter(c => { const b = DB.get(c.id + '_dnd-seance'); return b && b !== 'undefined'; });
@@ -2408,7 +2330,6 @@ document.addEventListener('DOMContentLoaded', () => {
             ov.innerHTML = lvupMarkup(plan);
             document.body.appendChild(ov);
 
-            const book = ov.querySelector('.lvup-book');
             const pageR = ov.querySelector('.lvup-page-r');
             const btnDone = ov.querySelector('[data-act="confirm"]');
             const btnAll = ov.querySelector('[data-act="all"]');
@@ -2966,7 +2887,6 @@ document.addEventListener('DOMContentLoaded', () => {
             //     toute attente : l'écran se referme pendant l'écriture.
             const spellPick = lvupReadSpells(ov, plan);
 
-
             const spellsDone = await lvupWriteSpells(spellPick);
 
             // Ce qu'il reste à faire à la main.
@@ -3489,9 +3409,6 @@ document.addEventListener('DOMContentLoaded', () => {
         // caractéristique, avec le même repli aléatoire.
         // ==========================================
         let attacks = getStore('dnd-attacks') || [];  
-        // « 1d8+3 » → « 2d8+3 » : un critique double les DÉS, jamais les bonus fixes.
-        const doubleDice = (expr) => String(expr || '').replace(/(\d*)d(\d+)/gi, (_, n, f) => ((parseInt(n || '1', 10) || 1) * 2) + 'd' + f);
-        const hasVal = (v) => v !== undefined && v !== null && String(v).trim() !== '';
 
         // ==========================================
         // BOTTES D'ARMES (règles 2024)
@@ -3515,58 +3432,7 @@ document.addEventListener('DOMContentLoaded', () => {
             sape:           { nom: 'Sape',           en: 'Sap',    effet: "La créature touchée a un désavantage à son prochain jet d'attaque." }
         };
 
-        /** Les bottes portées par une arme, filtrées de ce qui n'existe pas. */
-        const bottesDe = (atk) => (Array.isArray(atk && atk.masteries) ? atk.masteries : []).filter(k => BOTTES[k]);
-
         // ---------- Dégâts additionnels et capacités, en nombre libre ----------
-        // Une arme ne portait qu'UN type de dégâts bonus (bonusDmg/bonusDmgType).
-        // Elle en porte maintenant autant qu'on veut, dans `damages`. Les armes
-        // enregistrées avant cette version n'ont pas ce tableau : on les lit
-        // comme une liste d'un seul élément, et rien de ce qui existe ne bouge.
-        const extraDamages = (atk) => {
-            if (Array.isArray(atk.damages) && atk.damages.length) {
-                return atk.damages.filter(d => d && hasVal(d.dice));
-            }
-            return hasVal(atk.bonusDmg) ? [{ dice: atk.bonusDmg, type: atk.bonusDmgType || '' }] : [];
-        };
-        /** Les capacités d'un objet magique : nom, effet, et des charges à soi. */
-        const weaponPowers = (atk) => (Array.isArray(atk.abilities) ? atk.abilities : [])
-            .filter(a => a && hasVal(a.name));
-        /** Une arme est « magique » dès qu'elle en a l'un des signes. */
-        const isMagicWeapon = (atk) => hasVal(atk.rarity) || !!atk.reqAttune
-            || weaponPowers(atk).length > 0 || extraDamages(atk).length > 0;
-        /** Bonus au toucher calculé, ou null si l'arme est en saisie manuelle. */
-        function autoHitBonus(atk) { const r = window.Calcul.arme(atk); return r && r.toucher ? r.toucher.total : null; }
-        /** Modificateur de dégâts ajouté aux dés, ou null en manuel. */
-        function autoDmgMod(atk) { const r = window.Calcul.arme(atk); return r && r.degats ? r.degats.total : null; }
-        /** Le bonus affiché et joué : calculé si l'auto est actif, sinon la saisie. */
-        function hitBonusOf(atk) {
-            const auto = autoHitBonus(atk);
-            return auto === null ? atk.bonus : (auto >= 0 ? '+' + auto : String(auto));
-        }
-        /** « 1d8 » + modificateur de carac → « 1d8+3 ». En manuel, l'expression telle quelle. */
-        function damageExprOf(atk, versatile) {
-            const base = (versatile && hasVal(atk.dmg2)) ? atk.dmg2 : atk.dmg;
-            const mod = autoDmgMod(atk);
-            if (mod === null || !hasVal(base)) return base;
-            // Une expression qui porte déjà un modificateur fixe n'est pas retouchée.
-            if (/[+-]\s*\d+\s*$/.test(String(base))) return base;
-            if (mod === 0) return base;
-            return String(base) + (mod > 0 ? '+' + mod : mod);
-        }
-
-        // ---------- Pour la carte de héros (hero-card.js) ----------
-        // Lecture seule. Le calcul du toucher et des dégâts vit dans cette
-        // fermeture : la carte affiche donc exactement ce que la fiche joue.
-        window.HeroCardArmes = () => attacks.map((a, i) => ({
-            i, nom: a.name || '', magique: isMagicWeapon(a), rarete: a.rarity || '',
-            toucher: a.mode === 'save' ? 'DD ' + (a.saveDC || a.bonus || '—') : (hitBonusOf(a) || ''),
-            degats: damageExprOf(a, !!a.twoHanded && hasVal(a.dmg2)) || '', type: a.dmgType || '',
-            extras: extraDamages(a).map(x => (x.dice + ' ' + (x.type || '')).trim()),
-            bottes: bottesDe(a).map(k => BOTTES[k].nom),
-            pinned: !!a.pinned, equipped: !!a.equipped
-        }));
-        window.HeroCardAvatar = () => getStore('dnd-avatar', false);
 
         // ==========================================
         // SAC À DOS
@@ -3647,7 +3513,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         function initSkillProfSave() {
-            document.querySelectorAll('.skill-prof').forEach(input => { const skillId = input.id.replace('prof-', ''); const saved = getStore('dnd-sheet-' + input.id, false); if(saved !== null) { input.value = parseInt(saved) || 0; } });
+            document.querySelectorAll('.skill-prof').forEach(input => { const saved = getStore('dnd-sheet-' + input.id, false); if(saved !== null) { input.value = parseInt(saved) || 0; } });
             document.querySelectorAll('#prof-armor-light, #prof-armor-med, #prof-armor-heavy, #prof-armor-shield, #prof-weapon-simple, #prof-weapon-martial, #prof-weapon-other').forEach(input => { const saved = getStore('dnd-sheet-'+input.id, false); if (saved !== null) input.checked = (saved === 'true'); input.addEventListener('change', () => { setStore('dnd-sheet-'+input.id, input.checked, false); updateStatsAndSkills(); }); });
         }
 
@@ -3664,41 +3530,6 @@ document.addEventListener('DOMContentLoaded', () => {
         setTimeout(majDesAutos, 1200);
 
         // ===== VIGNETTE DE LA CARTE DE HÉROS, POUR L'ACCUEIL (LOT 6.3) =====
-        // L'accueil ne charge pas l'atelier : il montre un petit aperçu, peint
-        // ici quand la fiche est au repos, et rangé dans le coffre de l'appareil.
-        // L'atelier se charge à la demande (LOT 10) : on ne le fait venir que si la
-        // vignette rangée ne correspond plus à la fiche (style, nom, niveau, portrait…).
-        function signatureVignette() {
-            const avatar = String(getStore('dnd-avatar', false) || '');
-            let h = 2166136261;
-            for (let i = 0; i < avatar.length; i += 61) { h ^= avatar.charCodeAt(i); h = Math.imul(h, 16777619); }
-            let cadre = '';
-            try { cadre = localStorage.getItem('dnd-frame-portrait') || ''; } catch (e) {}
-            const champ = (id) => (document.getElementById(id) || {}).value || '';
-            return [getStore('dnd-hero-style', false) || '', getStore('dnd-hero-devise', false) || '', getStore('dnd-hero-arme', false) || '',
-                champ('char-name'), champ('char-class'), champ('char-level'), cadre, avatar.length, h >>> 0].join('|');
-        }
-        function rafraichirVignette(force) {
-            if (!window.charger) return;
-            const id = ACTIVE_CHAR_ID;
-            // Sans style choisi, l'accueil montre le portrait : aucune vignette à peindre.
-            if (!getStore('dnd-hero-style', false)) return;
-            const sig = signatureVignette();
-            window.charger('coffre')
-                .then(() => (force === true ? null : window.Coffre.lire('vignettes', id).catch(() => null)))
-                .then(rangee => {
-                    if (rangee && rangee.decor && rangee.sig === sig) return null;
-                    // L'accueil montre le STYLE de la carte (décor et portrait), jamais la carte elle-même.
-                    return window.charger('carte-heros')
-                        .then(() => window.HeroCard.vignette({ decor: true }))
-                        .then(v => (v ? window.Coffre.ecrire('vignettes', id, Object.assign(v, { sig })) : null));
-                })
-                .catch(() => {});
-        }
-        const auRepos = (fn) => (window.requestIdleCallback ? window.requestIdleCallback(fn, { timeout: 5000 }) : setTimeout(fn, 200));
-        setTimeout(() => auRepos(rafraichirVignette), 3000);
-        document.addEventListener('carte:exportee', () => rafraichirVignette(true));
-        document.addEventListener('carte:fermee', () => rafraichirVignette(true));
         
         // Migration sans perte : les fiches d'avant ne connaissent que le TOTAL
         // d'initiative. On en déduit la part manuelle (total − modificateur de DEX).
@@ -3712,24 +3543,6 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         initiativePrete = true;
         updateInitiative();
-        if(document.getElementById('btn-export-pdf')) document.getElementById('btn-export-pdf').addEventListener('click', async () => {
-            // La fiche dessinée (print-sheet.js). La fenêtre montre un aperçu et demande
-            // ce qu'on veut sur le papier : y renoncer n'imprime rien.
-            // Repli = impression classique du site (hors-ligne / erreur).
-            if (window.PrintSheet) {
-                try {
-                    const ok = window.PrintSheet.demander ? await window.PrintSheet.demander() : await window.PrintSheet.print();
-                    if (ok !== false) return;
-                } catch (e) { console.warn('[impression] repli sur la page du site', e); }
-            }
-            window.print();
-        });
-        // Cartes de sorts à imprimer (LOT 7.2) : le module se charge au premier clic.
-        document.getElementById('btn-cartes-sorts')?.addEventListener('click', () => {
-            window.charger('cartes-sorts').then(() => window.CartesSorts.ouvrir())
-                .catch(err => window.showAppToast('⚠️ ' + err.message, 'erreur'));
-        });
-
         // (L'ancien gestionnaire de raccourcis + son affichage dans le menu ☰ ont été supprimés
         //  le 14 juil. 2026 : il faisait doublon avec l'éditeur unique — voir PLAYER_SC_ACTIONS.)
     }

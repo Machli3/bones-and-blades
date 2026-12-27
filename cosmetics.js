@@ -1,10 +1,8 @@
 // =====================================================
-// cosmetics.js — le décor : fond du site, couleurs, cadres
+// cosmetics.js — le fond du site
 //
-// Applique les choix au démarrage, puis remplit les rubriques « Fond et couleurs »
-// et « Cadres » du menu (menu.js). Tout est gratuit et réglé PAR APPAREIL,
-// sous le préfixe `dnd-`. Les couleurs elles-mêmes sont appliquées par script.js
-// (window.applyTheme) : une seule vérité.
+// Applique le choix au démarrage, puis remplit la rubrique « Fond » du menu
+// (menu.js). Réglé PAR APPAREIL, sous le préfixe `dnd-`.
 // =====================================================
 (function () {
     'use strict';
@@ -17,46 +15,14 @@
 
     // L'ordre est celui des échantillons dans IMG/fonds/apercus.webp (style-decor.css).
     const FONDS = [['', 'Comme le thème'], ['velin', 'Vélin'], ['carte', 'Vieille carte'], ['bois', 'Table de taverne'], ['pierre', 'Donjon'], ['foret', 'Sous-bois'], ['nuit', 'Ciel étoilé'], ['braise', 'Braises'], ['encre', 'Papier marbré']];
-    const PALETTES = [
-        ['academia', 'Academia', '#7A2828', '#C49B35'],
-        ['foret', 'Forêt', '#2c5f3f', '#b89b4a'],
-        ['nuit', 'Nuit', '#2f3b6b', '#9fb3c8']
-    ];
-    const CADRES = [['', 'Aucun'], ['laiton', 'Laiton'], ['oxblood', 'Sang'], ['runes', 'Runes'], ['feuilles', 'Feuillage']];
-    const SILHOUETTE = '<svg viewBox="0 0 40 40" aria-hidden="true"><path fill="currentColor" d="M20 9C25 9 27 13 26 18C25 22 23 24 20 24S15 22 14 18C13 13 15 9 20 9M8 35C9 28 14 26 20 26S31 28 32 35A20 20 0 0 1 8 35"/></svg>';
-    const MAX_THEMES = 12;
-
     // ---------- Appliquer ----------
     const clair = () => !document.body.classList.contains('theme-dark');
     function appliquer() {
-        const connu = (liste, cle) => liste.some(x => x[0] === cle) ? cle : '';
+        const connu = (cle) => FONDS.some(x => x[0] === cle) ? cle : '';
         // Une image à soi passe devant le fond choisi.
         const image = get('dnd-custom-background-image');
-        document.body.setAttribute('data-bg', image ? '' : connu(FONDS, get('dnd-bg-style') || '') || (clair() ? 'velin' : ''));     // sans choix, le fond suit le thème
-        document.body.setAttribute('data-frame-portrait', connu(CADRES, get('dnd-frame-portrait') || ''));
-        document.body.setAttribute('data-frame-sheet', connu(CADRES, get('dnd-frame-sheet') || ''));
-        window.applyTheme?.();
+        document.body.setAttribute('data-bg', image ? '' : connu(get('dnd-bg-style') || '') || (clair() ? 'velin' : ''));     // sans choix, le fond suit le thème
     }
-    /** Efface d'abord toutes les couleurs choisies : un ancien réglage survivrait au changement. */
-    function poserCouleurs(couleurs, palette) {
-        (window.THEME_COLOR_KEYS || []).forEach(del);
-        Object.entries(couleurs).forEach(([k, v]) => set(k, v));
-        poser('dnd-theme-palette', palette);
-    }
-
-    // ---------- Les thèmes que l'on garde ----------
-    const themes = () => { try { return JSON.parse(get('dnd-theme-saved') || '[]') || []; } catch (e) { return []; } };
-    function garderTheme(nom) {
-        const couleurs = {};
-        (window.THEME_COLOR_KEYS || []).forEach(k => { const v = get(k); if (v) couleurs[k] = v; });
-        const liste = themes();
-        if (!Object.keys(couleurs).length) return 'Choisis d’abord une couleur, puis garde ton mélange.';
-        if (liste.length >= MAX_THEMES) return 'Douze mélanges au maximum. Supprimes-en un d’abord.';
-        liste.push({ id: 't' + Date.now(), nom: nom.trim().slice(0, 40) || 'Sans nom', colors: couleurs });
-        set('dnd-theme-saved', JSON.stringify(liste));
-        return '';
-    }
-
     // ---------- Dessiner ----------
     const carte = (quoi, cle, nom, choisie, apercu) =>
         `<button type="button" class="bb-carte${choisie ? ' is-on' : ''}" data-deco="${quoi}" data-cle="${esc(cle)}" aria-pressed="${choisie}">${apercu}${esc(nom)}</button>`;
@@ -69,16 +35,6 @@
         $('btn-change-bg').textContent = image ? 'Changer mon image' : 'Mettre une image à moi';
         $('btn-reset-bg').hidden = !image;
 
-        const palette = get('dnd-theme-palette') || '';
-        $('deco-palettes').innerHTML = PALETTES.map(([c, n, a, b]) => carte('palette', c, n, c === palette, `<span class="mn-apercu mn-duo"><i style="background:${a}"></i><i style="background:${b}"></i></span>`)).join('');
-        $('deco-themes').innerHTML = themes().map(t => `<span><button type="button" class="bb-lien" data-deco="theme" data-cle="${esc(t.id)}">${esc(t.nom)}</button><button type="button" class="mn-oter" data-deco="oter" data-cle="${esc(t.id)}" aria-label="Supprimer ${esc(t.nom)}">×</button></span>`).join('');
-
-        const portrait = (k) => `<span class="mn-portrait" data-frame-portrait="${k}">${SILHOUETTE}</span>`;
-        const fiche = (k) => `<span class="mn-apercu mn-fiche" data-frame-sheet="${k}"></span>`;
-        [['portrait', 'deco-cadre-portrait', portrait], ['sheet', 'deco-cadre-fiche', fiche]].forEach(([quoi, id, apercu]) => {
-            const c = get('dnd-frame-' + quoi) || '';
-            $(id).innerHTML = CADRES.map(([k, n]) => carte('cadre-' + quoi, k, n, k === c, apercu(k))).join('');
-        });
     }
 
     async function choisir(quoi, cle) {
@@ -91,14 +47,6 @@
             window.applySavedBackground?.();
             poser('dnd-bg-style', cle);
         }
-        if (quoi === 'palette') {
-            const [c, , a, b] = PALETTES.find(p => p[0] === cle);
-            poserCouleurs({ 'dnd-theme-primary': a, 'dnd-theme-accent': b }, c);
-        }
-        if (quoi === 'theme') poserCouleurs(themes().find(t => t.id === cle).colors, '');
-        if (quoi === 'oter') set('dnd-theme-saved', JSON.stringify(themes().filter(t => t.id !== cle)));
-        if (quoi === 'cadre-portrait') poser('dnd-frame-portrait', cle);
-        if (quoi === 'cadre-sheet') poser('dnd-frame-sheet', cle);
         appliquer();
         maj();
         // Les échantillons viennent d'être redessinés : on rend sa place au clavier.
@@ -113,23 +61,11 @@
             const b = e.target.closest('[data-deco]');
             if (b) choisir(b.dataset.deco, b.dataset.cle);
         });
-        menu.addEventListener('input', (e) => {
-            if (!e.target.matches('.color-picker') || !get('dnd-theme-palette')) return;
-            del('dnd-theme-palette');       // une couleur changée à la main : ce n'est plus la palette toute faite
-            maj();
-        });
-        $('deco-garder').addEventListener('submit', (e) => {
-            e.preventDefault();
-            const champ = $('deco-nom'), souci = garderTheme(champ.value);
-            window.showAppToast(souci || 'Tes couleurs sont gardées.', souci ? 'info' : 'reussite');
-            if (!souci) { champ.value = ''; maj(); }
-        });
-        $('btn-reset-theme').addEventListener('click', () => { del('dnd-theme-palette'); maj(); });
         document.addEventListener('menu:rubrique', maj);
         document.addEventListener('theme:change', () => { appliquer(); maj(); });
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
     else init();
 
-    window.Cosmetics = { maj: () => { appliquer(); maj(); }, applyAll: appliquer };
+    window.Cosmetics = { maj: () => { appliquer(); maj(); } };
 })();

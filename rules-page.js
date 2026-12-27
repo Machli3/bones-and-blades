@@ -102,7 +102,6 @@
                 + ` aria-pressed="${on}" aria-label="${libelle}" title="${libelle}">${on ? '★' : '☆'}</button>`;
         }
     };
-    window.ReglesFavoris = Favoris;
 
     // Toutes les étoiles du site passent ici : page Règles et loupe de la fiche.
     document.addEventListener('click', (e) => {
@@ -525,14 +524,6 @@
         history.pushState({ regles: { jeton, n: 1, vue: v, ed: window.SRD.getEdition() } }, '');
         history.scrollRestoration = 'manual';              // c'est `remonter` qui rend la hauteur ; vaut pour les pages ouvertes ensuite
     }
-    async function ouvrirListe() {
-        build();
-        window.navTo('rules-screen');
-        const v = { v: 'listes' };
-        ouvrir(v);
-        await afficher(v);
-        remonter();
-    }
 
     /** Après une création : la nouvelle fiche, à la place du formulaire. */
     async function revenir(cat, id, ed) {
@@ -548,7 +539,7 @@
         if (cat === 'conditions') montrerMemo(id);
     }
 
-    window.RulesPage = { open, ouvrirListe, revenir };
+    window.RulesPage = { open, revenir };
 
     // Le bouton « Règles du jeu » de l'accueil passe par charger.js, qui charge ce module (LOT 10).
 })();

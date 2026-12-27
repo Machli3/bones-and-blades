@@ -130,7 +130,7 @@
         while (attente[nom].length && enVue(nom).length < MAX_VISIBLES[nom]) montrer(nom, attente[nom].shift());
     }
 
-    window.Toasts = { afficher, typeDe };
+    window.Toasts = {  };
     window.showAppToast = function (msg, couleur) {
         return afficher({ texte: msg, type: typeDe(couleur) });
     };

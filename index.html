@@ -530,10 +530,8 @@
         </header>
 
         <nav class="mn-liste" aria-label="Rubriques">
-            <button type="button" data-rubrique="perso" data-dessin="perso">Ce personnage</button>
             <button type="button" data-rubrique="affichage" data-dessin="affichage">Affichage</button>
-            <button type="button" data-rubrique="couleurs" data-dessin="couleurs">Fond et couleurs</button>
-            <button type="button" data-rubrique="des" data-dessin="des">Cadres</button>
+            <button type="button" data-rubrique="couleurs" data-dessin="couleurs">Fond</button>
             <button type="button" data-rubrique="imprimer" data-dessin="imprimer">Imprimer</button>
             <button type="button" data-rubrique="sauvegardes" data-dessin="coffre">Sauvegardes</button>
             <button type="button" data-rubrique="aide" data-dessin="aide">Aide et infos</button>
@@ -547,24 +545,6 @@
         </nav>
 
         <div class="mn-page">
-            <section id="mn-perso" class="mn-rubrique" hidden>
-                <h2 id="mn-nom">Ce personnage</h2>
-                <button type="button" id="btn-nouvelle-fiche" data-nouvelle-fiche class="mn-ligne mn-action"><span>Ouvrir la nouvelle fiche<small>Le même personnage, avec la nouvelle présentation</small></span></button>
-                <div id="menu-edition-box">
-                    <div class="mn-ligne">
-                        <span>Ses règles<small id="menu-edition-hint">Montée de niveau, recherche et impression les suivent.</small></span>
-                        <span class="mn-choix" role="radiogroup" aria-label="Édition des règles de ce personnage">
-                            <button type="button" class="menu-ed" data-edition="2014" role="radio" aria-checked="false">5e</button>
-                            <button type="button" class="menu-ed" data-edition="2024" role="radio" aria-checked="false">5.5e</button>
-                        </span>
-                    </div>
-                </div>
-                <button type="button" id="btn-menu-hero-card" class="mn-ligne mn-action"><span>Carte de héros<small>Son portrait en carte à collectionner</small></span></button>
-                <button type="button" id="btn-pj-wizard-replay" class="mn-ligne mn-action"><span>Refaire la création pas à pas<small>Nom, classe, origine, caractéristiques</small></span></button>
-                <button type="button" id="btn-export-pdf" data-menu-close hidden></button>
-                <button type="button" id="btn-cartes-sorts" data-menu-close hidden></button>
-            </section>
-
             <section id="mn-affichage" class="mn-rubrique" hidden>
                 <h2>Affichage</h2>
                 <div class="mn-ligne">
@@ -589,7 +569,7 @@
             </section>
 
             <section id="mn-couleurs" class="mn-rubrique" hidden>
-                <h2>Fond et couleurs</h2>
+                <h2>Fond</h2>
                 <h3>Le fond du site</h3>
                 <div id="deco-fonds" class="mn-cartes"></div>
                 <div class="mn-boutons">
@@ -597,32 +577,6 @@
                     <button type="button" id="btn-reset-bg" class="bb-lien" hidden>Retirer l’image</button>
                     <input type="file" id="bg-file-input" accept="image/*" class="hidden">
                 </div>
-                <div data-ancienne-fiche>
-                <h3>Les couleurs de la fiche</h3>
-                <div id="deco-palettes" class="mn-cartes"></div>
-                <h3>Les régler une par une</h3>
-                <div class="mn-couleurs">
-                    <label class="mn-ligne"><span>Principale</span><input type="color" id="color-primary" value="#7A2828" class="color-picker"></label>
-                    <label class="mn-ligne"><span>Dorures</span><input type="color" id="color-accent" value="#C49B35" class="color-picker"></label>
-                    <label class="mn-ligne"><span>Fond de la fiche</span><input type="color" id="color-sheet-bg" value="#FAF3E0" class="color-picker"></label>
-                    <label class="mn-ligne"><span>Fond des blocs</span><input type="color" id="color-widget-bg" value="#FFFFFF" class="color-picker"></label>
-                    <label class="mn-ligne"><span>Concentration</span><input type="color" id="color-concentration" value="#2980b9" class="color-picker"></label>
-                </div>
-                <form id="deco-garder" class="mn-boutons">
-                    <input type="text" id="deco-nom" maxlength="40" placeholder="Nom de ton mélange" aria-label="Nom de ton mélange" autocomplete="off">
-                    <button type="submit" class="bb-btn">Garder ces couleurs</button>
-                    <button type="button" id="btn-reset-theme" class="bb-lien">Couleurs d’origine</button>
-                </form>
-                <div id="deco-themes" class="mn-themes"></div>
-                </div>
-            </section>
-
-            <section id="mn-des" class="mn-rubrique" hidden>
-                <h2>Cadres</h2>
-                <h3>Autour du portrait</h3>
-                <div id="deco-cadre-portrait" class="mn-cartes"></div>
-                <h3>Autour de la fiche</h3>
-                <div id="deco-cadre-fiche" class="mn-cartes"></div>
             </section>
 
             <section id="mn-imprimer" class="mn-rubrique" hidden>
@@ -753,7 +707,7 @@
 </div>
 
 <!-- Le premier chargement ne porte que la fiche et l'accueil. Le reste arrive
-     à la demande (charger.js, LOT 10) : carte de héros, musique, impression,
+     à la demande (charger.js, LOT 10) : impression,
      export/import, contenu perso, Règles, aide, assistant, mentions légales,
      tarifs, vitrine. -->
 <script src="toasts.js"></script>

@@ -41,7 +41,6 @@
     }
     const nommer = (e, noms, extra = []) => Object.keys(noms).filter(k => extra.includes(k) || e[k] === undefined || e[k] === null || e[k] === ''
         || (Array.isArray(e[k]) && !e[k].length)).map(k => ({ k, nom: noms[k] }));
-    const paragraphes = (s) => s.split(/\n+/).map(x => x.trim()).filter(Boolean);
 
     // =====================================================
     // Don, état

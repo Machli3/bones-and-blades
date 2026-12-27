@@ -19,7 +19,7 @@
 // `srd-data-v3` appartient à srd-data.js (les règles hors connexion) : on n'y
 // touche jamais, ni pour écrire ni pour purger.
 // =====================================================
-const VERSION = 'v46';
+const VERSION = 'v47';
 const CACHE = 'dnd-companion-' + VERSION;
 const DELAI_RESEAU = 2500;
 // Le seul fichier d'ailleurs qu'on garde : sans lui, un joueur connecté ne retrouve pas ses personnages hors ligne.
@@ -37,12 +37,11 @@ const ESSENTIEL = [
     './srd-data.js', './contenu-compte.js', './edition.js', './srd-autocomplete.js', './calcul.js', './script.js',
     './armor.js', './menu-imprimer.js', './menu.js', './installer.js', './cosmetics.js', 
     './multiclasse.js',
-    './confort.js', './coffre.js', './seance.js', './vitrine.js',
+    './confort.js', './seance.js', './vitrine.js',
     // À la demande (LOT 10)
-    './hero-card.js',
     './fiche-dessin.js', './print-sheet.js', './foundry-export.js', './sheet-io.js', './homebrew.js', './contenu-adresses.js', './coller-texte.js', './coller-contenu.js', './packs.js', './createur-objet.js', './regles-icones.js', './regles-livre.js', './regles-rayons.js', './rules-page.js',
     './classes-connues.js', './assistant-objets.js', './pj-tutorial.js', './legal.js',
-    './style-carte-heros.css', './style-regles.css', './style-contenu-perso.css', './style-createur.css', './style-export-import.css',
+    './style-regles.css', './style-contenu-perso.css', './style-createur.css', './style-export-import.css',
     './style-legal.css', './style-assistant.css', './style-multiclasse.css',
     
     './style-imprimer.css', './style-fiche.css',

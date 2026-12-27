@@ -291,12 +291,11 @@
     }
 
     window.Calcul = {
-        ORIGINES, CARACS, ABREGE, NOM,
-        modificateur, signe, lireMod,
+        CARACS, 
+        signe, 
         /** Les règles sous lesquelles le moteur compte en ce moment. */
         edition,
-        /** Le bonus de maîtrise lu sur la fiche. */
-        maitrise: () => lecteur.maitrise(),
+
         valeur, detail, arme, typeArme, caracArme,
         ca: caArmure,
         /** Greffe une source : fn(cle, contexte, lecteur) → [{ libelle, valeur, origine }]. Renvoie de quoi la retirer. */
@@ -304,8 +303,6 @@
             if (typeof fn !== 'function') return () => {};
             fournisseurs.push(fn);
             return () => { const i = fournisseurs.indexOf(fn); if (i >= 0) fournisseurs.splice(i, 1); };
-        },
-        /** Remplace une partie de la lecture de la fiche (tests) ; sans argument, rétablit la lecture normale. */
-        lecteur(partiel) { lecteur = partiel ? Object.assign({}, lecteurFiche, partiel) : lecteurFiche; }
+        }
     };
 })();

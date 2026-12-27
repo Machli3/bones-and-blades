@@ -184,9 +184,9 @@
     }
 
     window.Edition = {
-        EDITIONS, NOUVELLE, ANCIENNE,
-        active, du, choisie, definir, traces2024,
-        consultation, definirConsultation, consulter,
+        EDITIONS, NOUVELLE, 
+        active, du, choisie, definir, 
+        consulter,
         appliquer, relire,
         est2024: (ed) => (valide(ed) || active()) === '2024',
         nom: (ed) => NOM[valide(ed) || active()],

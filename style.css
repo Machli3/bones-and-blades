@@ -23,10 +23,7 @@
     --shadow-md: 0 6px 24px rgba(0,0,0,0.11), 0 2px 8px rgba(0,0,0,0.07);
     --shadow-lg: 0 16px 48px rgba(0,0,0,0.17), 0 4px 18px rgba(0,0,0,0.09);
     --shadow-crimson: 0 8px 24px rgba(122,40,40,0.22);
-    --glow-gold: 0 0 14px rgba(196,155,53,0.38), 0 0 32px rgba(196,155,53,0.14);
-    --border-ornate: 2px solid var(--primary-color);
     --transition-smooth: all 0.26s cubic-bezier(0.2, 0.8, 0.2, 1);
-    --transition-spring: all 0.38s cubic-bezier(0.34, 1.56, 0.64, 1);
     --parchment-texture: repeating-linear-gradient(
         45deg,
         transparent,
@@ -35,8 +32,6 @@
         rgba(196,155,53,0.012) 4px
     );
     --radius-sm: 8px;
-    --radius-md: 12px;
-    --radius-lg: 16px;
     --inner-highlight: inset 0 1px 0 rgba(255,255,255,0.55);
 }
 
@@ -48,7 +43,7 @@
    paraît donc décalé vers la GAUCHE (de la valeur de l'espacement). On compense en
    retirant cet espace de fin sur les éléments centrés qui utilisent un espacement.
    ============================================================ */
-.modal-header h2, .spell-stat-col label, .coin-box label {
+.spell-stat-col label, .coin-box label {
     text-indent: 0.06em;              /* compense visuellement l'espace de fin */
 }        /* espacement large (0.45em) : compensation plus forte */
 
@@ -83,12 +78,6 @@ input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; marg
     transition: opacity 0.6s ease;
     box-shadow: inset 0 0 80px 20px var(--concentration-color);
 }
-/* N'anime QUE l'opacité (animer une box-shadow plein écran repeint tout à chaque image → lag mobile) */
-@keyframes pulseGlow {
-    0% { opacity: 0.5; }
-    100% { opacity: 0.85; }
-}
-
 /* ============================================================
    PETITS BOUTONS (le menu des options : style-menu.css)
    ============================================================ */
@@ -106,8 +95,6 @@ input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; marg
     from { opacity: 0; transform: translateY(24px) scale(0.97); }
     to   { opacity: 1; transform: translateY(0) scale(1); }
 }
-/* Filet orné sous le titre d'accueil : trait dégradé + losange doré centré */
-
 /* ============================================================
    LOGO « Bones & Blades »
    Emblème PNG transparent (IMG/logo-*.png). Une seule source par taille
@@ -116,10 +103,6 @@ input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; marg
 /* Fiche : emblème CENTRÉ au-dessus du titre (et non collé à sa gauche — le h1 porte
    déjà un ⚜ de chaque côté, un logo inline cassait la symétrie). Volontairement plus
    petit qu'à l'accueil : c'est la fiche du personnage, pas une page de marque. */
-@keyframes listItemIn {
-    from { opacity: 0; transform: translateX(-12px); }
-    to   { opacity: 1; transform: translateX(0); }
-}
 
 .new-char-box { display: flex; gap: 10px; }
 .new-char-box input {
@@ -135,8 +118,6 @@ input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; marg
     background: rgba(255,255,255,0.85);
     box-shadow: 0 0 0 3px rgba(122,40,40,0.1);
 }
-
-/* Accueil */
 
 /* ============================================================
    SHEET CONTAINER
@@ -218,14 +199,6 @@ h1::before, h1::after {
     margin: 0 12px;
     opacity: 0.75;
 }
-@keyframes avatarConcentrate {
-    from { box-shadow: 0 0 15px var(--concentration-color); }
-    to   { box-shadow: 0 0 30px var(--concentration-color), 0 0 60px rgba(41,128,185,0.4); }
-}
-
-/* ============================================================
-   LAYOUT MANAGER
-   ============================================================ */
 
 /* ============================================================
    TABS NAVIGATION
@@ -269,32 +242,8 @@ h1::before, h1::after {
 .tab-btn-strict.active::after { transform: scaleX(1); }
 
 /* ============================================================
-   WIDGET SIZES & COLLAPSIBLE
-   ============================================================ */
-
-/* ============================================================
-   TABLETTE EN MODE PORTRAIT (≈ 700–1024 px) :
-   on force la disposition multi-colonnes « comme PC » au lieu de
-   l'empilement en 1 colonne (cf. point 4a du cahier des charges).
-   ============================================================ */
-@keyframes slideDownIn {
-    from { transform: translateY(-8px); opacity: 0; }
-    to   { transform: translateY(0);    opacity: 1; }
-}
-
-/* ============================================================
-   CATEGORY TABS
-   ============================================================ */
-
-/* ============================================================
    WIDGETS / DYNAMIC BOXES
    ============================================================ */
-/* Survol : le module se soulève légèrement et son liseré doré s'allume */
-
-/* Titre de module : plus affirmé (petites capitales espacées) + filet dégradé qui
-   s'estompe vers la droite, et un liseré doré en tête de section pour le relief. */
-@keyframes dicePop { from { opacity:0; transform:translateY(-50%) scale(0.5); } to { opacity:1; transform:translateY(-50%) scale(1); } }
-
 /* Titres des mini-modules : lettrage resserré + césure autorisée, sinon « Concentration »
    déborde du bloc (overflow:hidden le tronquait). max-width car .rollable les passe en inline-block. */
 
@@ -311,10 +260,6 @@ h1::before, h1::after {
 
 /* Avatar Upload */
 #main-avatar-preview { width: 100%; height: 100%; object-fit: cover; }
-
-/* Recadrage d'avatar (zoom + déplacement) */
-/* Guide circulaire : montre le cadrage rond réel des avatars (assombrit les coins hors du cercle). */
-/* Survol pendant un glisser-déposer d'image sur le portrait */
 
 /* ============================================================
    ATTRIBUTES
@@ -339,7 +284,6 @@ h1::before, h1::after {
 /* ============================================================
    TRAINING / COMBAT / HP
    ============================================================ */
-.shield-check { display: flex; align-items: center; justify-content: center; margin-top: 5px; }
 
 .death-saves-section { flex: 1; min-width: 120px; display: flex; flex-direction: column; align-items: center; border-left: 1px dashed rgba(122,40,40,0.2); padding-left: 15px; justify-content: center; transition: box-shadow .3s, background .3s; }
 /* ===== État critique : à 0 PV ===== */
@@ -361,10 +305,6 @@ body.theme-dark .death-saves-section.is-critical label { color: #ff8a7a; }
 .death-saves-row input { transform: scale(1.3); cursor: pointer; accent-color: var(--primary-color); }
 
 /* ============================================================
-   INITIATIVE TRACKER
-   ============================================================ */
-
-/* ============================================================
    MACROS
    ============================================================ */
 .macro-pill { display: inline-flex; align-items: stretch; background: linear-gradient(135deg, var(--primary-hover), var(--primary-color)); border-radius: 7px; overflow: hidden; box-shadow: var(--shadow-sm); transition: var(--transition-smooth); }
@@ -375,34 +315,12 @@ body.theme-dark .death-saves-section.is-critical label { color: #ff8a7a; }
 .macro-del:hover { background: #c0392b; }
 
 /* ============================================================
-   LANCEUR D'EXPRESSION DE DÉS (remplace l'ancienne calculatrice)
-   ============================================================ */
-
-/* ============================================================
-   MUNITIONS (sur une attaque)
-   ============================================================ */
-
-/* ============================================================
    DÉFENSES (résistances / immunités / vulnérabilités)
    ============================================================ */
 .defenses-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--soft-border); }
 .defense-field { flex: 1 1 150px; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
 .defense-field label { font-size: 0.74rem; font-weight: bold; color: var(--primary-color); font-family: 'Cinzel', serif; cursor: help; }
 .defense-field input { width: 100%; border: 1px solid var(--soft-border); border-radius: 6px; padding: 5px 8px; background: rgba(255,255,255,0.55); font-size: 0.82rem; min-width: 0; }
-
-/* ============================================================
-   COMPAGNONS / FAMILIERS (liste)
-   ============================================================ */
-
-/* ============================================================
-   BOURSE — total & conversion
-   ============================================================ */
-
-/* ============================================================
-   HISTORIQUE DES JETS (tiroir de dés)
-   ============================================================ */
-/* Le tiroir de dés est clair en mode jour : l'encre crème d'autrefois y était illisible. */
-/* Filtres et « Relancer » (jets.js, LOT 4.2) */
 
 /* ============================================================
    PORTRAIT PLEIN ÉCRAN
@@ -413,7 +331,6 @@ body.theme-dark .death-saves-section.is-critical label { color: #ff8a7a; }
    RACCOURCIS CLAVIER (modale d'aide)
    ============================================================ */
 /* Touche cliquable (éditable) */
-@keyframes scPulse { 0%,100% { opacity: 1; } 50% { opacity: 0.55; } }
 body.theme-dark .defense-field input { background: rgba(255,255,255,0.05); color: var(--text-color); }
 
 /* ============================================================
@@ -460,10 +377,6 @@ body.theme-dark .defense-field input { background: rgba(255,255,255,0.05); color
 .item-details { font-size: 0.85rem; color: #666; display: flex; gap: 15px; flex-wrap: wrap; margin-bottom: 5px; }
 
 /* ============================================================
-   TRAITS
-   ============================================================ */
-
-/* ============================================================
    CURRENCY
    ============================================================ */
 .coin-box {
@@ -491,18 +404,6 @@ body.theme-dark .defense-field input { background: rgba(255,255,255,0.05); color
 .qa-add { flex: 0 0 auto; width: 38px; height: 38px; border: none; border-radius: 10px; background: linear-gradient(135deg, var(--primary-hover), var(--primary-color)); color: var(--accent-color); font-size: 1.3rem; font-weight: bold; cursor: pointer; line-height: 1; display: flex; align-items: center; justify-content: center; transition: transform .15s, box-shadow .15s; box-shadow: 0 2px 8px rgba(122,40,40,0.3); }
 .qa-add:hover { transform: translateY(-1px) scale(1.05); box-shadow: 0 4px 14px rgba(122,40,40,0.45); }
 
-/* Liste compacte générique */
-
-/* ---- Ligne d'objet (sac à dos) ---- */
-
-/* ---- Ligne de capacité ---- */
-
-/* ---- Ligne d'attaque / équipement ---- */
-
-/* ---- Ligne de capacité / don (traits) ---- */
-
-/* ---- Variantes mode nuit (attaques / traits) ---- */
-
 /* ---- Variantes mode nuit ---- */
 body.theme-dark .qa-input { background: rgba(255,255,255,0.05) !important; }
 
@@ -520,8 +421,6 @@ body.theme-dark input[type="checkbox"], body.theme-dark input[type="radio"] { ac
 /* Tracker d'initiative : "Round :" + numéro */
 /* Métadonnées & textes secondaires des widgets */
 body.theme-dark .spell-name { color: var(--text-color); }
-
-/* Boutons monter/modifier/supprimer des traits (révélés au survol de la ligne) */
 
 /* Cases à cocher & radios : look soigné en mode nuit (plus de carré blanc).
    Les interrupteurs (menu, calcul de la CA, assistant) ont leur propre dessin :
@@ -541,7 +440,6 @@ body.theme-dark input[type="checkbox"]:where(:not(.bb input, .ac-switch input, .
     border: solid #1d1712; border-width: 0 2px 2px 0; transform: rotate(45deg);
 }
 /* Interrupteurs décochés : leur rail, pensé pour le parchemin, disparaissait sur fond sombre. */
-body.theme-dark .ac-switch input:not(:checked) { background: rgba(255,255,255,.14); border-color: rgba(196,155,53,.45); }
 body.theme-dark input[type="radio"] {
     -webkit-appearance: none; appearance: none;
     width: 16px; height: 16px; flex-shrink: 0;
@@ -551,11 +449,6 @@ body.theme-dark input[type="radio"] {
 body.theme-dark input[type="radio"]:checked { border-color: var(--accent-color); background: radial-gradient(circle, var(--accent-color) 0 42%, rgba(255,255,255,0.06) 47%); }
 
 /* Fenêtres (modales) : champs & panneaux qui restaient gris/clairs en mode nuit */
-body.theme-dark .modal-box input[type="text"],
-body.theme-dark .modal-box input[type="number"],
-body.theme-dark .modal-box input:not([type]),
-body.theme-dark .modal-box textarea,
-body.theme-dark .modal-box select { background: #2a2118 !important; color: var(--text-color); border-color: rgba(196,155,53,0.3); }
 /* Fenêtre des emplacements de sorts */
 body.theme-dark .spell-slot-config-row { background: rgba(255,255,255,0.04); border-color: rgba(196,155,53,0.2); }
 body.theme-dark .spell-slot-mini-field { color: #c2b094; }
@@ -609,193 +502,16 @@ body.theme-dark .new-char-box input {
    aria-pressed dit leur etat aux lecteurs d'ecran. */
 /* Ce qui vient de bouger, et cela seul, s'anime. Le delai echelonne fait
    courir la lumiere d'une gemme a l'autre au sortir d'un repos. */
-@keyframes gemExtinction {
-    0% { box-shadow: 0 0 14px rgba(196,155,53,0.9); }
-    45% { transform: scale(1.18); }
-    100% { box-shadow: none; transform: scale(1); }
-}
-@keyframes gemAllumage {
-    0% { opacity: .4; transform: scale(.7); box-shadow: none; }
-    60% { opacity: 1; transform: scale(1.2); box-shadow: 0 0 16px rgba(196,155,53,0.95); }
-    100% { transform: scale(1); box-shadow: 0 0 7px rgba(196,155,53,0.6); }
-}
 /* La magie de pacte a sa propre reserve : elle se voit du premier coup d'oeil. */
 .spell-slot-row.is-pacte { border-color: rgba(96,58,138,0.45); background: linear-gradient(158deg, rgba(246,240,255,0.8), rgba(233,224,250,0.55)); }
 .spell-slot-row.is-vide { opacity: 0.82; }
 body.theme-dark .spell-slot-row.is-pacte { background: linear-gradient(158deg, rgba(60,44,86,0.5), rgba(40,30,58,0.4)); }
 
 /* ============================================================
-   DICE ROLLER (Animation 2D & États)
-   ============================================================ */
-@keyframes diceBtnPulse {
-    0%, 100% { box-shadow: 0 4px 16px rgba(0,0,0,0.5), 0 0 0 0 rgba(196,155,53,0); }
-    50% { box-shadow: 0 4px 16px rgba(0,0,0,0.5), 0 0 0 6px rgba(196,155,53,0.12); }
-}
-/* Mobile & tablette (écrans tactiles) : bouton compact (icône ronde) et déplaçable. */
-.radio-pill input { display: none; }
-.radio-pill span { background: rgba(255,255,255,0.55); border: 1px solid var(--soft-border); color: #666; padding: 5px 13px; border-radius: 20px; font-family: 'Cinzel', serif; font-size: 0.85rem; cursor: pointer; transition: var(--transition-smooth); display: inline-block; }
-.radio-pill input:checked + span { background: linear-gradient(135deg, var(--primary-hover), var(--primary-color)); color: white; border-color: var(--primary-color); box-shadow: 0 2px 8px rgba(122,40,40,0.3); }
-
-/* 2D Roll Animation */
-@keyframes rollAnim2D {
-    0%   { transform: rotate(0deg) scale(1); }
-    25%  { transform: rotate(-15deg) scale(1.1); }
-    50%  { transform: rotate(15deg) scale(1.15); }
-    75%  { transform: rotate(-10deg) scale(1.05); }
-    100% { transform: rotate(0deg) scale(1); }
-}
-
-/* Critiques et Avantages */
-
-/* =====================================================
-   CARTE DE RÉSULTAT DES JETS (jets.js) — LOT 4.1
-   Une seule carte pour tous les jets, sur le parchemin des toasts. Elle passe
-   au-dessus du grimoire (3200) et du scribe (3400), sous les fenêtres de
-   dialogue et les toasts. Critique : double filet d'or et bandeau doré ;
-   échec : encre de sang et parchemin fendu. Aucun émoji.
-   ===================================================== */
-/* Mode nuit */
-/* Téléphone : au-dessus de la barre de navigation basse */
-
-/* ============================================================
-   MODALS
-   ============================================================ */
-.modal-overlay {
-    position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
-    background: rgba(0,0,0,0.72);
-    backdrop-filter: blur(6px);
-    display: flex; justify-content: center; align-items: center;
-    z-index: 1000; overflow: hidden; perspective: 1500px;
-}
-.modal-box {
-    background: linear-gradient(158deg, var(--sheet-bg-color) 0%, rgba(238,226,196,1) 100%);
-    border: 1.5px solid rgba(122,40,40,0.38);
-    border-radius: var(--radius-lg); width: 90%; max-width: 600px; padding: 30px;
-    box-shadow: var(--shadow-lg), 0 0 0 1px rgba(196,155,53,0.06);
-    max-height: 90vh; overflow-y: auto;
-    animation: modalEntrance 0.28s cubic-bezier(0.2,0.8,0.2,1);
-    position: relative;
-}
-.modal-box::before {
-    content: '';
-    position: absolute; inset: 0;
-    background: var(--parchment-texture);
-    pointer-events: none; z-index: 0; border-radius: 12px;
-}
-.modal-box > * { position: relative; z-index: 1; }
-@keyframes modalEntrance {
-    from { opacity: 0; transform: scale(0.9) translateY(20px); }
-    to   { opacity: 1; transform: scale(1) translateY(0); }
-}
-.modal-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid rgba(122,40,40,0.25); margin-bottom: 15px; padding-bottom: 12px; }
-.modal-header h2 { font-family: 'Cinzel', serif; color: var(--primary-color); font-size: 1.5rem; margin: 0; letter-spacing: 0.03em; }
-.btn-close-modal { background: none; border: 1px solid var(--soft-border); font-size: 1.2rem; font-weight: bold; color: var(--primary-color); cursor: pointer; border-radius: 6px; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; transition: var(--transition-spring); }
-.btn-close-modal:hover { transform: rotate(90deg) scale(1.1); color: var(--primary-hover); background: rgba(122,40,40,0.08); border-color: var(--primary-color); }
-/* Flèches de réorganisation des onglets (gestionnaire de catégories) */
-
-/* Global search */
-@keyframes highlightFlash { 0% { background: rgba(230,126,34,0.5); box-shadow: 0 0 16px rgba(230,126,34,0.7); transform: scale(1.02); } 100% { background: transparent; box-shadow: none; transform: scale(1); } }
-@keyframes slideDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
-
-/* ============================================================
    GRIMOIRE / SCROLL
    ============================================================ */
 .spell-level-group { margin-bottom: 25px; }
 .spell-level-title { font-family: 'Cinzel', serif; color: var(--text-color); font-size: 1.4rem; border-bottom: 1px solid rgba(122,40,40,0.25); margin-bottom: 15px; padding-bottom: 5px; }
-/* ---- Grimoire : ouverture réaliste en LIVRE 3D ----
-   Couverture de cuir qui pivote (charnière à gauche) et révèle son dos
-   parchemin, puis deux pages de garde qui tournent, puis le contenu. */
-/* Voile d'ombrage porté par la couverture et les pages : c'est LUI qui donne le relief.
-   Il s'assombrit quand l'élément est à plat et s'efface quand il a fini de tourner. */
-/* Tranche du livre (épaisseur visible au niveau de la reliure) */
-/* État au repos (sécurité hors animation) : livre déjà ouvert */
-/* OUVERTURE : le livre se pose, la couverture bascule (lente au départ, elle "tombe" après
-   le point d'équilibre), les pages tournent en décalé, puis le contenu apparaît. */
-/* FERMETURE : les pages reviennent, puis la couverture se rabat et le livre s'éloigne */
-@keyframes gbook-in {
-    0%   { opacity: 0; transform: perspective(1800px) translateY(46px) translateZ(-220px) rotateX(20deg); }
-    62%  { opacity: 1; transform: perspective(1800px) translateY(-6px) translateZ(0) rotateX(-2deg); }
-    82%  { transform: perspective(1800px) translateY(2px) rotateX(0.6deg); }
-    100% { opacity: 1; transform: perspective(1800px) translateY(0) rotateX(0deg); }
-}
-@keyframes gbook-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: perspective(1800px) translateY(24px) translateZ(-140px) rotateX(12deg); } }
-/* Couverture rigide : elle se soulève, monte lentement jusqu'à l'aplomb, bascule, puis rebondit */
-@keyframes gcover-open {
-    0%   { transform: rotateY(0) translateZ(0); }
-    16%  { transform: rotateY(-12deg) translateZ(9px); }
-    58%  { transform: rotateY(-102deg) translateZ(9px); }
-    85%  { transform: rotateY(-170deg) translateZ(2px); }
-    94%  { transform: rotateY(-180deg) translateZ(0); }
-    100% { transform: rotateY(-178deg) translateZ(0); }
-}
-@keyframes gcover-close {
-    0%   { transform: rotateY(-178deg); }
-    20%  { transform: rotateY(-170deg) translateZ(3px); }
-    60%  { transform: rotateY(-74deg) translateZ(9px); }
-    92%  { transform: rotateY(-4deg) translateZ(0); }
-    100% { transform: rotateY(0); }
-}
-@keyframes gshade-open { 0% { opacity: 0.95; } 58% { opacity: 0.62; } 100% { opacity: 0; } }
-@keyframes gshade-close { 0% { opacity: 0; } 55% { opacity: 0.5; } 100% { opacity: 0.95; } }
-/* Page de papier : plus SOUPLE que la couverture — elle se cintre puis s'aplatit */
-@keyframes gpage-flip {
-    0%   { transform: rotateY(0) skewY(0deg); opacity: 1; }
-    45%  { transform: rotateY(-84deg) skewY(-2.5deg); opacity: 1; }
-    92%  { transform: rotateY(-170deg) skewY(1deg); opacity: 1; }
-    100% { transform: rotateY(-178deg) skewY(0deg); opacity: 0; }
-}
-@keyframes gpage-unflip { 0% { transform: rotateY(-178deg); opacity: 0; } 8% { opacity: 1; } 55% { transform: rotateY(-86deg) skewY(2deg); } 100% { transform: rotateY(0) skewY(0deg); opacity: 1; } }
-@keyframes gcontent-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-@keyframes gcontent-out { from { opacity: 1; } to { opacity: 0; } }
-
-/* ============================================================
-   JOURNAL (BOOK)
-   ============================================================ */
-/* ---------- Couverture du journal (ouverture / fermeture réalistes) ----------
-   La couverture pivote sur sa RELIURE (transform-origin sur l'arête gauche) dans une
-   scène en perspective. Un voile (.bc-shade) s'assombrit pendant la rotation : c'est
-   ce dégradé qui donne la sensation de volume et de vrai papier qui tourne. */
-/* Voile d'ombrage : opaque quand la couverture est à plat, transparent une fois ouverte */
-/* État au repos (hors animation) : le journal est ouvert, couverture rabattue à gauche */
-
-/* Épaisseur du livre : tranche visible à la reliure + ombre projetée au sol */
-/* Creux de reliure sur la page (le papier s'enfonce près du dos) */
-
-/* OUVERTURE — on ouvre VRAIMENT le livre :
-   1) il arrive fermé et se pose (rebond amorti, la caméra recule un peu)
-   2) la couverture est SOULEVÉE (elle décolle en Z), bascule lentement puis « tombe »
-      de l'autre côté après le point d'équilibre — comme une vraie couverture rigide
-   3) une page intérieure suit avec un léger retard (le papier est plus souple)
-   4) le contenu se révèle une fois le livre à plat */
-@keyframes bookSettle {
-    0%   { opacity: 0; transform: perspective(2400px) translateY(52px) translateZ(-260px) rotateX(22deg); }
-    62%  { opacity: 1; transform: perspective(2400px) translateY(-7px) translateZ(0) rotateX(-2.5deg); }
-    82%  { transform: perspective(2400px) translateY(2px) rotateX(0.8deg); }
-    100% { opacity: 1; transform: perspective(2400px) translateY(0) rotateX(0deg); }
-}
-@keyframes bookCoverOpen {
-    0%   { transform: rotateY(0deg) translateZ(0); }
-    18%  { transform: rotateY(-14deg) translateZ(8px); }    /* la couverture se soulève d'abord */
-    58%  { transform: rotateY(-104deg) translateZ(8px); }   /* montée lente jusqu'à la verticale */
-    84%  { transform: rotateY(-168deg) translateZ(2px); }   /* elle bascule et retombe vite */
-    93%  { transform: rotateY(-179deg) translateZ(0); }     /* petit rebond du carton */
-    100% { transform: rotateY(-176deg) translateZ(0); }
-}
-@keyframes bookShadeOpen { 0% { opacity: 0.95; } 58% { opacity: 0.62; } 100% { opacity: 0; } }
-@keyframes bookPageReveal { from { opacity: 0; transform: translateX(-6px); } to { opacity: 1; transform: none; } }
-
-/* FERMETURE : la couverture se relève, franchit l'aplomb et retombe à plat (clac), puis ça brûle */
-@keyframes bookCoverClose {
-    0%   { transform: rotateY(-176deg); }
-    22%  { transform: rotateY(-168deg) translateZ(3px); }
-    62%  { transform: rotateY(-72deg) translateZ(8px); }
-    92%  { transform: rotateY(-3deg) translateZ(0); }
-    100% { transform: rotateY(0deg); }
-}
-@keyframes bookShadeClose { 0% { opacity: 0; } 55% { opacity: 0.5; } 100% { opacity: 0.95; } }
-@keyframes bookPageHide { from { opacity: 1; } to { opacity: 0.2; } }   /* il brûle refermé */
-@keyframes burnBook { 0% { filter: sepia(0); transform: scale(1); opacity: 1; } 30% { filter: sepia(1) hue-rotate(-50deg) saturate(5); transform: scale(0.95); opacity: 1; } 70% { filter: sepia(1) hue-rotate(-50deg) saturate(10) brightness(0.3); transform: scale(0.8) translateY(-20px); opacity: 0.5; box-shadow: 0 0 120px 40px #e67e22; } 100% { filter: sepia(1) hue-rotate(-50deg) saturate(10) brightness(0); transform: scale(0.5) translateY(-100px); opacity: 0; box-shadow: none; } }
-
 /* ============================================================
    REST MODAL
    ============================================================ */
@@ -840,21 +556,8 @@ body.theme-dark .spell-slot-row.is-pacte { background: linear-gradient(158deg, r
 .auth-message { border-radius: 9px; padding: 11px 15px; font-size: 0.875rem; margin-bottom: 14px; line-height: 1.45; }
 .auth-message--error { background: #fef2f2; border: 1px solid #fca5a5; color: #991b1b; }
 .auth-message--success { background: #f0fdf4; border: 1px solid #86efac; color: #166534; }
-@keyframes spin { to { transform: rotate(360deg); } }
 #auth-user-display { font-size: 0.75rem; color: #999; text-align: center; padding: 2px 0 6px; font-style: italic; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 @media (max-width: 480px) { .auth-card { padding: 28px 20px 24px; margin: 12px; max-width: 100%; } }
-
-/* ============================================================
-   SKILL PROF BUTTONS
-   ============================================================ */
-@keyframes expertise-pulse {
-    0%,100% { box-shadow: 0 0 0 3px rgba(200,162,39,0.25), 0 2px 8px rgba(200,162,39,0.4); }
-    50%      { box-shadow: 0 0 0 5px rgba(200,162,39,0.15), 0 2px 14px rgba(200,162,39,0.65); }
-}
-
-/* ============================================================
-   PREPARED SPELLS
-   ============================================================ */
 
 /* ============================================================
    GLOBAL ANIMATIONS
@@ -863,10 +566,6 @@ body.theme-dark .spell-slot-row.is-pacte { background: linear-gradient(158deg, r
     from { opacity: 0; transform: translateY(-6px); }
     to   { opacity: 1; transform: translateY(0); }
 }
-
-/* ============================================================
-   TOGGLE LABEL
-   ============================================================ */
 
 /* ============================================================
    PRINT STYLES
@@ -918,7 +617,7 @@ body.theme-dark .spell-slot-row.is-pacte { background: linear-gradient(158deg, r
 /* Focus CLAVIER toujours visible, y compris sur les champs qui masquent l'outline par défaut
    (`outline:none` un peu partout) et les éléments rendus focusables par JS (.rollable). Le `!important`
    garantit qu'aucune règle spécifique ne le supprime. La souris ne déclenche pas `:focus-visible`. */
-a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, [tabindex]:focus-visible, [role="button"]:focus-visible, .tab-btn-strict:focus-visible, label.radio-pill:focus-within {
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, [tabindex]:focus-visible, [role="button"]:focus-visible, .tab-btn-strict:focus-visible {
     outline: 2px solid var(--accent-color) !important;
     outline-offset: 2px;
     border-radius: 4px;
@@ -934,12 +633,6 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 }
 
 /* ============================================================
-   ✦ BARRE DE POINTS DE VIE + SOIN / DÉGÂTS RAPIDES
-   ============================================================ */
-/* Pendant le glisser : le remplissage colle au doigt/à la souris (pas de transition différée) */
-@keyframes hpLowPulse { from { opacity: 0.82; } to { opacity: 1; } }
-
-/* ============================================================
    ✦ RESPONSIVE — TABLETTE & MOBILE
    ============================================================ */
 /* Empêche le lecteur musical fixe de masquer le bas de la fiche */
@@ -949,25 +642,15 @@ body { padding-bottom: 78px; }
     body { padding: 10px 8px 84px; }
     h1 { font-size: 1.9rem; }
     h1::before, h1::after { margin: 0 6px; }
-    .modal-box { padding: 20px 16px; width: 94%; }
-    .modal-header h2 { font-size: 1.25rem; }
-    /* Boutons d'en-tête flottants plus compacts */
     /* ---- Plateau de dés compact sur mobile : ancré en bas de l'écran, jamais plus
        grand que la fenêtre (le « top » posé en JS suivait le bouton et pouvait
        pousser un panneau de 80vh hors écran). ---- */
-    .radio-pill span { padding: 4px 10px; font-size: 0.78rem; }
     /* Sur la fiche mobile, le plateau se pose au-dessus de la barre de navigation basse */
 }
 
 @media (max-width: 480px) {
     h1 { font-size: 1.55rem; letter-spacing: 0.02em; }
-    .new-char-box { flex-direction: column; }
-    .modal-box { padding: 16px 12px; }   /* garde juste l'icône 🏠 */
-}
-
-/* Cibles tactiles plus confortables sur écrans tactiles */
-@media (hover: none) and (pointer: coarse) {
-    .btn-close-modal { width: 38px; height: 38px; }
+    .new-char-box { flex-direction: column; }   /* garde juste l'icône 🏠 */
 }
 
 /* ============================================================
@@ -1013,63 +696,18 @@ body.theme-dark .item-details,
 body.theme-dark .item-details span { color: #c2b094; }
 body.theme-dark .item-card-header h4 { color: #e8b84a; }
 /* Modales sombres */
-body.theme-dark .modal-box {
-    background: linear-gradient(158deg, #221b15 0%, #2a211a 100%);
-    border-color: rgba(196,155,53,0.26);
-}
 /* Plateau de dés sombre */
-body.theme-dark .radio-pill span { background: rgba(255,255,255,0.06); color: #c2b094; }
-/* Petit halo lunaire sur l'en-tête en mode nuit */
-
 /* — Lisibilité des menus / panneaux / onglets en mode nuit — */
 /* Onglets (mode onglets, mode personnalisé, sac à dos, attaques) */
 body.theme-dark .tab-btn-strict { color: #ecdcb4; }
 body.theme-dark .tab-btn-strict:hover { color: #fff3d4; background: rgba(196,155,53,0.14); }
 body.theme-dark .tab-btn-strict.active { color: #ffe9ad; text-shadow: 0 1px 2px rgba(0,0,0,0.5); }
-/* Onglets éditables du gestionnaire (Mode Perso) : champ-nom toujours lisible */
-
-/* Gestionnaire de disposition (mode personnalisé) */
-
 /* Emplacements de sorts & infos */
 body.theme-dark .spell-slot-empty { color: #cbb892; background: rgba(255,255,255,0.05); border-color: rgba(196,155,53,0.3); }
 
 /* ============================================================
-   ✦ DÉS — VRAIE ANIMATION DE ROULEMENT 3D
-   ============================================================ */
-@keyframes diceTumble3D {
-    0%   { transform: rotateX(0deg) rotateY(0deg) rotateZ(0deg); }
-    100% { transform: rotateX(360deg) rotateY(270deg) rotateZ(180deg); }
-}
-@keyframes diceSettle {
-    0%   { transform: scale(1.35) rotateX(55deg) rotateZ(14deg); opacity: 0.35; }
-    55%  { transform: scale(0.9) rotateX(-10deg) rotateZ(-4deg); opacity: 1; }
-    100% { transform: scale(1) rotateX(0deg) rotateZ(0deg); }
-}
-
-/* ============================================================
-   ✦ ONGLET « GÉNÉRAL » — HIÉRARCHIE VISUELLE STRUCTURÉE
-   ============================================================ */
-/* Grille 6 colonnes : 3 mini-stats en tête, caractéristiques pleines,
-   puis bloc inférieur en 2 colonnes équilibrées.
-   La spécificité #layout-tabs-container #tab-strict-gen prime sur la règle .tab-content. */
-/* Ligne 1 — les trois indicateurs rapides côte à côte */
-/* Cœur de la fiche — pleine largeur */
-/* Bloc inférieur — deux colonnes alignées */
-
-/* Tablette : mini-stats sur 2 lignes, le reste pleine largeur */
-/* Mobile : une seule colonne */
-
-/* ============================================================
-   ✦ PLATEAU DE DÉS 3D (overlay dice-box, fond transparent)
-   ============================================================ */
-
-/* ============================================================
    ✦ CORRECTIFS MODE NUIT (capacités, bourse, menu, livre, grimoire)
    ============================================================ */
-
-/* Bourse — encart « Taux » + tableau */
-
-/* Journal (livre) */
 
 /* Grimoire (parchemin déroulant) */
 body.theme-dark .spell-level-title { color: #d9c39a; border-bottom-color: rgba(196,155,53,0.3); }
@@ -1079,38 +717,6 @@ body.theme-dark .spell-level-title { color: #d9c39a; border-bottom-color: rgba(1
    ============================================================ */
 .macro-pill .macro-btn { transition: background 0.18s ease; }
 .macro-pill .macro-btn:hover { transform: none; text-shadow: none; }
-
-/* ============================================================
-   ✦ LIVRE — OUVERTURE / FERMETURE / TOURNER DE PAGE PLUS RÉALISTES
-   ============================================================ */
-
-/* Ouverture : la couverture pivote depuis la reliure */
-@keyframes bookOpenReal {
-    0%   { transform: rotateY(-105deg) scale(0.86); opacity: 0; }
-    45%  { opacity: 1; }
-    70%  { transform: rotateY(8deg) scale(1.01); }
-    100% { transform: rotateY(0deg) scale(1); opacity: 1; }
-}
-
-/* Tourner de page : la nouvelle page se rabat depuis la reliure */
-@keyframes pageFlipIn {
-    0%   { transform: rotateY(-88deg); opacity: 0; filter: brightness(0.7); }
-    60%  { opacity: 1; }
-    100% { transform: rotateY(0deg); opacity: 1; filter: brightness(1); }
-}
-
-/* Combustion : charbon + braises + effritement, plus réaliste */
-@keyframes burnBookReal {
-    0%   { filter: none; transform: scale(1) rotate(0deg); opacity: 1; box-shadow: 20px 20px 60px rgba(0,0,0,0.85); }
-    20%  { filter: sepia(0.5) saturate(1.8) brightness(0.97); box-shadow: 0 10px 70px 12px rgba(230,110,30,0.55); }
-    50%  { filter: sepia(1) hue-rotate(-22deg) saturate(4) brightness(0.55); transform: scale(0.98) rotate(-1.2deg) translateY(-6px); box-shadow: 0 0 130px 34px rgba(235,120,30,0.8), inset 0 0 90px rgba(0,0,0,0.7); }
-    78%  { filter: sepia(1) hue-rotate(-28deg) saturate(6) brightness(0.22); transform: scale(0.9) rotate(1.5deg) translateY(-26px); opacity: 0.55; box-shadow: 0 0 150px 52px rgba(205,70,12,0.6); }
-    100% { filter: brightness(0); transform: scale(0.68) rotate(-2deg) translateY(-130px); opacity: 0; box-shadow: none; }
-}
-
-/* ============================================================
-   ✦ SÉLECTEUR DE THÈME DES DÉS 3D
-   ============================================================ */
 
 /* ============================================================
    ✦ MODE NUIT — ZONES D'ÉCRITURE (éditeurs Quill du livre & notes)
@@ -1126,30 +732,6 @@ body.theme-dark #edit-journal-title,
 body.theme-dark #new-journal-title { background: rgba(255,255,255,0.05); color: var(--text-color); }
 
 /* ============================================================
-   ✦ LIVRE EN FEU — VRAIE SIMULATION DE FLAMMES DYNAMIQUES
-   ============================================================ */
-@keyframes flamesLife { 0% { opacity: 0; } 18% { opacity: 1; } 80% { opacity: 1; } 100% { opacity: 0; } }
-
-/* Lueur globale du brasier */
-@keyframes emberGlow { from { opacity: 0.7; transform: scale(0.98); } to { opacity: 1; transform: scale(1.03); } }
-
-/* Langues de feu individuelles */
-@keyframes flameDance {
-    0%   { transform: scaleY(1)    scaleX(1)    skewX(-6deg) translateX(0);    opacity: 0.85; }
-    35%  { transform: scaleY(1.22) scaleX(0.9)  skewX(4deg)  translateX(-2px); opacity: 1;    }
-    70%  { transform: scaleY(0.92) scaleX(1.1)  skewX(-3deg) translateX(2px);  opacity: 0.9;  }
-    100% { transform: scaleY(1.32) scaleX(0.86) skewX(6deg)  translateX(0);    opacity: 1;    }
-}
-/* Braises qui montent */
-@keyframes emberRise {
-    0%   { opacity: 0; transform: translateY(0) scale(1); }
-    20%  { opacity: 1; }
-    100% { opacity: 0; transform: translateY(-160px) translateX(20px) scale(0.3); }
-}
-
-/* (Styles de l'Atelier de dés retirés le 14 juil. 2026 — la fonctionnalité avait été supprimée le 13 juil.) */
-
-/* ============================================================
    ✦ MODE NUIT — FILET DE SÉCURITÉ (derniers fonds/textes clairs)
    ============================================================ */
 /* Éditeurs de texte riche Quill (journal & description de sort) :
@@ -1157,11 +739,6 @@ body.theme-dark #new-journal-title { background: rgba(255,255,255,0.05); color: 
 body.theme-dark #new-journal-content,
 body.theme-dark #new-spell-desc { background: #241c16 !important; border-color: rgba(196,155,53,0.3) !important; }
 
-/* Modale de repos */
-
-/* Bourse : table des taux dépliable */
-
-/* Champs de paiement / divers translucides à fort alpha restants */
 /* ============================================================
    COMPOSANTES DE SORT (V / S / M) — cases à cocher du formulaire
    ============================================================ */
@@ -1207,7 +784,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     }
     /* Les flous d'arrière-plan (backdrop-filter) sont parmi les effets les plus
        coûteux sur GPU mobile — les fonds sont déjà quasi opaques, on les coupe. */
-    .modal-overlay, .auth-fullscreen { backdrop-filter: none; }
+    .auth-fullscreen { backdrop-filter: none; }
     /* Pas de souris = pas d'effets de survol : évite les « sauts » et repeints au toucher */
     .spell-slot-row:hover, .prof-bonus-box:hover { transform: none; }
 }
@@ -1225,8 +802,6 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .pw-eye:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 1px; opacity: 1; }
 body.theme-dark .pw-eye:hover { background: rgba(255,255,255,0.1); }
 
-/* ---------- Notes rapides (plusieurs par personnage) ---------- */
-
 /* ---------- Accueil : barre de tri + actions sur les personnages ---------- */
 .char-actions { display: flex; gap: 4px; padding-right: 6px; flex-shrink: 0; }
 .char-act {
@@ -1241,12 +816,6 @@ body.theme-dark .char-act { background: rgba(255,255,255,0.08); }
     .char-act { padding: 6px 8px; }   /* cibles tactiles un peu plus larges */
 }
 
-/* ---------- Compagnons : en-tête, PV, caracs, attaques ---------- */
-
-/* ---------- Sous-sections (Quêtes / PNJ) ---------- */
-
-/* Quête terminée : cochée et estompée */
-
 /* ============================================================
    ✦ ANTI-CHEVAUCHEMENT — un mot trop long ne doit jamais
    recouvrir ses voisins ni déborder de son module.
@@ -1255,33 +824,23 @@ body.theme-dark .char-act { background: rgba(255,255,255,0.08); }
    2) le `min-width:auto` des enfants flex/grid, qui empêche un élément
       de se réduire sous la largeur de son contenu → remis à 0.
    ============================================================ */
-#app-screen, #home-screen, .modal-overlay { overflow-wrap: break-word; }
+#app-screen, #home-screen { overflow-wrap: break-word; }
 
 /* Les conteneurs souples peuvent enfin rétrécir au lieu de pousser leurs voisins. */
 .item-card { min-width: 0; }
-
-/* Les libellés et titres se coupent proprement plutôt que de dépasser. */
 
 /* Rangées d'actions : elles s'enroulent au lieu de déborder sur petite largeur. */
 .qa-row { flex-wrap: wrap; }
 .qa-row > * { min-width: 0; }
 
-/* Les tableaux larges défilent dans leur propre cadre, sans élargir la page. */
-
 /* Filet global : aucun module ne peut provoquer de défilement horizontal de la page. */
 body { overflow-x: hidden; }
-
-/* ---------- Sac à dos : recherche, tri, objets équipés ---------- */
 
 /* ============================================================
    ✦ ACCUEIL — refonte
    Objectif : une seule action évidente par carte (ouvrir), le reste
    replié derrière un menu « ⋯ ». Ouvrir = 1 clic, toute autre action = 2.
    ============================================================ */
-
-/* --- En-tête de section : titre à gauche, tri à droite --- */
-
-/* --- Liste --- */
 
 /* --- Carte personnage : toute la carte est cliquable --- */
 .char-name {
@@ -1322,8 +881,6 @@ body { overflow-x: hidden; }
 .char-menu-item:hover { background: rgba(122,40,40,0.09); color: var(--primary-color); }
 .char-menu-item.is-danger:hover { background: rgba(231,76,60,0.12); color: #c0392b; }
 
-/* --- Bouton de création : une seule action, pleine largeur --- */
-
 /* --- Mode nuit --- */
 body.theme-dark .char-name { color: var(--text-color); }   /* plus sourd que le nom : la hiérarchie reste lisible */
 body.theme-dark .char-menu-pop { background: #2a2118; border-color: rgba(196,155,53,0.3); }
@@ -1337,24 +894,9 @@ body.theme-dark .char-act:hover:not(:disabled) { background: rgba(255,255,255,0.
     .char-act { padding: 9px 10px; }
 }
 
-/* Carte dont le menu est ouvert : elle passe au-dessus des cartes suivantes,
-   sinon le menu déroulant se retrouve masqué par la carte du dessous. */
-
-/* ============================================================
-   ✦ MONTÉE DE NIVEAU — bouton intégré + célébration
-   ============================================================ */
-
-/* --- Chevron doré ancré dans le champ Niveau (respecte la grille) --- */
-
 /* ===== Classe : la roue qui ouvre le multiclassage =====
    Même geste que le ▲ du niveau, au même endroit du champ. La pastille ⚔
    n'apparaît que si le héros porte réellement plusieurs classes. */
-
-/* Le champ pulse en or juste après la montée */
-@keyframes levelFieldFlash {
-    0%   { box-shadow: 0 0 0 0 rgba(196,155,53,0.7); }
-    100% { box-shadow: 0 0 0 14px rgba(196,155,53,0); }
-}
 
 /* --- Célébration plein écran : cadre, boutons et couleurs du modèle commun --- */
 #levelup-fx {
@@ -1362,7 +904,6 @@ body.theme-dark .char-act:hover:not(:disabled) { background: rgba(255,255,255,0.
     display: flex; background: rgba(12,8,5,.78); animation: fadeIn .3s ease; cursor: pointer;
 }
 #levelup-fx.is-closing { animation: fadeIn .3s ease reverse; }
-body:has(#levelup-fx) #pj-resume { display: none; }
 .lvfx-card {
     margin: auto; width: 100%; max-width: 30rem; padding: 2rem 2.2rem 1.8rem; cursor: default;
     display: flex; flex-direction: column; align-items: center; gap: .7rem; text-align: center;
@@ -1475,8 +1016,6 @@ body.theme-dark #rules-search { background: #2a2118; }
 #app-toast-undo .undo-label { min-width: 0; overflow-wrap: break-word; }
 #app-toast-undo .undo-btn { flex: 0 0 auto; }
 
-/* ---------- Sélecteur d'édition (page Règles) ---------- */
-
 /* ---------- Autocomplétion SRD ---------- */
 /* Positionnée en `fixed` sur le body : les formulaires vivent dans des modales
    qui rogneraient une liste en absolute. */
@@ -1504,8 +1043,6 @@ body.theme-dark .srd-auto-sub { color: #b6a484; }
 /* =====================================================
    Page Règles — filtres, vue tableau, table de progression
    ===================================================== */
-
-/* Vue tableau : la liste prend toute la largeur, la fiche passe dessous. */
 
 /* Badge « perso » et liens croisés dans les fiches */
 .rw-perso {
@@ -1692,20 +1229,6 @@ body.theme-dark .gear-tools button:hover { background: rgba(255,255,255,0.08); c
     .gear-drow > span { flex: none; }
 }
 
-/* =====================================================
-   Centre d'aide
-   ===================================================== */
-
-/* =====================================================
-   Grimoire — onglets par niveau, recherche, sorts dépliants
-   ===================================================== */
-
-/* =====================================================================
-   MODULE MAGIE — grimoire relié, emplacements, caractéristiques.
-   Parchemin, cuir et cire sont peints en CSS : aucune image.
-   Tout est porté par #widget-magic ou #spell-form-modal — `.book`,
-   `.settings` et `.prep` existent déjà ailleurs dans cette feuille.
-   ===================================================================== */
 /* =====================================================================
    MODULE MAGIE — un seul module, trois blocs verticaux :
      1. Grimoire  ·  2. Emplacements de sorts  ·  3. Caractéristiques
@@ -1716,32 +1239,14 @@ body.theme-dark .gear-tools button:hover { background: rgba(255,255,255,0.08); c
    ===================================================================== */
 :root{
   --leather-1:#2a1a11; --leather-2:#3d2718; --leather-3:#17100a;
-  --gold:#c9a227; --gold-hi:#f0d98a; --gold-lo:#7d611a;
-  --parch-1:#f6ead0; --parch-2:#ecdcb8; --parch-3:#ddc999;
-  --ink:#3a2b1a; --ink-soft:#7a6444; --ink-faint:#a08a66;
-  --wax:#932222; --wax-hi:#c9412f; --wax-lo:#5d1212;
-  --red:#7A2828; --red-hi:#9c3333;
-  --radius:14px;
+  --gold:#c9a227; --gold-hi:#f0d98a;
   --shadow-deep:0 18px 46px rgba(0,0,0,.55);
 }
 /* =====================================================================
    1. LE GRIMOIRE
    ===================================================================== */
-/* --- couverture : cuir sombre, coins dorés, fermoir --- */
-@keyframes pulseHint{0%,100%{opacity:.45}50%{opacity:1}}
-/* --- double page --- */
-/* bords brûlés + vignettage */
-/* ---------- Sommaire — page de gauche ---------- */
-/* réglages exposés */
-/* ---------- Sommaire — page de droite : les niveaux ---------- */
-/* ---------- Folio de niveau ---------- */
 /* ---------- Carte-sortilège ---------- */
 /* sceau de cire */
-@keyframes sealBreathe{
-  0%,100%{border-radius:47% 53% 52% 48% / 50% 47% 53% 50%;transform:rotate(-2deg)}
-  50%{border-radius:52% 48% 47% 53% / 48% 52% 48% 52%;transform:rotate(2deg)}
-}
-@keyframes sealStamp{0%{transform:scale(1.5) rotate(-12deg);opacity:.5}60%{transform:scale(.9) rotate(3deg)}100%{transform:none}}
 #spell-form-modal .scribe{
   width:min(600px,100%);max-height:min(88vh,860px);overflow:auto;border-radius:14px;
   background:
@@ -1787,33 +1292,11 @@ body.theme-dark .gear-tools button:hover { background: rgba(255,255,255,0.08); c
 #spell-form-modal .editor blockquote{margin:7px 0;padding:4px 11px;border-left:3px solid rgba(201,162,39,.5);
   font-style:italic;color:#c9b58d}
 
-/* Le livre s'adapte à la largeur de SON conteneur, pas à celle de l'écran :
-   posé dans une colonne étroite de la disposition classique, il se replie en
-   page unique au lieu de réduire la double page à 107 px. */
-
 /* =====================================================================
    MODULE MAGIE — couverture fermée, surcouche du livre, et les deux thèmes.
    Le module suit la fiche (parchemin le jour, cuir la nuit) ; les PAGES du
    grimoire restent parchemin dans les deux : un livre reste un livre.
    ===================================================================== */
-:root{
-  --mg-title:#7A2828; --mg-muted:#8a7a64; --mg-line:rgba(122,40,40,.18);
-  --mg-panel:rgba(255,255,255,.5); --mg-panel-bd:rgba(122,40,40,.25);
-  --mg-btn-fg:#7A2828; --mg-btn-bg:rgba(255,255,255,.55); --mg-btn-bd:rgba(122,40,40,.3);
-}
-body.theme-dark{
-  --mg-title:#c9a227; --mg-muted:#b6a484; --mg-line:rgba(201,162,39,.2);
-  --mg-panel:rgba(255,255,255,.05); --mg-panel-bd:rgba(201,162,39,.24);
-  --mg-btn-fg:#c9a227; --mg-btn-bg:rgba(255,255,255,.06); --mg-btn-bd:rgba(201,162,39,.32);
-}
-
-/* ---------- La couverture fermée, posée dans le module ---------- */
-
-/* ---------- La surcouche : le livre par-dessus la fiche ---------- */
-@keyframes grimOpen{from{opacity:0;transform:scale(.95) rotateX(6deg)}to{opacity:1;transform:none}}
-/* Un livre garde sa forme : même avec un sort de trois lignes, la double page
-   ne se rétracte pas en bandeau. Sur téléphone, les pages s'empilent et cette
-   hauteur plancher n'aurait aucun sens — elle reste donc au grand écran. */
 
 /* ---------------------------------------------------------------------
    La fenêtre d'inscription suit le thème de la fiche : parchemin et encre
@@ -1860,15 +1343,6 @@ body:not(.theme-dark) #spell-form-modal .toolbar button:hover{
    quand la fiche passe en mode nuit, au lieu de rester un rectangle blanc.
    ===================================================================== */
 
-/* ---- Boutons : jamais blancs, toujours à l'encre du livre ---- */
-/* Rituel : se lance sans emplacement, le grimoire le signale d'un coup d'oeil. */
-
-/* ---- Un sort par page : la carte occupe la page ---- */
-
-/* ---- Sorts épinglés ---- */
-
-/* ---- Les caractéristiques magiques, posées sur la page ---- */
-
 /* ---- La fenêtre d'inscription passe au-dessus du livre ---- */
 #spell-form-modal{z-index:3400 !important}
 
@@ -1877,9 +1351,6 @@ body:not(.theme-dark) #spell-form-modal .toolbar button:hover{
    et sélecteur d'armes standard. Tout passe par les variables de la fiche,
    donc les deux thèmes suivent sans règle dédiée.
    ===================================================================== */
-/* En thème sombre, le rouge de la fiche devient illisible : l'or prend le relais,
-   exactement comme pour les noms d'armes et les titres de section. */
-
 /* Propriétés : une étiquette calme, en bas de casse, qui ne vole pas la
    vedette au nom de l'arme. */
 .gear-tag.is-prop {
@@ -1892,24 +1363,6 @@ body.theme-dark .gear-tag.is-prop { background: rgba(255,255,255,.07); color: #b
 /* Valeur calculée : un liseré doré rappelle qu'on ne l'a pas saisie. */
 .gear-chip.is-auto { border-color: rgba(196,155,53,.35); }
 
-/* Barre d'options : cachée par défaut, un clic la déplie sous la ligne. */
-
-/* Sélecteur d'armes standard, dans le formulaire de l'arme. */
-/* Pas de `position:sticky` ici : l'en-tête devrait alors être opaque, et
-   aucune couleur de fond ne convient à la fois au parchemin et au cuir. */
-
-/* =====================================================================
-   GRIMOIRE : lancer un sort depuis sa page, et la concentration.
-   Les boutons prennent l'encre du livre (jetons --pg-*), jamais du blanc.
-   ===================================================================== */
-
-/* ============================================================
-   Exporter / importer une fiche (sheet-io.js)
-   Mêmes jetons que le reste : lisible en clair comme en sombre,
-   aucun bouton blanc. Tout se passe dans le navigateur — l'écran
-   le dit, parce que c'est la première question qu'on se pose en
-   déposant un fichier quelque part.
-   ============================================================ */
 /* ============================================================
    Pages légales (legal.js)
    Un écran à part, dans le style du site. Les trous que l'éditeur
@@ -1926,155 +1379,6 @@ body.theme-dark .gear-tag.is-prop { background: rgba(255,255,255,.07); color: #b
 }
 .legal-foot-sep { opacity: 0.35; font-size: 0.74rem; }
 
-/* ============================================================
-   Page tarifs (pricing.js)
-   Même cadre parchemin que l'accueil, les Règles et les pages
-   légales. Le gratuit passe en premier : c'est la promesse du
-   site, pas une note de bas de page.
-   ============================================================ */
-
-/* --- Ce qui reste gratuit --- */
-
-/* --- Les articles --- */
-
-/* --- La confirmation d'achat, avec ses deux cases obligatoires --- */
-
-/* =====================================================================
-   CRÉATION D'ARME — parcours rapide (recherche → arme prête → fiche)
-   Maquette Claude Design, variante « modale » (1d).
-   Rien n'est peint en dur : tout passe par les variables de thème, pour
-   que l'écran tienne dans les 11 thèmes du site.
-   ===================================================================== */
-
-/* ---------- Recherche ---------- */
-
-/* ---------- Arme prête ---------- */
-/* 32 px et non 46 px : sur un portable de 768 px de haut, les chiffres de la
-   maquette poussaient l'interrupteur magique sous la ligne de flottaison. */
-
-/* ---------- Bloc magique ---------- */
-
-/* ---------- Pied d'actions ---------- */
-
-/* ---------- Mobile ---------- */
-
-/* =====================================================================
-   CRÉATION D'ARME DE ZÉRO — les 21 champs, rangés
-   Maquette Claude Design, planche E, en UNE colonne : la modale fait
-   600 px, deux colonnes y donneraient 280 px chacune — et une seule
-   colonne rend l'ordre de tabulation conforme à la numérotation.
-   ===================================================================== */
-
-/* ---------- Groupes numérotés ---------- */
-
-/* ---------- Un champ = une étiquette VISIBLE + son entrée ----------
-   L'ancien formulaire n'avait que des placeholders : dès qu'on tapait,
-   l'intitulé disparaissait et plus rien ne disait ce qu'on remplissait. */
-
-/* ---------- Replis, avec le prix annoncé ----------
-   « Objet magique · 6 champs » dit d'avance ce que coûte l'ouverture,
-   ce qu'un chevron nu ne dit pas. */
-
-/* ---------- Propriétés : pastilles + saisie libre ----------
-   Les pastilles n'écrivent que dans #new-atk-props. Une seule source de
-   vérité : l'enregistrement, l'édition et le calcul ne changent pas. */
-
-/* ---------- Aperçu vivant ---------- */
-
-/* `atkSyncMode` masque les lignes inutiles avec l'attribut `hidden`. Mes
-   `display:flex` ci-dessus le battaient en spécificité : le bloc « saisie
-   manuelle » et le bloc « jet de sauvegarde » restaient donc affichés en
-   permanence, et « Bonus au toucher » apparaissait deux fois. */
-
-/* =====================================================================
-   ARMES MAGIQUES — particules, listes répétables, widget de capacités
-   ===================================================================== */
-
-/* ---------- Listes répétables dans le formulaire ---------- */
-
-/* ---------- Particules : discrètes, et coupées si on préfère le calme ---------- */
-@keyframes atkSpark {
-    0%   { transform: translateY(0) scale(.6); opacity: 0; }
-    12%  { opacity: .5; }
-    55%  { opacity: .28; }
-    100% { transform: translateY(-30px) scale(1); opacity: 0; }
-}
-/* Une animation permanente ne s'impose à personne. */
-
-/* ---------- Widget d'utilisation des capacités ---------- */
-
-/* =====================================================================
-   ARMES MAGIQUES — version accentuée
-   Ces règles viennent APRÈS le premier bloc et le remplacent là où elles
-   se recouvrent : particules plus nombreuses et plus vives, voile de
-   lueur qui balaie la ligne, halo sur le nom et sur le cadre.
-   ===================================================================== */
-
-/* ---------- Cadre et fond ---------- */
-
-/* ---------- Voile de lueur, lent, qui traverse la ligne ---------- */
-@keyframes atkShimmer {
-    0%, 100% { transform: translateX(-140%); opacity: 0; }
-    35%      { opacity: .85; }
-    65%      { opacity: .85; }
-    100%     { transform: translateX(320%); }
-}
-
-/* ---------- Particules : plus nombreuses, plus vives, tailles variées ---------- */
-@keyframes atkSpark {
-    0%   { transform: translateY(0) translateX(0) scale(.4); opacity: 0; }
-    10%  { opacity: .95; }
-    50%  { transform: translateY(-22px) translateX(5px) scale(1); opacity: .8; }
-    100% { transform: translateY(-46px) translateX(-4px) scale(.35); opacity: 0; }
-}
-
-/* ---------- Le nom porte le halo ---------- */
-@keyframes atkNameGlow {
-    0%, 100% { text-shadow: 0 0 7px color-mix(in srgb, var(--accent-color) 38%, transparent); }
-    50%      { text-shadow: 0 0 14px color-mix(in srgb, var(--accent-color) 78%, transparent); }
-}
-
-/* Rien de tout cela ne s'impose à qui préfère le calme. */
-
-/* =====================================================================
-   MENU ⚙ — rangé en groupes étiquetés
-   ===================================================================== */
-
-/* =====================================================================
-   LA CRÉATION D'UNE ARME MAGIQUE
-   Activer l'interrupteur « magique » ne doit pas seulement révéler des
-   champs : ça doit se voir. La modale entière s'éveille — voile de
-   lumière, particules qui montent, halo sur les cartes.
-   ===================================================================== */
-
-/* ---------- L'éveil de la modale ---------- */
-
-/* Nappe de particules qui traverse toute la modale */
-@keyframes atkMote {
-    0%   { transform: translateY(0) translateX(0) scale(.3); opacity: 0; }
-    8%   { opacity: .9; }
-    50%  { transform: translateY(-46vh) translateX(14px) scale(1); opacity: .55; }
-    100% { transform: translateY(-92vh) translateX(-10px) scale(.25); opacity: 0; }
-}
-
-/* ---------- L'onde au moment précis où on bascule l'interrupteur ---------- */
-@keyframes atkBurst {
-    0%   { transform: translate(-50%,-50%) scale(0);  opacity: .95; border-width: 3px; }
-    100% { transform: translate(-50%,-50%) scale(26); opacity: 0;   border-width: .5px; }
-}
-
-/* ---------- Le bloc magique s'allume au lieu d'apparaître ---------- */
-@keyframes atkMagicIn {
-    0%   { opacity: 0; transform: translateY(-8px) scale(.985); box-shadow: 0 0 0 transparent; }
-    60%  { box-shadow: 0 0 34px color-mix(in srgb, var(--accent-color) 42%, transparent); }
-    100% { opacity: 1; transform: none; }
-}
-
-/* Les deux cartes de chiffres prennent le halo dès que l'objet est magique */
-/* L'interrupteur lui-même, une fois armé */
-
-/* Le repli « Objet magique » du formulaire complet s'éveille aussi */
-
 /* =====================================================================
    PASSE PREMIUM — couche partagée
    Le squelette des modules était déjà soigné : dégradé, ombres, liseré
@@ -2082,19 +1386,6 @@ body.theme-dark .gear-tag.is-prop { background: rgba(255,255,255,.07); color: #b
    traitement de ce qui vit DANS les modules. Cette couche vient après,
    ne réécrit rien, et profite à tous les modules d'un coup.
    ===================================================================== */
-
-/* ---------- Le module : grain de parchemin et fleuron d'angle ---------- */
-
-/* Un filet doré en tête, qui s'allume au survol : le module respire. */
-
-/* ---------- L'en-tête : le titre prend un halo discret ---------- */
-
-/* ---------- Les cases à cocher deviennent des pastilles ----------
-   « Maîtrises & Outils » alignait des cases système nues, sans identité :
-   c'était le bloc le plus brut de la fiche. Même vocabulaire visuel que
-   les propriétés d'arme, pour que la fiche parle d'une seule voix. */
-
-/* ---------- États vides : une invitation, pas un trou ---------- */
 
 /* ---------- Boutons « Ajouter » : dorés, pas gris ---------- */
 [class*="btn-add"] {
@@ -2107,8 +1398,6 @@ body.theme-dark .gear-tag.is-prop { background: rgba(255,255,255,.07); color: #b
     box-shadow: 0 0 14px color-mix(in srgb, var(--accent-color) 32%, transparent);
 }
 [class*="btn-add"]:active { transform: scale(.97); }
-
-/* ---------- Le mode nuit gagne en profondeur ---------- */
 
 /* =====================================================================
    PASSE PREMIUM GÉNÉRALE — texture, brillance dorée, bords adoucis
@@ -2123,9 +1412,6 @@ body.theme-dark .gear-tag.is-prop { background: rgba(255,255,255,.07); color: #b
    vite une interface, et il suffit de toucher les jetons. */
 :root {
     --radius-sm: 11px;
-    --radius-md: 17px;
-    --radius-lg: 24px;
-    --radius: 19px;
     /* Le grain de parchemin, en SVG inline : aucune requête réseau,
        aucun fichier à servir, et ça survit au mode hors ligne. */
     --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E");
@@ -2142,17 +1428,17 @@ body:not(.at-zero-hp)::after {
 body.theme-dark:not(.at-zero-hp)::after { opacity: .075; mix-blend-mode: overlay; }
 #app-screen, #home-screen, #rules-screen, #legal-screen { position: relative; z-index: 1; }
 
-.modal-box, .item-card {
+.item-card {
     background-image: var(--grain);
     background-blend-mode: multiply;
     background-size: 140px 140px;
 }
-body.theme-dark .modal-box, body.theme-dark .item-card { background-blend-mode: soft-light; }
+body.theme-dark .item-card { background-blend-mode: soft-light; }
 
 /* ---------- 3. La brillance dorée sur les bords ----------
    Un liseré doré très fin, doublé d'un reflet interne : c'est ce qui
    donne l'impression de métal poli plutôt que de carton. */
-.modal-box, .item-card {
+.item-card {
     border-color: color-mix(in srgb, var(--accent-color) 28%, var(--soft-border));
     box-shadow:
         var(--shadow-sm),
@@ -2168,8 +1454,6 @@ body.theme-dark .modal-box, body.theme-dark .item-card { background-blend-mode: 
         inset 0 -1px 0 color-mix(in srgb, var(--accent-color) 34%, transparent),
         0 0 22px color-mix(in srgb, var(--accent-color) 16%, transparent);
 }
-
-/* Le reflet qui glisse sur le haut du module au survol */
 
 /* ---------- 4. Champs, boutons, pastilles : mêmes bords, même reflet ---------- */
 input[type="text"], input[type="number"], input[type="email"], input[type="password"], select, textarea, .btn, .gear-chip, .gear-go {
@@ -2194,11 +1478,6 @@ input[type="password"]:focus, select:focus, textarea:focus {
 /* =====================================================================
    LES MODULES QUI MANQUAIENT DE SOIN
    ===================================================================== */
-
-/* ---------- Sous-titres de section (Quêtes, PNJ…) : 6 règles avant ---------- */
-
-/* ---------- Quêtes, PNJ, Notes : la carte partagée (qnote) ---------- */
-/* Une quête faite se raye et s'efface, elle ne disparaît pas. */
 
 /* ---------- Bourse : les pièces prennent leur couleur de métal ---------- */
 .coin-box {
@@ -2279,11 +1558,9 @@ input[type="password"]:focus, select:focus, textarea:focus {
 }
 .item-card:hover { transform: translateY(-1px); }
 
-/* ---------- Compagnons : déjà bien couvert, on ne fait qu'accorder ---------- */
-
 /* ---------- Impression : ni texture, ni brillance, ni ombre ---------- */
 @media print {
-    .modal-box, .item-card {
+    .item-card {
         background-image: none !important; box-shadow: none !important;
     }
     .coin-box { box-shadow: none !important; }
@@ -2324,8 +1601,6 @@ input[type="password"]:focus, select:focus, textarea:focus {
 .gear-go {
     padding: 6px 12px; font-weight: 600; font-size: .8rem; letter-spacing: .02em;
 }
-/* Les grands boutons d'action gardent de la présence, sans redevenir massifs. */
-
 /* ---------- 3. Glisser-déposer ---------- */
 body.ds-grabbing { cursor: grabbing; user-select: none; }
 body.ds-grabbing * { cursor: grabbing !important; }
@@ -2404,35 +1679,6 @@ input[type="checkbox"]:active { transform: scale(.88); }
 }
 
 /* =====================================================================
-   JOURNAL · CAPACITÉS LIMITÉES · CAPACITÉS & DONS
-   Les trois modules restés sur l'ancien modèle.
-   ===================================================================== */
-
-/* ---------- JOURNAL — recherche ---------- */
-
-/* ---------- JOURNAL — sommaire ---------- */
-
-/* ---------- JOURNAL — lecture et édition ----------
-   L'éditeur avait `background: white; color: black` en dur : il restait un
-   rectangle blanc en mode nuit et ignorait les 11 thèmes. Tout passe
-   désormais par les variables, Quill compris. */
-
-/* ---------- CAPACITÉS LIMITÉES ----------
-   Le module empruntait le balisage des emplacements de sorts. Il a
-   maintenant sa propre forme : un nom, un compteur, des jetons. */
-/* Les jetons : pleins tant qu'ils sont disponibles, creux une fois dépensés. */
-
-/* ===== Le de d'une capacite, et son bouton « Utiliser » =====
-   Une capacite qui porte un de (Rage, Inspiration bardique, Attaque
-   sournoise...) gagne un bouton qui depense une charge ET lance le de. */
-
-/* La ligne d'un trait relie a une capacite montre ses charges sur place. */
-
-/* Saisie : un de qui suit la table se lit, mais ne se tape pas. */
-
-/* ---------- CAPACITÉS & DONS ---------- */
-
-/* =====================================================================
    MODALES DE CONFIGURATION — le bouton d'enregistrement reste en vue
    Sur un écran de 700 px, la modale des emplacements fait 630 px et son
    contenu 1043 px : le bouton « Enregistrer » tombait à y=1012, hors du
@@ -2467,201 +1713,18 @@ input[type="checkbox"]:active { transform: scale(.88); }
     font-weight: 600; white-space: nowrap; cursor: help;
 }
 
-/* Saisie à la main directement sur la carte de l'écran « arme prête ». */
-
-/* =====================================================================
-   LIGNE D'ARME SUR DEUX ÉTAGES
-   Premier étage : le nom et ce que l'arme EST (rareté, propriétés).
-   Second étage : ce qu'on en FAIT (attaquer, options, botte, chiffres).
-   Le séparateur devient une rupture de largeur totale et de hauteur nulle :
-   il pousse tout ce qui suit à la ligne sans ajouter d'espace vide.
-   ===================================================================== */
-/* Le nom n'a plus à se serrer : il a son étage. */
-/* Les deux étages s'alignent sur la même marge gauche. */
-/* La rupture ne doit pas consommer d'interligne : sans ça elle ajoutait
-   7 px de vide entre les deux étages. */
-
-/* Les outils (▲▼✎🗑) sortent du flux et se posent en haut à droite. Laissés
-   dans le flux, ils débordaient sur un quatrième étage — invisible au repos
-   mais qui gonflait la ligne de 25 px pour rien. */
-
 /* =====================================================================
    CARTE DE HÉROS — L'ATELIER
    La fenêtre prend les couleurs du style choisi (--hc-or, --hc-fond),
    posées par hero-card.js à chaque rendu.
    ===================================================================== */
-body.hc2-ouvert { overflow: hidden; }
-
-/* ---------- La scène ---------- */
-.r-offert { color: #cfc7b8; } .r-rare { color: #6cb8f0; } .r-epique { color: #c592ff; } .r-legendaire { color: #f3c64e; }
-.hc2-nav button:hover { background: rgba(var(--hc-or), .28); transform: scale(1.08); }
-
-/* ---------- Le panneau ---------- */
-.hc2 .hc2-bloc-tete h3 { margin: 0; padding: 0; border: 0; background: none; font-family: 'Cinzel', Georgia, serif; font-size: .95rem; letter-spacing: .08em; color: #fff3da; }
-.hc2-tuile.is-verrou canvas { background: linear-gradient(160deg, rgba(var(--t1, 40, 30, 20), .45), rgba(var(--t2, 8, 6, 4), .95)); filter: saturate(.4) brightness(.7); }
-
-/* ---------- Les formats de la carte (LOT 7.3) ---------- */
-.hc2-formats button[aria-checked="true"] { border-color: rgb(var(--hc-or)); background: rgba(var(--hc-or), .16); box-shadow: 0 0 0 2px rgba(var(--hc-or), .45); }
 
 /* ---------- L'annonce d'un nouveau style (hero-card.js) ---------- */
-.hc-annonce {
-    --a-or: 196, 155, 53; --a-f1: 40, 18, 26; --a-f2: 8, 5, 6;
-    position: fixed; right: 22px; bottom: 22px; z-index: 100028; display: flex; align-items: center; gap: 18px;
-    width: min(480px, calc(100vw - 24px)); box-sizing: border-box; padding: 16px 18px 16px 16px; border-radius: 20px; color: #fff7e6;
-    background: radial-gradient(ellipse at 18% 50%, rgba(var(--a-or), .3), transparent 62%), linear-gradient(135deg, rgb(var(--a-f1)), rgb(var(--a-f2)));
-    border: 1px solid rgba(var(--a-or), .55); box-shadow: 0 24px 60px rgba(0,0,0,.55), 0 0 40px rgba(var(--a-or), .3);
-    opacity: 0; transform: translateY(34px) scale(.95); transition: opacity .45s ease, transform .65s cubic-bezier(.2,.9,.3,1.25);
-}
-.hc-annonce.entre { opacity: 1; transform: none; }
 /* Une fenêtre ouverte (dialogues.js) passe devant l'annonce : ses boutons restent à portée, même sur téléphone. */
-body:has(.dlg-voile) .hc-annonce { z-index: 100005; }
-/* L'annonce se pose au-dessus du toast « Annuler » au lieu de le couvrir. */
-body.undo-visible .hc-annonce { bottom: 150px; }
-.hc-annonce.entre.r-legendaire, .hc-annonce.entre.r-epique { animation: hcAnnonceLueur 2.6s ease-in-out .9s infinite; }
-@keyframes hcAnnonceLueur { 50% { box-shadow: 0 24px 60px rgba(0,0,0,.55), 0 0 80px rgba(var(--a-or), .65); } }
-.hc-annonce.sort { opacity: 0; transform: translateY(22px) scale(.97); transition: opacity .35s ease, transform .4s ease; }
-.hc-annonce-pivot { position: absolute; inset: 0; transform-style: preserve-3d; transform: rotateY(180deg); transition: transform 1s cubic-bezier(.2,.8,.2,1) .3s; }
-.hc-annonce.entre .hc-annonce-eclats i { animation: hcAnnonceEclat 1.1s cubic-bezier(.2,.8,.3,1) .8s both; }
-@media (max-width: 600px) {
-    .hc-annonce { left: 12px; right: 12px; bottom: 12px; width: auto; gap: 14px; }
-}
-@media (prefers-reduced-motion: reduce) {
-    .hc-annonce, .hc-annonce-pivot { transition: none; }
-    .hc-annonce.entre .hc-annonce-eclats i, .hc-annonce.entre.r-legendaire, .hc-annonce.entre.r-epique { animation: none; }
-}
-
 /* Glisser-déposer : au doigt, la ligne « s'arme » pendant l'appui long,
    sans sélection de texte ni menu contextuel du téléphone. */
 .ds-armed { transition: transform .25s ease, box-shadow .25s ease; transform: scale(.99); }
 .ds-armed, .is-dragging { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
-
-/* =====================================================================
-   ARMURE & CLASSE D'ARMURE (armor.js)
-   Le bouton « CA » du module Combat, puis la fenêtre des armures.
-   ===================================================================== */
-
-.ac-modal { max-width: 760px; width: min(760px, calc(100vw - 24px)); padding: 24px; }
-.ac-body { display: flex; flex-direction: column; gap: 16px; }
-.ac-hero {
-    display: flex; gap: 18px; align-items: center; padding: 14px;
-    border-radius: var(--radius-md); background: rgba(255,255,255,.55); border: 1px solid rgba(196,155,53,.4);
-}
-.ac-shield {
-    flex: 0 0 auto; width: 92px; height: 104px; display: flex; flex-direction: column; align-items: center; justify-content: center;
-    clip-path: polygon(50% 0, 100% 14%, 100% 58%, 50% 100%, 0 58%, 0 14%);
-    background: linear-gradient(160deg, var(--primary-hover), var(--primary-color)); color: #f6ead0;
-}
-.ac-shield.is-auto { background: linear-gradient(160deg, #e2c16b, #a67c24); color: #2a1c0a; }
-.ac-shield-val { font-family: 'Cinzel', serif; font-size: 2.1rem; font-weight: 700; line-height: 1; margin-top: -8px; }
-.ac-shield-lbl { font-size: .7rem; letter-spacing: .2em; font-weight: 700; margin-top: 2px; }
-.ac-hero-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
-.ac-switch { display: inline-flex; align-items: center; gap: 10px; font-weight: 700; cursor: pointer; color: var(--primary-color); font-family: 'Cinzel', serif; }
-.ac-switch input {
-    appearance: none; -webkit-appearance: none; position: relative; flex: 0 0 auto; width: 40px; height: 22px; margin: 0;
-    border-radius: 999px; background: rgba(122,40,40,.18); border: 1px solid rgba(122,40,40,.25); cursor: pointer; transition: background .2s;
-}
-.ac-switch input::before {
-    content: ''; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%;
-    background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.3); transition: transform .2s;
-}
-.ac-switch input:checked { background: linear-gradient(160deg, var(--accent-color), #a67c24); border-color: transparent; }
-.ac-switch input:checked::before { transform: translateX(18px); }
-.ac-switch input:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 2px; }
-.ac-formula { margin: 0; font-size: .86rem; line-height: 1.8; }
-.ac-part {
-    display: inline-flex; gap: 4px; align-items: baseline; margin: 0 4px 2px 0; padding: 1px 8px;
-    border-radius: 999px; background: rgba(196,155,53,.14); border: 1px solid rgba(196,155,53,.3); white-space: nowrap;
-}
-.ac-part em { font-style: normal; font-size: .74rem; color: #7a6a55; }
-.ac-eq { white-space: nowrap; }
-.ac-eq b { font-family: 'Cinzel', serif; font-size: 1.05rem; color: var(--primary-color); }
-.ac-warn { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 3px; }
-.ac-warn li { font-size: .78rem; padding: 4px 8px; border-radius: 6px; background: rgba(176,124,46,.12); border-left: 3px solid #B07C2E; }
-.ac-sec { display: flex; flex-direction: column; gap: 8px; }
-.ac-sec h3 { margin: 0; padding-bottom: 4px; font-family: 'Cinzel', serif; font-size: .95rem; color: var(--primary-color); border-bottom: 1px solid var(--soft-border); }
-.ac-list { display: flex; flex-direction: column; gap: 8px; }
-.ac-empty, .ac-hint { margin: 0; font-size: .8rem; font-style: italic; color: #7a6a55; }
-.ac-card {
-    display: flex; flex-direction: column; gap: 8px; padding: 10px;
-    border: 1px solid var(--soft-border); border-radius: var(--radius-md); background: rgba(255,255,255,.55);
-    transition: border-color .2s, box-shadow .2s;
-}
-.ac-card.is-worn { border-color: var(--accent-color); box-shadow: 0 0 0 1px rgba(196,155,53,.35), var(--shadow-sm); }
-.ac-card-top { display: flex; gap: 8px; align-items: center; }
-.ac-wear {
-    flex: 0 0 auto; padding: 6px 12px; border-radius: 999px; border: 1px solid rgba(122,40,40,.3);
-    background: #fff; color: var(--primary-color); font-weight: 700; font-size: .78rem; cursor: pointer;
-}
-.ac-wear.is-on { background: linear-gradient(160deg, #e2c16b, #a67c24); color: #2a1c0a; border-color: transparent; }
-.ac-in {
-    width: 100%; box-sizing: border-box; padding: 6px 8px; border: 1px solid rgba(122,40,40,.25); border-radius: 7px;
-    background: rgba(255,255,255,.8); font-family: 'Lora', serif; font-size: .85rem; color: inherit;
-}
-.ac-in:focus { outline: none; border-color: var(--accent-color); box-shadow: 0 0 0 2px rgba(196,155,53,.2); }
-.ac-name { flex: 1; font-weight: 700; }
-.ac-num { max-width: 90px; }
-.ac-icon { flex: 0 0 auto; width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--soft-border); background: transparent; cursor: pointer; }
-.ac-icon:hover { border-color: var(--primary-color); background: rgba(122,40,40,.06); }
-.ac-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; }
-.ac-grid label, .ac-wide, .ac-def label { display: flex; flex-direction: column; gap: 3px; font-size: .72rem; font-weight: 700; color: #6a5a4a; }
-.ac-wide { margin-top: 6px; }
-.ac-magic span { display: flex; align-items: center; gap: 6px; }
-.ac-magic.is-on { color: var(--primary-color); }
-.ac-grid .ac-check { flex-direction: row; align-items: center; align-self: end; gap: 6px; padding-bottom: 7px; }
-.ac-adv summary { cursor: pointer; font-size: .78rem; font-weight: 700; color: var(--primary-color); }
-.ac-adv[open] summary { margin-bottom: 6px; }
-.ac-add { display: flex; gap: 6px; flex-wrap: wrap; }
-.ac-add .ac-in { flex: 1 1 220px; }
-.ac-btn {
-    padding: 7px 12px; border-radius: 8px; border: 1px solid rgba(122,40,40,.3); background: rgba(255,255,255,.7);
-    font-family: 'Lora', serif; font-size: .84rem; font-weight: 600; cursor: pointer; color: inherit;
-}
-.ac-btn:hover { border-color: var(--accent-color); }
-.ac-primary { background: linear-gradient(160deg, var(--primary-hover), var(--primary-color)); color: #f6ead0; border-color: transparent; }
-.ac-unarmored { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 6px; }
-.ac-radio {
-    display: flex; gap: 8px; align-items: flex-start; padding: 8px 10px; cursor: pointer;
-    border-radius: var(--radius-sm); border: 1px solid var(--soft-border); background: rgba(255,255,255,.5);
-}
-.ac-radio.is-on { border-color: var(--accent-color); background: rgba(196,155,53,.12); }
-.ac-radio span { display: flex; flex-direction: column; }
-.ac-radio b { font-size: .82rem; }
-.ac-radio small { font-size: .72rem; color: #7a6a55; }
-.ac-inline { display: flex; align-items: center; gap: 8px; font-size: .82rem; }
-.ac-inline .ac-in { width: 80px; }
-.ac-misc { display: flex; flex-direction: column; gap: 6px; }
-.ac-misc:empty { display: none; }
-.ac-misc-row { display: grid; grid-template-columns: 1fr 90px 32px; gap: 6px; align-items: center; }
-.ac-sec > .ac-btn { align-self: flex-start; }
-.ac-def { display: flex; flex-direction: column; gap: 4px; }
-.ac-def small { font-weight: 400; font-style: italic; color: #7a6a55; }
-.ac-granted { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; font-size: .74rem; color: #6a5a4a; }
-.ac-tag { padding: 1px 8px; border-radius: 999px; background: rgba(51,88,125,.1); border: 1px solid rgba(51,88,125,.35); color: #33587D; font-weight: 700; }
-body.theme-dark .ac-hero, body.theme-dark .ac-card, body.theme-dark .ac-radio { background: rgba(255,255,255,.04); }
-body.theme-dark .ac-in, body.theme-dark .ac-wear, body.theme-dark .ac-btn { background: #2a221b; color: #ece3d2; }
-body.theme-dark .ac-sec h3, body.theme-dark .ac-switch, body.theme-dark .ac-eq b { color: var(--accent-color); }
-body.theme-dark .ac-grid label, body.theme-dark .ac-wide, body.theme-dark .ac-def label, body.theme-dark .ac-part em,
-body.theme-dark .ac-hint, body.theme-dark .ac-empty, body.theme-dark .ac-radio small, body.theme-dark .ac-granted { color: #b6a484; }
-@media (max-width: 560px) {
-    .ac-hero { flex-direction: column; align-items: flex-start; }
-    .ac-modal { padding: 16px; }
-    .ac-misc-row { grid-template-columns: 1fr 70px 32px; }
-}
-
-/* =====================================================================
-   DÉCOUVRIR LA FICHE (help.js)
-   La fenêtre de choix, la visite en projecteur, l'invitation.
-   ===================================================================== */
-
-#discover-offer {
-    position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 9500;
-    display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap;
-    max-width: min(620px, calc(100vw - 20px)); padding: 10px 14px; box-sizing: border-box;
-    border-radius: var(--radius-md); border: 1px solid var(--accent-color);
-    background: linear-gradient(160deg, #fffdf6, var(--sheet-bg-color)); box-shadow: 0 10px 30px rgba(0,0,0,.35);
-    font-size: .86rem; animation: menuFade .3s ease both;
-}
-body.theme-dark #discover-offer { background: linear-gradient(160deg, #2c231b, #221a14); color: #ece3d2; }
 
 /* =====================================================
    NOTIFICATIONS (toasts.js), aux couleurs du modèle commun (style-modele.css)
@@ -2724,7 +1787,6 @@ body .bb.tst.h-poison { --m-bord: var(--reussite); }
    ========================================================== */
 .name-foot { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .name-foot label { margin-bottom: 0 !important; }
-@keyframes syncTourne { to { transform: rotate(360deg); } }
 
 /* ==========================================================
    BANDEAU « NOUVELLE VERSION — RECHARGER » (LOT 1.3)
@@ -2770,13 +1832,6 @@ body.theme-dark .edition-badge[data-ed="2024"] { color: #8fc4ea; border-color: r
 }
 .rw-attrib a { color: inherit; text-decoration: underline; }
 body.theme-dark .rw-attrib { color: #b6a484; }
-
-/* Bottes d'armes : règles 2024 seulement (§ 2.1). Le stockage, lui, est
-   intact — repasser en 2024 les fait réapparaître telles quelles. */
-
-/* ---- Assistant : le choix de l'édition, à l'étape du nom ---- */
-
-/* ---- Page Règles : consultation seule quand une fiche est ouverte ---- */
 
 /* =====================================================
    ÉTATS DU PERSONNAGE (§ 2.3, 2.4) — etats.js
@@ -2883,38 +1938,6 @@ body.theme-dark .etat-niveaux b { color: var(--accent-color); }
     .etat-bulle { left: 12px !important; right: 12px; max-width: none; width: auto; }
 }
 
-/* =====================================================
-   LOT 4B · 4C · 4D — repos, PV, mort, inspiration, effets, formes, plateau, statistiques
-   ===================================================== */
-
-/* ---------- Barre de PV (4.5) : bouclier, traînée, chiffres qui s'envolent ---------- */
-@keyframes hpEnvol {
-    0% { opacity: 0; transform: translate(-50%, 8px) scale(.8); }
-    15% { opacity: 1; transform: translate(-50%, -4px) scale(1.12); }
-    100% { opacity: 0; transform: translate(-50%, -40px) scale(1); }
-}
-@keyframes hpEnvolCalme { 0%, 70% { opacity: 1; } 100% { opacity: 0; } }
-
-/* ---------- Jets contre la mort (4.6) ---------- */
-
-/* ---------- Inspiration (4.7) : le jeton ---------- */
-@keyframes jetonLueur { 0%, 100% { opacity: .35; transform: scale(.94); } 50% { opacity: 1; transform: scale(1.06); } }
-
-/* ---------- Effets actifs (4.8) ---------- */
-
-/* ---------- Forme sauvage et Métamorphose (4.9) ---------- */
-
-/* ---------- Récapitulatif de repos (4.4) ---------- */
-
-/* ---------- Munitions (4.10) ---------- */
-
-/* ---------- Plateau de dés groupé (4.11), geste (4.14), couleur par héros (4.12) ---------- */
-@keyframes poolLance { 0% { transform: none; } 40% { transform: translateY(-5px) rotate(-1.5deg); } 100% { transform: none; } }
-
-/* ---------- Statistiques de dés (4.15) ---------- */
-
-/* ---------- Mouvement réduit et impression ---------- */
-
 /* =====================================================================
    LOT 5 — BOURSE, ACHAT / VENTE, MACROS
    Tons de la DA Academia, repris en variables : réussite, danger, info,
@@ -2922,11 +1945,6 @@ body.theme-dark .etat-niveaux b { color: var(--accent-color); }
    ===================================================================== */
 :root { --ton-reussite: #3F7350; --ton-danger: #A3372D; --ton-info: #33587D; --ton-alerte: #B07C2E; --ton-encre: #4E4437; }
 body.theme-dark { --ton-reussite: #7FB08D; --ton-danger: #E08A80; --ton-info: #8DB2D6; --ton-alerte: #E0B263; --ton-encre: #CFC3AE; }
-
-/* ---------- Bourse : libellé et historique ---------- */
-/* Couleur explicite : sans elle, le mode nuit héritait d'une encre foncée, illisible. */
-
-/* ---------- Sac : vendre ---------- */
 
 /* ---------- Macros : poignée, formule, icône, tons ---------- */
 .macro-pill { gap: 0; }
@@ -2971,11 +1989,6 @@ body.theme-dark .macro-choix-carte { background: rgba(255,255,255,.05); border-c
 @media (prefers-reduced-motion: reduce) { .macro-pill, .macro-edit { transition: none !important; } }
 
 /* =====================================================================
-   LOT 5 — COMPAGNONS DU BESTIAIRE, QUÊTES TERMINÉES
-   ===================================================================== */
-/* Ces éléments ont leur propre `display` : sans cette règle, l'attribut hidden perdrait. */
-
-/* =====================================================================
    LOT 5 — CARNET : PNJ, LIEUX, MENTIONS
    ===================================================================== */
 /* Portrait, nom, pastille et boutons tiennent sur une ligne : c'est le nom qui cède la place. */
@@ -2992,10 +2005,6 @@ body.theme-dark .carnet-champ input, body.theme-dark .carnet-champ select { back
 body.theme-dark .mention { color: var(--accent-color); background: rgba(196,155,53,.14); }
 a.mention:hover, a.mention:focus-visible { text-decoration: underline; }
 .mention.is-orpheline { color: var(--ton-encre); background: transparent; font-weight: 400; text-decoration: line-through; opacity: .7; }
-
-/* =====================================================================
-   LOT 5 — RECHERCHE : COMMANDES
-   ===================================================================== */
 
 /* ============================================================
    LOT 6 — DÉMARRAGE : CHARGEMENT, LIVRE, THÈME, CONFORT DE LECTURE
@@ -3077,15 +2086,10 @@ body.theme-dark .corb-actions .corb-effacer, body.theme-dark .corb-actions .corb
    raccourcis (Règles, Tarifs, Trophées) deviennent des pastilles discrètes.
    Préfixe #home-screen : ces règles passent devant les anciennes couches.
    ============================================================ */
-@keyframes accueilCarte { from { opacity: 0; transform: translateY(14px) scale(.97); } to { opacity: 1; transform: none; } }
 
 /* La face : un cadre de carte, puis la vignette ou le portrait */
-/* Le style choisi, avant que la fiche n'ait peint son décor : ses couleurs, et un cadre à sa teinte */
-
 /* Sous la face : le nom, le niveau, la dernière ouverture, la séance */
 #home-screen .char-name { font-size: .95rem; white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; /* galerie */ line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
-
-/* Le style de héros choisi habille toute la carte, pas seulement sa face */
 
 /* Les actions : des pastilles posées dans le coin de la face */
 #home-screen .char-actions { position: absolute; top: 13px; right: 13px; z-index: 3; gap: 4px; padding: 0; }
@@ -3104,11 +2108,6 @@ body.theme-dark #home-screen .char-act:hover:not(:disabled) { background: rgba(1
 #home-screen .char-menu-btn { letter-spacing: 0; }
 #home-screen .char-menu-pop { background: #fffaf0; z-index: 70; }
 body.theme-dark #home-screen .char-menu-pop { background: #2a2118; }
-
-/* La tuile « Créer un personnage » */
-
-/* Glisser une carte : le repère ne prend aucune case (sinon la grille se décalerait sous
-   le pointeur) ; un trait doré marque la place, contre la carte voisine. */
 
 /* Les raccourcis : des pastilles, plus des boutons pleine largeur */
 #home-screen .home-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 2px 0 12px; }
@@ -3141,22 +2140,10 @@ body.theme-dark #home-screen .home-actions .btn:hover { color: #f6ead0; backgrou
 @media (max-width: 420px) { .seance-ligne { grid-template-columns: 1fr; } .seance-agenda .dlg-btn { flex: 1 1 100%; } }
 
 /* ============================================================
-   LOT 6.5 — RÈGLES : FAVORIS ET FICHES CONSULTÉES
-   ============================================================ */
-
-/* ============================================================
    LOT 6.9 — BANDEAU VITAL MOBILE : SOINS ET DÉGÂTS, CONCENTRATION, ÉTATS
    ============================================================ */
 .pvr-champ { display: flex; flex-direction: column; gap: 4px; }
 .pvr-champ > span { font-family: 'Cinzel', Georgia, serif; font-size: .74rem; letter-spacing: .06em; text-transform: uppercase; opacity: .85; }
-
-/* ============================================================
-   ADMINISTRATION DES DROITS (admin.js, docs/admin.sql)
-   ============================================================ */
-
-/* ============================================================
-   Tarifs — le bandeau du mode test (pricing.js, LOT 9.1)
-   ============================================================ */
 
 /* ============================================================
    Connexion — Discord et Google (auth.js, LOT 9.2)
@@ -3207,6 +2194,3 @@ body.est-visiteur #app-screen { display: none !important; }
    rien ne bouge dans le module Notes quand il arrive.
    ============================================================ */
 #new-journal-content:not(.ql-container) { margin-top: 42px; }
-
-
-/* Le bouton du créateur d’objet, entre la ligne d’ajout et la recherche du sac */

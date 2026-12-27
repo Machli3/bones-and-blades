@@ -341,6 +341,6 @@
         return nettoyer(html ? depuisHtml(html) : donnees.getData('text/plain'));
     }
 
-    window.CollerTexte = { nettoyer, depuisHtml, duPressePapiers, lireSort, lireMonstre,
+    window.CollerTexte = { nettoyer, duPressePapiers, lireSort, lireMonstre,
         outils: { plat, titre, pouvoir, nettoyer, SOURCE } };        // pour coller-contenu.js
 })();

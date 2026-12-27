@@ -1,6 +1,6 @@
 // Les pièces dessinées : une par métal, avec son emblème. Et le partage de l'argent du butin.
 (function () {
-    const { esc } = M, bouton = (attr, t, cls = 'bb-lien') => `<button type="button" class="${cls}" ${attr}>${t}</button>`;
+    const { esc } = M;
     const METAUX = { Platine: ['#b9cdd6', 'M20 10.5L22.2 17.8L29.5 20L22.2 22.2L20 29.5L17.8 22.2L10.5 20L17.8 17.8Z'], Or: ['#dfa93a', 'M12.8 26L11.6 14.6L16.6 18.6L20 12L23.4 18.6L28.4 14.6L27.2 26Z'], 'Électrum': ['#c5bd6b', 'M22.5 10.5L14.5 21.3H19.4L17.6 29.6L25.8 18.2H20.8Z'], Argent: ['#c3c4c0', 'M23.6 11C16 12 12.6 19 15.4 24.6C17.6 28.8 22.6 30 26.6 27.4C20.6 26.4 18.2 17.4 23.6 11Z'], Cuivre: ['#c0703e', 'M13 27.4C12.6 18 18 12.4 27.4 12.6C27.6 21.6 22 27.6 13 27.4ZM13 27.4L22.6 17.4M17.2 23L16.8 19M20 20.2L23.4 20.6'] };
     const ORDRE = Object.keys(METAUX);
     const une = M.piece = (k) => `<svg class="piece-dessin" viewBox="0 0 40 40" aria-hidden="true" style="--m:${METAUX[k][0]}"><path class="metal" d="M19.4 1.8C29.6 1.2 38 9 38.2 19.4C38.4 30 30.4 38 20.2 38.2C9.8 38.4 1.8 30.6 1.8 20C1.8 9.8 9.2 2.4 19.4 1.8Z"/><path class="cercle" d="M20.4 5.4C28.6 5.2 34.8 11.6 34.6 20C34.4 28.4 28.2 34.6 19.8 34.6C11.4 34.6 5.4 28.2 5.4 19.8C5.6 11.8 12 5.6 20.4 5.4Z"/><path class="embleme" d="${METAUX[k][1]}"/></svg>`;

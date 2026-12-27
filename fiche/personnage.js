@@ -1,6 +1,6 @@
 // L'onglet « Personnage » : la photo, qui il est, les langues qu'il parle. Son apparence et son histoire viennent aussi ici.
 (function () {
-    const { esc, V, dessin } = M, F = window.FICHE, ouvrir = (...a) => M.outils.ouvrir(...a), champ = (...a) => M.outils.champ(...a);
+    const { esc, dessin } = M, F = window.FICHE, ouvrir = (...a) => M.outils.ouvrir(...a), champ = (...a) => M.outils.champ(...a);
     const bouton = (attr, t, cls = 'bb-lien') => `<button type="button" class="${cls}" ${attr}>${t}</button>`;
     const bloc = (titre, contenu, action = '', cls = '') => `<section class="bloc ${cls}"><h2>${titre}</h2>${action ? `<span class="action">${action}</span>` : ''}${contenu}</section>`;
 
@@ -41,7 +41,6 @@
     /** Le portrait est écrit tout de suite, là où l'ancienne fiche le lit aussi. */
     function garderPhoto() {
         // L'accueil gardait un décor peint avec l'ancienne photo : on l'oublie, il montrera la nouvelle.
-        if (I.oter || (I.img && I.change)) window.Coffre?.effacer('vignettes', F.id).catch(() => {});
         if (I.oter) { F.ecrire('dnd-avatar', ''); localStorage.removeItem(F.id + '_dnd-avatar-src'); M.portrait = ''; return; }
         if (!I.img || !I.change) return;
         placer(); const image = document.getElementById('cadre-photo').toDataURL('image/jpeg', .86); if (!F.ecrire('dnd-avatar', image)) return; M.portrait = image;

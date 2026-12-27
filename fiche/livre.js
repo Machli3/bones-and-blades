@@ -1,6 +1,6 @@
 // Mon livre : un vrai livre à ouvrir, un chapitre par séance, et on écrit directement sur la page.
 (function () {
-    const { esc, V } = M, boite = document.getElementById('livre');
+    const { esc } = M, boite = document.getElementById('livre');
     let n = -1, avant = null;                              // le chapitre ouvert ; -1 : le sommaire
     M.blocLivre = () => { const L = M.P.livre, d = L[L.length - 1];
         return `<section class="bloc livre-bloc"><h2>Mon livre</h2><button type="button" class="couverture" data-livre="-1" aria-label="Ouvrir mon livre">${M.dessin('etat-Livre')}<b>${esc(M.P.nom)}</b><small>${L.length} chapitre${L.length > 1 ? 's' : ''}</small></button>

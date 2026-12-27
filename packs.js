@@ -127,5 +127,5 @@
         });
     }
 
-    window.Packs = { exporter, importer, choisir };
+    window.Packs = { exporter, choisir };
 })();

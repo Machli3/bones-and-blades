@@ -1,7 +1,7 @@
 // « Mes tables » : le MJ peut mener plusieurs groupes. Il choisit sa table, en crée une, ou en supprime une.
 // Les tables elles-mêmes sont lues et gardées dans table.js.
 (function () {
-    const { esc, V } = M, bouton = (attr, t, cls = 'bb-lien') => `<button type="button" class="${cls}" ${attr}>${t}</button>`;
+    const { esc } = M, bouton = (attr, t, cls = 'bb-lien') => `<button type="button" class="${cls}" ${attr}>${t}</button>`;
     const aller = (id) => { window.FICHE.garder(); location.href = 'index.html?mj=1' + (id ? '&table=' + encodeURIComponent(id) : '&table='); };
 
     M.dessinerTables = () => {

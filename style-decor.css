@@ -20,22 +20,6 @@ body[data-bg="encre"]  { --image-fond: url("IMG/fonds/encre.webp");  --teinte-fo
 body[data-bg="velin"]::before, body[data-bg="carte"]::before {
     background: radial-gradient(ellipse at center, transparent 55%, rgba(84,54,20,.3) 100%), var(--image-fond) center top / auto, var(--teinte-fond); }
 
-/* --- Autour de la fiche : posé DEHORS, l'intérieur ne change pas --- */
-[data-frame-sheet="laiton"]   { --cadre-fiche: url("IMG/cadres/fiche-laiton.svg"); }
-[data-frame-sheet="oxblood"]  { --cadre-fiche: url("IMG/cadres/fiche-oxblood.svg"); }
-[data-frame-sheet="runes"]    { --cadre-fiche: url("IMG/cadres/fiche-runes.svg"); }
-[data-frame-sheet="feuilles"] { --cadre-fiche: url("IMG/cadres/fiche-feuilles.svg"); }
-
-/* --- Autour du portrait : un anneau, en haut de la fiche et dans « Identité » --- */
-[data-frame-portrait="laiton"]   { --cadre-portrait: url("IMG/cadres/portrait-laiton.svg"); }
-[data-frame-portrait="oxblood"]  { --cadre-portrait: url("IMG/cadres/portrait-oxblood.svg"); }
-[data-frame-portrait="runes"]    { --cadre-portrait: url("IMG/cadres/portrait-runes.svg"); }
-[data-frame-portrait="feuilles"] { --cadre-portrait: url("IMG/cadres/portrait-feuilles.svg"); }
-body[data-frame-portrait]:not([data-frame-portrait=""]) :is(.avatar-mini, .avatar-upload-container) { position: relative; overflow: visible; border-color: transparent; }
-body[data-frame-portrait]:not([data-frame-portrait=""]) :is(.avatar-mini, .avatar-upload-container)::after {
-    content: ''; position: absolute; inset: -12.5%; pointer-events: none; background: var(--cadre-portrait) center / 100% 100% no-repeat; }
-#main-avatar-preview { border-radius: 50%; }
-
 /* --- Les échantillons du menu --- */
 .mn-apercu[data-fond] { background: url("IMG/fonds/apercus.webp") 0 calc(var(--rang) * 12.5%) / 100% 900%; }
 .mn .mn-apercu.mn-fiche { width: calc(100% - 1.4rem); height: 4.6rem; margin: .7rem; border-radius: 2px; background: repeating-linear-gradient(transparent 0 9px, rgba(90,60,30,.35) 9px 10px) 10px 14px / calc(100% - 20px) 44px no-repeat, #f3e8cd; }
@@ -43,4 +27,3 @@ body[data-frame-portrait]:not([data-frame-portrait=""]) :is(.avatar-mini, .avata
 .mn-portrait { position: relative; display: block; width: 4.6rem; height: 4.6rem; margin: .7rem auto; border-radius: 50%; border: 1px solid var(--trait); background: #e0d5b5 center / cover; color: #4a3420; }
 .mn-portrait svg { display: block; width: 100%; height: 100%; }
 .mn-portrait:not([data-frame-portrait=""])::after { content: ''; position: absolute; inset: -12.5%; background: var(--cadre-portrait) center / 100% 100% no-repeat; }
-/* Os et cristal sont clairs : leurs arêtes se dessinent en foncé. */

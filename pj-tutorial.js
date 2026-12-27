@@ -78,25 +78,6 @@
     // Indicateur de complétion — mesuré sur la VRAIE fiche : il sert à
     // proposer de reprendre une fiche inachevée.
     // =====================================================
-    const COMPLETION = [
-        { id: 'char-name', label: 'Nom' }, { id: 'char-class', label: 'Classe' },
-        { id: 'char-race', label: 'Race' }, { id: 'char-background', label: 'Historique' },
-        { id: 'char-alignment', label: 'Alignement' }, { key: 'stats', label: 'Caractéristiques' },
-        { key: 'skills', label: 'Compétences maîtrisées' }, { id: 'hp-max', label: 'Points de vie' },
-        { id: 'armor-class', label: 'Classe d’armure' }, { id: 'speed', label: 'Vitesse' },
-        { id: 'hd-size', label: 'Dé de vie' }
-    ];
-    function completion() {
-        const missing = [];
-        COMPLETION.forEach(c => {
-            let ok;
-            if (c.key === 'stats') ok = STATS.some(s => (num(($('stat-' + s[0]) || {}).value, 8)) !== 8 && (num(($('stat-' + s[0]) || {}).value, 10)) !== 10);
-            else if (c.key === 'skills') ok = SKILLS.some(s => num(($('prof-' + s[1]) || {}).value, 0) > 0);
-            else { const el = $(c.id); ok = !!(el && String(el.value).trim()); }
-            if (!ok) missing.push(c.label);
-        });
-        return { pct: Math.round((COMPLETION.length - missing.length) / COMPLETION.length * 100), missing };
-    }
 
     // =====================================================
     // ÉTAT
@@ -1345,16 +1326,6 @@
         document.body.classList.add('pjw-open');
         document.documentElement.classList.remove('creation');       // l'écran d'attente posé par index.html
         $('settings-dropdown')?.classList.add('hidden');
-        $('discover-offer')?.remove();
-        $('pj-resume')?.remove();
-    }
-    function unmount() {
-        // Quitter sans appliquer : SRD retrouve l'édition du personnage.
-        window.Edition?.appliquer(true);
-        $('pj-wizard')?.remove();
-        root = null;
-        lastStep = -1;
-        document.body.classList.remove('pjw-open');
     }
 
     async function finish(apply) {
@@ -1362,26 +1333,20 @@
             try { await applyAll(); toast('La fiche est remplie : tout reste modifiable.'); }
             catch (err) { console.warn('assistant : application partielle', err); toast('L’assistant n’a pu remplir qu’une partie de la fiche.'); }
         }
-        dismissResume();
-        // Un personnage qu'on vient de créer s'ouvre dans la nouvelle fiche, une fois ses valeurs enregistrées.
-        if (wiz && wiz.neuve) {
-            root.querySelector('.pjw').innerHTML = `<div class="pjw-loading">J’ouvre la fiche…</div>`;
-            window.Edition?.appliquer(true);
-            setTimeout(() => document.querySelector('[data-nouvelle-fiche]')?.click(), 1200);
-            return;
-        }
-        unmount();
+        // Le personnage s'ouvre dans sa fiche, une fois ses valeurs enregistrées.
+        root.querySelector('.pjw').innerHTML = `<div class="pjw-loading">J’ouvre la fiche…</div>`;
+        window.Edition?.appliquer(true);
+        setTimeout(() => window.ouvrirSaFiche(), 1200);
     }
 
     // Un pack importé pendant la création : ses classes apparaissent aussitôt.
     document.addEventListener('srd-homebrew-change', () => { if (root && !root.hidden) relire().then(render); });
 
     /** Reprend ce que la fiche contient déjà : relancer l'assistant ne repart pas de zéro. */
-    async function startWizard(neuve) {
+    async function startWizard() {
         if (!onSheet()) { toast('Ouvre une fiche de personnage pour lancer l’assistant.'); return; }
         if (!window.SRD) { toast('Les règles ne sont pas chargées : réessaie dans un instant.'); return; }
         wiz = newState();
-        wiz.neuve = !!neuve;
         mount();
         root.querySelector('.pjw').innerHTML = '<div class="pjw-loading">Un instant…</div>';
         // L'édition AVANT les listes : ce sont elles qui en dépendent. Une fiche
@@ -1389,7 +1354,7 @@
         // une fiche d'avant garde l'édition qu'on lui a déduite (edition.js).
         if (window.Edition) {
             wiz.data.edition = window.Edition.choisie() ? window.Edition.active()
-                             : (neuve ? window.Edition.NOUVELLE : window.Edition.active());
+                             : window.Edition.NOUVELLE;
             window.Edition.consulter(wiz.data.edition, false);
         }
         await load(LISTES);
@@ -1417,49 +1382,16 @@
     }
 
     // ---------- Reprise d'une fiche inachevée ----------
-    // Pas de relance automatique : une bannière discrète, qu'on peut écarter.
-    const resumeKey = () => (localStorage.getItem('dnd-active-char') || '') + '_dnd-pj-wizard-off';
-    function dismissResume() {
-        try { localStorage.setItem(resumeKey(), '1'); } catch (e) {}
-        $('pj-resume')?.remove();
-    }
-    function offerResume() {
-        try {
-            if ($('pj-resume') || localStorage.getItem(resumeKey())) return;
-            // La première fois, c'est l'invitation à découvrir la fiche qui s'affiche.
-            if (!localStorage.getItem('dnd-discover-offered') && !localStorage.getItem('dnd-pj-tuto-done')) return;
-        } catch (e) { return; }
-        const c = completion();
-        if (c.pct >= 85) return;
-        const bar = document.createElement('div');
-        bar.id = 'pj-resume';
-        bar.className = 'no-print bb';
-        bar.innerHTML = `<span>Fiche remplie à <b>${c.pct}%</b>, il manque ${esc(c.missing.slice(0, 3).join(', '))}${c.missing.length > 3 ? '…' : ''}</span>
-            <button type="button" class="pjw-btn pjw-primary" data-resume>Terminer avec l’assistant</button>
-            <button type="button" class="pjw-btn" data-resume-off aria-label="Masquer">✕</button>`;
-        document.body.appendChild(bar);
-        bar.querySelector('[data-resume]').addEventListener('click', () => { bar.remove(); startWizard(); });
-        bar.querySelector('[data-resume-off]').addEventListener('click', dismissResume);
-    }
 
-    // Chargé à la demande (charger.js, LOT 10) : le bouton du menu ☰, présent
-    // aussi hors fiche, passe par la porte d'entrée de charger.js tant que ce
-    // module n'est pas là ; ensuite, c'est lui qui l'écoute.
-    document.addEventListener('click', (e) => {
-        if (!e.target.closest('#btn-pj-wizard-replay')) return;
-        $('settings-dropdown')?.classList.add('hidden');
-        startWizard();
-    });
-    /** À l'ouverture de la fiche (charger.js attend 900 ms) : l'assistant ou la reprise. */
+    /** Appelé par charger.js quand un personnage tout neuf s'ouvre. */
     function demarrer() {
         if (!onSheet()) return;
         let pending = false;
         try { pending = !!localStorage.getItem(WIZ_FLAG); if (pending) localStorage.removeItem(WIZ_FLAG); } catch (e) {}
-        if (pending) startWizard(true);             // fiche fraîchement créée → assistant
-        else offerResume();                         // fiche inachevée → reprise proposée
+        if (pending) startWizard();
     }
 
     window.PjTutorial = {
-        startWizard, completion, demarrer
+        demarrer
     };
 })();

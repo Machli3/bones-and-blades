@@ -1,6 +1,6 @@
 // Les munitions qui se décomptent, et la bourse avec ce qui entre et ce qui sort.
 (function () {
-    const { esc, V } = M, VALEUR = { Cuivre: 1, Argent: 10, 'Électrum': 50, Or: 100, Platine: 1000 }, s = (n) => n > 1 ? 's' : '';
+    const { esc } = M, VALEUR = { Cuivre: 1, Argent: 10, 'Électrum': 50, Or: 100, Platine: 1000 }, s = (n) => n > 1 ? 's' : '';
     const objet = (nom) => M.P.objets.find(o => o.nom === nom);
 
     // ---------- Munitions ----------

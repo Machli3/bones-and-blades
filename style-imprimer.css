@@ -6,7 +6,7 @@
    ===================================================== */
 /* ---------- PRINT STYLES ---------- */
 @media print {
-    .no-print, .settings-container, #concentration-glow, .item-controls, .tabs-nav, *, .modal-overlay, .btn-close-modal { display: none !important; }
+    .no-print, .settings-container, #concentration-glow, .item-controls, .tabs-nav, * { display: none !important; }
     .screen-view { min-height: 0 !important; }
     #home-screen, #login-screen, #loading-screen { display: none !important; }
     #app-screen { display: block !important; }
@@ -49,10 +49,6 @@
     }
 }
 
-/* ---------- ✦ FLUIDITÉ TACTILE — allègements de rendu (téléphones/tablettes) ---------- */
-
-/* ---------- ✦ ANTI-CHEVAUCHEMENT — un mot trop long ne doit jamais ---------- */
-
 /* ---------- Classe : la roue qui ouvre le multiclassage ---------- */
 @media print {
     #levelup-fx { display: none !important; }
@@ -77,10 +73,6 @@
     .gear-go { background: none !important; color: #000 !important; }
 }
 
-/* ---------- Grimoire — onglets par niveau, recherche, sorts dépliants ---------- */
-
-/* ---------- MODULE MAGIE — couverture fermée, surcouche du livre, et les deux thèmes. ---------- */
-
 /* ---------- Exporter / importer une fiche (sheet-io.js) ---------- */
 @media print {
     #sheet-io { display: none !important; }
@@ -94,10 +86,6 @@
     }
 }
 
-/* ---------- Page tarifs (pricing.js) ---------- */
-
-/* ---------- Le panneau d'apparence ---------- */
-
 /* ---------- LES MODULES QUI MANQUAIENT DE SOIN ---------- */
 @media print {
     body::before { display: none !important; }
@@ -108,14 +96,10 @@
     .ds-drop, .chk-burst { display: none !important; }
 }
 
-/* ---------- ARMURE & CLASSE D'ARMURE (armor.js) ---------- */
-
 /* ---------- TOASTS SUR PARCHEMIN (toasts.js) ---------- */
 @media print {
     .tst-pile { display: none !important; }
 }
-
-/* ---------- ÉTAT DE LA SAUVEGARDE (LOT 1.2) ---------- */
 
 /* ---------- BANDEAU « NOUVELLE VERSION — RECHARGER » (LOT 1.3) ---------- */
 @media print {
@@ -136,10 +120,6 @@
 @media print {
     .macro-poignee, .macro-edit { display: none !important; }
 }
-
-/* ---------- LOT 5 — COMPAGNONS DU BESTIAIRE, QUÊTES TERMINÉES ---------- */
-
-/* ---------- LOT 5 — CARNET : PNJ, LIEUX, MENTIONS ---------- */
 
 /* ---------- LOT 6 — DÉMARRAGE : CHARGEMENT, LIVRE, THÈME, CONFORT DE LECTURE ---------- */
 @media print {

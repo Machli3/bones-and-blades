@@ -4,7 +4,6 @@
    ===================================================== */
 #createur-objet { position: fixed; inset: 0; z-index: 9100; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(12,8,5,.78); animation: fadeIn .2s ease; }
 #createur-objet [hidden] { display: none; }
-body:has(#createur-objet) #pj-resume { display: none; }
 
 .crea-livre { display: grid; grid-template-columns: minmax(0, 1fr) 15rem; grid-template-rows: auto minmax(0, 1fr) auto; grid-template-areas: "tete tete" "page apercu" "pied pied";
     width: 100%; max-width: 60rem; height: min(44rem, 92vh); height: min(44rem, 92dvh); }

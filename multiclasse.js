@@ -51,8 +51,7 @@
     };
 
     const $ = (id) => document.getElementById(id);
-    const esc = (s) => String(s == null ? '' : s)
-        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
     const entier = (v, d) => { const n = parseInt(v, 10); return isNaN(n) ? (d || 0) : n; };
     /** Comparaison insensible aux accents, à la casse et aux espaces. */
     const plier = (s) => String(s == null ? '' : s).normalize('NFD')
@@ -136,7 +135,6 @@
     const enregistree = () => Array.isArray(lire(CLE)) && (lire(CLE) || []).length > 0;
 
     const total = (l) => (l || liste()).reduce((t, c) => t + c.niveau, 0);
-    const multi  = (l) => (l || liste()).length > 1;
 
     /** « Guerrier 3 / Roublard 2 » — et simplement « Guerrier » quand il n'y a
      *  qu'une classe, pour ne rien changer aux fiches qui n'ont pas bougé. */
@@ -320,28 +318,6 @@
 
     // ---------- 2d. Maîtrises de multiclassage ----------
 
-    /** La table « Maîtrises de multiclassage » (2014) : les noms de classes
-     *  répartis sur plusieurs lignes, puis une seule ligne qui les enchaîne. */
-    function maitrisesDepuisTable(racine) {
-        let noeud = null;
-        parcourir(racine, n => {
-            if (!noeud && /ma[îi]trises\s+de\s+multiclassage/i.test(n.name || '')) noeud = n;
-        });
-        if (!noeud) return null;
-        const lignes = (noeud.content || []).filter(c => typeof c === 'string');
-        if (lignes.length < 2) return null;
-        const noms = lignes.slice(0, -1).join(' ').replace(/^\s*Classe\s+/i, '').trim().split(/\s+/);
-        const brut = lignes[lignes.length - 1].replace(/^\s*Ma[îi]trises\s+acquises\s+/i, '');
-        // Chaque entrée commence par un mot capitalisé (Bouclier, Armures, Armes)
-        // ou par un tiret pour « rien ». C'est la seule frontière que le PDF laisse.
-        const parts = brut.split(/(?=(?:Bouclier |Armures |Armes |[—–] ))/)
-            .map(s => s.trim()).filter(s => s.length);
-        if (!noms.length || noms.length !== parts.length) return null;
-        const map = new Map();
-        noms.forEach((nom, i) => map.set(plier(nom), parts[i]));
-        return map;
-    }
-
     // ---------- 2e. Assemblage ----------
 
     async function construire() {
@@ -350,7 +326,6 @@
             edition: ed, racine: null,
             emplacements: null, arrondi: null,
             prerequis: null, prerequisSource: null, minimum: 0,
-            maitrises: null,
             avertissements: []
         };
         if (!window.SRD || !window.SRD.entry) {
@@ -397,7 +372,6 @@
                 + 'cette édition : vérifie-les toi-même.');
         }
 
-        t.maitrises = maitrisesDepuisTable(racine);
         return t;
     }
 
@@ -409,9 +383,6 @@
         }
         return cacheTables.get(ed);
     }
-    // Changer d'édition change les règles : le cache est par édition, mais la
-    // fenêtre ouverte, elle, doit être refaite.
-    document.addEventListener('edition:change', () => { fermerSiOuverte(); });
 
     // =====================================================
     // 3. LES CALCULS
@@ -534,340 +505,5 @@
         return out;
     }
 
-    /** Les maîtrises gagnées en prenant une classe en cours de route. */
-    async function maitrisesDe(entree) {
-        const t = await tables();
-        const cat = await catalogue();
-        const cls = trouverClasse(cat, entree);
-        if (t.maitrises) {
-            const direct = t.maitrises.get(plier(entree.nom))
-                || (cls ? t.maitrises.get(plier(cls.name)) : null);
-            if (direct) return { texte: direct, source: 'multiclassage' };
-        }
-        // La 2024 renvoie à la description de la classe, que le SRD ne détaille
-        // pas côté multiclassage : on montre les maîtrises de départ, en le disant.
-        const p = cls && cls.proficiencies;
-        if (!p) return null;
-        const bouts = [];
-        if (p.armor) bouts.push('Armures : ' + p.armor);
-        if (p.weapons) bouts.push('Armes : ' + p.weapons);
-        if (p.tools) bouts.push('Outils : ' + p.tools);
-        return bouts.length ? { texte: bouts.join(' · '), source: 'depart' } : null;
-    }
-
-    // =====================================================
-    // 4. LA FENÊTRE — gérer les classes
-    // =====================================================
-
-    let stylesPoses = false;
-    const CSS = `
-    .mc-liste { display: flex; flex-direction: column; gap: 9px; margin: 0 0 12px; }
-    .mc-ligne { display: grid; grid-template-columns: minmax(0,1fr) 74px 34px; gap: 8px; align-items: start; }
-    .mc-ligne .mc-sous { grid-column: 1 / -1; }
-    .mc-ligne input { font: inherit; font-size: .95rem; width: 100%; box-sizing: border-box; padding: 8px 10px;
-        border-radius: 9px; border: 1px solid rgba(122,40,40,.32); background: rgba(255,255,255,.78); color: inherit; }
-    .mc-ligne input:focus-visible { outline: 2px solid var(--accent-color,#C49B35); outline-offset: 1px; }
-    .mc-ligne .mc-niv { text-align: center; }
-    .mc-sup { min-height: 38px; border-radius: 9px; cursor: pointer; font-size: 1rem; line-height: 1;
-        color: #8a1c1c; background: transparent; border: 1px solid rgba(122,40,40,.28); }
-    .mc-sup:disabled { opacity: .3; cursor: not-allowed; }
-    .mc-ajout { width: 100%; min-height: 42px; margin: 0 0 12px; border-radius: 10px; cursor: pointer;
-        font-family: 'Cinzel', Georgia, serif; font-size: .86rem; color: var(--primary-color,#7A2828);
-        background: transparent; border: 1px dashed rgba(122,40,40,.45); }
-    .mc-ajout:disabled { opacity: .4; cursor: not-allowed; }
-    .mc-bilan { font-family: 'Lora', Georgia, serif; font-size: .9rem; line-height: 1.55;
-        padding: 10px 12px; border-radius: 10px; background: rgba(122,40,40,.07);
-        border: 1px solid rgba(122,40,40,.18); }
-    .mc-bilan b { font-family: 'Cinzel', Georgia, serif; font-size: .82rem; letter-spacing: .04em; }
-    .mc-bilan p { margin: 0 0 5px; }
-    .mc-bilan p:last-child { margin-bottom: 0; }
-    .mc-gemmes { display: flex; flex-wrap: wrap; gap: 5px; margin: 3px 0 7px; }
-    .mc-gemme { font-size: .8rem; padding: 2px 8px; border-radius: 999px;
-        background: rgba(196,155,53,.2); border: 1px solid rgba(196,155,53,.5); }
-    .mc-appliquer { min-height: 40px; width: 100%; margin-top: 6px; border-radius: 9px; cursor: pointer;
-        font-family: 'Cinzel', Georgia, serif; font-size: .84rem; color: var(--accent-color,#C49B35);
-        background: linear-gradient(180deg, var(--primary-hover,#9c3333), var(--primary-color,#7A2828));
-        border: 1px solid rgba(196,155,53,.45); }
-    .mc-alerte { margin: 8px 0 0; padding: 8px 10px; border-radius: 9px; font-size: .86rem; line-height: 1.5;
-        color: #7a2020; background: rgba(179,50,44,.1); border: 1px solid rgba(179,50,44,.3); }
-    .mc-alerte p { margin: 0 0 4px; } .mc-alerte p:last-child { margin-bottom: 0; }
-    .mc-note { margin: 6px 0 0; font-size: .82rem; opacity: .75; line-height: 1.45; }
-    body.theme-dark .mc-ligne input { background: rgba(255,255,255,.06); border-color: rgba(196,155,53,.3); }
-    body.theme-dark .mc-bilan { background: rgba(196,155,53,.08); border-color: rgba(196,155,53,.22); }
-    body.theme-dark .mc-alerte { color: #ffb4a8; background: rgba(179,50,44,.16); }
-    body.theme-dark .mc-sup { color: #ff9b8f; border-color: rgba(196,155,53,.3); }
-    body.theme-dark .mc-ajout, body.theme-dark .mc-bilan b { color: var(--accent-color,#C49B35); }
-    @media (max-width: 700px) { .mc-ligne { grid-template-columns: minmax(0,1fr) 66px 34px; } }
-    @media (prefers-reduced-motion: reduce) { .mc-ligne, .mc-bilan { transition: none !important; } }
-    @media print { .mc-liste, .mc-bilan { display: none !important; } }`;
-
-    function styles() {
-        if (stylesPoses) return;
-        stylesPoses = true;
-        const s = document.createElement('style');
-        s.id = 'multiclasse-styles';
-        s.textContent = CSS;
-        document.head.appendChild(s);
-    }
-
-    let fenetreOuverte = false;
-    function fermerSiOuverte() {
-        if (!fenetreOuverte) return;
-        const b = document.querySelector('.dlg-voile:not(.sort) [data-dlg="annuler"]');
-        if (b) b.click();
-    }
-
-    /** La fenêtre de gestion des classes. Rend true si quelque chose a changé. */
-    async function ouvrir() {
-        if (fenetreOuverte) return false;
-        if (!window.Dialogue || !window.Dialogue.fenetre) return false;
-        styles();
-        fenetreOuverte = true;
-
-        const cat = await catalogue();
-        let brouillon = liste().map(c => Object.assign({}, c));
-        if (!brouillon.length) brouillon = [{ id: null, nom: '', niveau: 1, sousClasse: '', sousClasseId: null }];
-
-        let corps = null, redessiner = null;
-        const idListe = 'mc-datalist-classes';
-
-        const lireBrouillon = () => {
-            if (!corps) return;
-            [...corps.querySelectorAll('.mc-ligne')].forEach((ligne, i) => {
-                if (!brouillon[i]) return;
-                const nom = ligne.querySelector('.mc-nom').value.trim();
-                if (plier(nom) !== plier(brouillon[i].nom)) { brouillon[i].id = null; brouillon[i].sousClasseId = null; }
-                brouillon[i].nom = nom;
-                brouillon[i].niveau = Math.max(1, Math.min(20, entier(ligne.querySelector('.mc-niv').value, 1)));
-                const sous = ligne.querySelector('.mc-sous');
-                brouillon[i].sousClasse = sous ? sous.value.trim() : '';
-                // L'identifiant suit le nom tant qu'il désigne bien la même classe.
-                const cls = trouverClasse(cat, brouillon[i]);
-                brouillon[i].id = cls ? cls.id : null;
-                // La reconnaissance de la sous-classe passe par le meme lecteur que
-                // la montee de niveau : « Ecole d'evocation » retrouve « Ecole de l'Evocation ».
-                if (cls && brouillon[i].sousClasse && window.SRD && window.SRD.subclassByName) {
-                    const s = window.SRD.subclassByName(cls, brouillon[i].sousClasse);
-                    brouillon[i].sousClasseId = s ? s.id : null;
-                }
-            });
-        };
-
-        const ligneHtml = (c, i) => {
-            const cls = trouverClasse(cat, c);
-            const sousOpts = (cls && (cls.subclasses || []).length)
-                ? `<datalist id="mc-sous-${i}">${(cls.subclasses || [])
-                    .map(s => `<option value="${esc(s.name)}"></option>`).join('')}</datalist>` : '';
-            return `<div class="mc-ligne" data-i="${i}">
-                <input class="mc-nom" list="${idListe}" value="${esc(c.nom)}"
-                       placeholder="Classe" aria-label="Classe ${i + 1}" autocomplete="off">
-                <input class="mc-niv" type="number" min="1" max="20" value="${entier(c.niveau, 1)}"
-                       aria-label="Niveau de la classe ${i + 1}">
-                <button type="button" class="mc-sup" data-sup="${i}"
-                        title="Retirer cette classe" aria-label="Retirer la classe ${i + 1}"
-                        ${brouillon.length <= 1 ? 'disabled' : ''}>✕</button>
-                <input class="mc-sous" list="mc-sous-${i}" value="${esc(c.sousClasse)}"
-                       placeholder="Sous-classe (facultatif)" aria-label="Sous-classe de ${esc(c.nom || 'la classe ' + (i + 1))}"
-                       autocomplete="off">${sousOpts}
-            </div>`;
-        };
-
-        const bilanHtml = async () => {
-            const prop = await proposition(brouillon.filter(c => c.nom));
-            const manques = await prerequisManquants(brouillon.filter(c => c.nom));
-            const niv = total(brouillon.filter(c => c.nom));
-            const maitrise = Math.floor((Math.max(1, niv) - 1) / 4) + 2;
-            const rangs = prop.parRang ? Object.keys(prop.parRang).map(Number).sort((a, b) => a - b) : [];
-
-            let html = `<p><b>Niveau ${niv}</b> · maîtrise +${maitrise}`;
-            if (prop.desDeVie.texte) html += ` · dés de vie ${esc(prop.desDeVie.texte)}`;
-            html += '</p>';
-            if (prop.desDeVie.inconnues.length) {
-                html += `<p class="mc-note">Dé de vie inconnu pour ${esc(prop.desDeVie.inconnues.join(', '))}
-                    — renseigne-le dans le bloc Repos.</p>`;
-            }
-            if (rangs.length) {
-                html += `<p><b>Emplacements proposés</b> — incantateur de niveau ${prop.niveauIncantateur}</p>
-                    <div class="mc-gemmes">${rangs.map(r =>
-                        `<span class="mc-gemme">niv. ${r} × ${prop.parRang[r]}</span>`).join('')}</div>`;
-            } else if (prop.niveauIncantateur > 0) {
-                html += `<p class="mc-note">Aucun emplacement à proposer pour cette combinaison.</p>`;
-            }
-            if (prop.pacte) {
-                html += `<p><b>Magie de pacte</b> — ${prop.pacte.nombre} emplacement${prop.pacte.nombre > 1 ? 's' : ''}
-                    de niveau ${prop.pacte.rang} (${esc(prop.pacte.classe)}), réserve à part.</p>`;
-            }
-            if (rangs.length || prop.pacte) {
-                html += `<button type="button" class="mc-appliquer">⬦ Appliquer ces emplacements à la fiche</button>
-                    <p class="mc-note">Rien n’est écrit tant que tu ne cliques pas. Les emplacements
-                    que tu as réglés toi-même seront remplacés par ceux-ci.</p>`;
-            }
-            // Les maîtrises que le multiclassage accorde : seulement pour les
-            // classes prises en cours de route, la première donnant tout.
-            const secondaires = brouillon.filter(c => c.nom).slice(1);
-            if (secondaires.length) {
-                const lots = [];
-                for (const c of secondaires) {
-                    const m = await maitrisesDe(c);
-                    if (m) lots.push({ nom: c.nom, texte: m.texte, source: m.source });
-                }
-                if (lots.length) {
-                    html += `<p><b>Maîtrises gagnées en multiclassant</b></p>`
-                        + lots.map(l => `<p class="mc-note"><b>${esc(l.nom)}</b> — ${esc(l.texte)}`
-                            + (l.source === 'depart'
-                                ? ' <i>(maîtrises de départ de la classe : le SRD 2024 renvoie à sa description '
-                                  + 'sans détailler ce que le multiclassage en retire — vérifie avec ton MJ)</i>' : '')
-                            + '</p>').join('')
-                        + `<p class="mc-note">Coche-les toi-même dans le module « Maîtrises & Outils » : la fiche
-                            ne décide pas à ta place de ce que tu sais faire.</p>`;
-                }
-            }
-            const alertes = manques.concat(prop.avertissements);
-            if (alertes.length) {
-                html += `<div class="mc-alerte">${alertes.map(a => `<p>⚠ ${esc(a)}</p>`).join('')}</div>`;
-            }
-            return { html, prop };
-        };
-
-        let derniereProp = null;
-        const majBilan = async () => {
-            if (!corps) return;
-            const boite = corps.querySelector('.mc-bilan');
-            if (!boite) return;
-            boite.setAttribute('aria-busy', 'true');
-            const { html, prop } = await bilanHtml();
-            derniereProp = prop;
-            boite.innerHTML = html;
-            boite.removeAttribute('aria-busy');
-        };
-
-        redessiner = (garderFocus) => {
-            if (!corps) return;
-            const zone = corps.querySelector('.mc-liste');
-            zone.innerHTML = brouillon.map(ligneHtml).join('');
-            corps.querySelector('.mc-ajout').disabled = brouillon.length >= MAX_CLASSES;
-            if (garderFocus != null) {
-                const el = zone.querySelector(`.mc-ligne[data-i="${garderFocus}"] .mc-nom`);
-                if (el) el.focus();
-            }
-            majBilan();
-        };
-
-        const resultat = await window.Dialogue.fenetre({
-            titre: 'Les classes de ce héros',
-            icone: '⚔',
-            message: 'Ajoute une classe pour multiclasser. Le champ « Classe » de la fiche et le '
-                   + 'niveau total suivent tout seuls.',
-            large: true,
-            confirmer: 'Enregistrer',
-            annuler: 'Annuler',
-            annule: null,
-            corps() {
-                corps = document.createElement('div');
-                corps.innerHTML = `
-                    <datalist id="${idListe}">${cat.map(c => `<option value="${esc(c.name)}"></option>`).join('')}</datalist>
-                    <div class="mc-liste"></div>
-                    <button type="button" class="mc-ajout">➕ Ajouter une classe</button>
-                    <div class="mc-bilan" role="status" aria-live="polite"></div>`;
-
-                corps.addEventListener('input', (e) => {
-                    if (!e.target.closest('.mc-ligne')) return;
-                    lireBrouillon();
-                    // Changer de classe change la liste des sous-classes : on
-                    // refait la ligne, mais seulement quand le nom a vraiment bougé.
-                    if (e.target.classList.contains('mc-nom')) {
-                        const i = entier(e.target.closest('.mc-ligne').dataset.i, 0);
-                        const cls = trouverClasse(cat, brouillon[i]);
-                        const dl = corps.querySelector(`#mc-sous-${i}`);
-                        const attendu = cls ? (cls.subclasses || []).length : 0;
-                        if ((dl ? dl.children.length : 0) !== attendu) {
-                            const pos = e.target.selectionStart;
-                            redessiner();
-                            const rendu = corps.querySelector(`.mc-ligne[data-i="${i}"] .mc-nom`);
-                            if (rendu) { rendu.focus(); try { rendu.setSelectionRange(pos, pos); } catch (err) {} }
-                            return;
-                        }
-                    }
-                    majBilan();
-                });
-                corps.addEventListener('click', (e) => {
-                    const sup = e.target.closest('[data-sup]');
-                    if (sup) {
-                        lireBrouillon();
-                        const i = entier(sup.dataset.sup, 0);
-                        if (brouillon.length > 1) brouillon.splice(i, 1);
-                        redessiner(Math.max(0, i - 1));
-                        return;
-                    }
-                    if (e.target.closest('.mc-ajout')) {
-                        lireBrouillon();
-                        if (brouillon.length < MAX_CLASSES) {
-                            brouillon.push({ id: null, nom: '', niveau: 1, sousClasse: '', sousClasseId: null });
-                        }
-                        redessiner(brouillon.length - 1);
-                        return;
-                    }
-                    if (e.target.closest('.mc-appliquer')) {
-                        appliquerEmplacements(derniereProp);
-                        e.target.closest('.mc-appliquer').textContent = '✓ Emplacements appliqués';
-                        e.target.closest('.mc-appliquer').disabled = true;
-                    }
-                });
-                setTimeout(() => redessiner(), 0);
-                return corps;
-            },
-            resultat(signaler) {
-                lireBrouillon();
-                const propre = brouillon.filter(c => c.nom);
-                if (!propre.length) { signaler('Il faut au moins une classe.'); return undefined; }
-                const doublon = propre.find((c, i) => propre.some((d, j) => j < i && plier(d.nom) === plier(c.nom)));
-                if (doublon) { signaler(`« ${doublon.nom} » apparaît deux fois : regroupe ses niveaux.`); return undefined; }
-                if (total(propre) > 20) { signaler('Le total dépasse le niveau 20.'); return undefined; }
-                return propre;
-            }
-        });
-
-        fenetreOuverte = false;
-        if (!resultat) return false;
-        definir(resultat);
-        if (window.showAppToast) {
-            window.showAppToast(resultat.length > 1
-                ? `⚔️ ${texte(resultat)} — niveau ${total(resultat)}`
-                : `⚔️ ${resultat[0].nom} — niveau ${resultat[0].niveau}`, 'reussite');
-        }
-        return true;
-    }
-
-    /** Écrit les emplacements proposés sur la fiche. La magie de pacte garde sa
-     *  marque : un recalcul ultérieur ne la confondra pas avec les autres. */
-    function appliquerEmplacements(prop) {
-        if (!prop || !window.SheetApi || !window.SheetApi.setSpellSlots) return 0;
-        // L'état actuel de la fiche : il dit ce qu'on peut remplacer sans dégât.
-        const actuels = (window.SheetApi.emplacements && window.SheetApi.emplacements()) || [];
-        const estPacte = new Set(actuels.filter(r => r.pacte).map(r => r.rang));
-        const map = {};
-        for (let r = 1; r <= 9; r++) {
-            // Une réserve marquée « pacte » que la proposition ne reconnaît pas
-            // n'est PAS remise à zéro : elle vient d'ailleurs, on n'y touche pas.
-            if (estPacte.has(r) && !(prop.pacte && prop.pacte.rang === r)) continue;
-            map[r] = (prop.parRang && prop.parRang[r]) || 0;
-        }
-        if (prop.pacte) {
-            map[prop.pacte.rang] = { total: Math.max(prop.pacte.nombre, entier(map[prop.pacte.rang], 0)), pacte: true };
-        }
-        const n = window.SheetApi.setSpellSlots(map);
-        if (n && window.showAppToast) window.showAppToast('⬦ Emplacements mis à jour.', 'reussite');
-        return n;
-    }
-
-    window.Multiclasse = {
-        // Modèle
-        liste, definir, texte, total, multi, enregistree, analyserTexte,
-        // Règles et calculs
-        tables, proposition, prerequisManquants, maitrisesDe,
-        niveauIncantateur, magieDePacte, desDeVie, trouverClasse, catalogue,
-        appliquerEmplacements,
-        // Interface
-        ouvrir
-    };
+    window.Multiclasse = { liste, definir, enregistree, proposition, prerequisManquants, desDeVie, trouverClasse };
 })();

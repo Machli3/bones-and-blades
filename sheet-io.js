@@ -978,8 +978,5 @@
         });
     }
 
-    // `buildHome` et `applyImport` sont exposés parce qu'ils resserviront :
-    // le droit à la portabilité (RGPD) demande exactement ce fichier-là.
-    window.SheetIO = { open, parse, buildHome, applyImport, toFoundry, sheetView,
-                       referencedHomebrew, download, FORMAT, VERSION };
+    window.SheetIO = { open, parse, download };
 })();

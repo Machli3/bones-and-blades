@@ -263,5 +263,5 @@
         });
     }
 
-    window.Seance = { CLE, lire, ecrire, prochaine, libelle, editer, ics, lienGoogle, telechargerIcs };
+    window.Seance = { lire, ecrire, prochaine, libelle, editer, ics, lienGoogle };
 })();

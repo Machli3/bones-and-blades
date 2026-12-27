@@ -8,7 +8,6 @@
 #levelup-plan.is-closing { animation: fadeIn .22s ease reverse; }
 #levelup-plan [hidden] { display: none; }
 /* L'invitation de l'assistant recouvrait les boutons du bas : elle attend son tour. */
-body:has(#levelup-plan) #pj-resume { display: none; }
 
 .lvup-book { display: grid; grid-template-columns: minmax(0, 1fr) 15rem; grid-template-rows: auto minmax(0, 1fr) auto; grid-template-areas: "tete tete" "etape gains" "pied pied";
     width: 100%; max-width: 62rem; height: min(46rem, 92vh); }

@@ -12,10 +12,8 @@
     const DESSINS = {
         menu: 'M4 9C12 7 20 10 28 8M5 16C12 15 21 17 27 16M4 24C13 22 20 25 28 23',
         fermer: 'M7 7C13 13 19 19 25 26M25 6C19 13 13 19 6 25',
-        perso: 'M16 4C11 4 10 8 10 11C10 16 13 19 16 19C19 19 22 16 22 11C22 8 21 4 16 4M4 29C5 23 9 21 13 20M28 29C27 23 23 21 19 20',
         affichage: 'M3 16C9 7 23 7 29 16C23 25 9 25 3 16M16 11C10 11 10 21 16 21C22 21 22 11 16 11M16 15V17',
         couleurs: 'M16 4C7 4 3 11 4 17C5 25 11 29 16 28C19 27 17 23 19 21C22 18 28 22 28 15C28 8 23 4 16 4M10 13H10.4M16 9H16.4M22 12H22.4M10 20H10.4',
-        des: 'M16 3L28 10V22L16 29L4 22V10L16 3M16 9L9 20H23L16 9M16 3V9M4 10L16 9L28 10M4 22L9 20L16 29L23 20L28 22',
         coffre: 'M4 14C4 8 7 6 10 6H22C25 6 28 8 28 14V26H4V14M4 15H28M13 13H19V19H13V13M16 15.5V17',
         imprimer: 'M9 12V4H23V12M9 24H4V13C4 12 5 12 6 12H27C28 12 28 13 28 14V24H23M9 19H23V29H9V19M12 23H20M12 26H18M24 16H24.4',
         aide: 'M10 11C10 4 22 4 22 11C22 16 16 15 16 21M16 26V26.4',
@@ -60,19 +58,18 @@
         document.querySelectorAll('.settings-container [data-dessin]').forEach(b => b.insertAdjacentHTML('afterbegin', dessin(b.dataset.dessin)));
 
         const onglets = [...menu.querySelectorAll('[data-rubrique]')];
-        const ficheOuverte = () => !document.getElementById('app-screen').classList.contains('hidden');
         const fermer = () => menu.classList.add('hidden');
 
         /** Montre une rubrique. `entrer` : sur téléphone, on passe de la liste à la rubrique. */
         function montrer(nom, entrer) {
-            const choisi = onglets.find(b => b.dataset.rubrique === nom && !b.hidden) || onglets.find(b => !b.hidden);
+            const choisi = onglets.find(b => b.dataset.rubrique === nom) || onglets[0];
             onglets.forEach(b => {
                 const on = b === choisi;
                 b.classList.toggle('is-on', on);
                 if (on) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current');
                 document.getElementById('mn-' + b.dataset.rubrique).hidden = !on;
             });
-            if (choisi.dataset.rubrique === 'imprimer') document.querySelector('#mn-imprimer > div').innerHTML = window.MenuImprimer.html(ficheOuverte() ? localStorage.getItem('dnd-active-char') : '');
+            if (choisi.dataset.rubrique === 'imprimer') document.querySelector('#mn-imprimer > div').innerHTML = window.MenuImprimer.html('');
             menu.dataset.vue = entrer ? 'rubrique' : 'liste';
             menu.querySelector('.mn-page').scrollTop = 0;
             try { sessionStorage.setItem(CLE, choisi.dataset.rubrique); } catch (e) {}
@@ -87,14 +84,6 @@
             bouton.setAttribute('aria-expanded', String(ouvert));
             voile.classList.toggle('hidden', !ouvert);
             if (!ouvert) return;
-            // Les réglages d'un personnage n'ont de sens que sur sa fiche.
-            const fiche = ficheOuverte();
-            onglets.forEach(b => { if (['perso', 'des'].includes(b.dataset.rubrique)) b.hidden = !fiche; });
-            // Ces couleurs et ces cases n'agissent que sur l'ancienne fiche.
-            menu.querySelectorAll('[data-ancienne-fiche]').forEach(x => { x.hidden = !fiche; });
-            onglets.find(b => b.dataset.rubrique === 'couleurs').lastChild.textContent = document.querySelector('#mn-couleurs > h2').textContent = fiche ? 'Fond et couleurs' : 'Fond';
-            const nom = (document.getElementById('char-name') || {}).value;
-            document.getElementById('mn-nom').textContent = (nom || '').trim() || 'Ce personnage';
             let derniere = null;
             try { derniere = sessionStorage.getItem(CLE); } catch (e) {}
             montrer(derniere, false);
@@ -120,9 +109,7 @@
 
         window.MenuImprimer.brancher(menu, (quoi, id) => {
             fermer();
-            // Sur l'ancienne fiche, celle du personnage ouvert s'imprime sans détour.
-            if (ficheOuverte() && id === localStorage.getItem('dnd-active-char')) document.getElementById(quoi === 'cartes' ? 'btn-cartes-sorts' : 'btn-export-pdf').click();
-            else window.MenuImprimer.ouvrir(quoi, id);
+            window.MenuImprimer.ouvrir(quoi, id);
         });
 
         /** Quitter le menu pour une autre page du site, et pouvoir revenir là d'où l'on vient. */
@@ -131,8 +118,8 @@
             const ici = ecran ? ecran.id : 'home-screen';
             fermer();
             if (ou === 'mj') { location.href = 'fiche/index.html?mj=1'; return; }
-            if (ou === 'regles' && ici !== 'rules-screen') window.RulesPage.open(ici === 'app-screen' ? ici : 'home-screen');
-            if (ou === 'contenu' && ici !== 'homebrew-screen') window.Homebrew.open(['app-screen', 'rules-screen'].includes(ici) ? ici : 'home-screen');
+            if (ou === 'regles' && ici !== 'rules-screen') window.RulesPage.open('home-screen');
+            if (ou === 'contenu' && ici !== 'homebrew-screen') window.Homebrew.open(ici === 'rules-screen' ? ici : 'home-screen');
         }
 
         document.addEventListener('click', (e) => { if (e.target.closest('[data-menu-close]')) fermer(); });

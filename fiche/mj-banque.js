@@ -1,6 +1,6 @@
 // La banque du MJ : des objets, de l'argent et des documents préparés à l'avance, créés, copiés ou pris dans le jeu. Il les donne ; le joueur accepte ou refuse.
 (function () {
-    const { esc, V } = M, G = () => M.P.groupe, PIECES = ['Platine', 'Or', 'Argent', 'Cuivre'], plat = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    const { esc } = M, G = () => M.P.groupe, PIECES = ['Platine', 'Or', 'Argent', 'Cuivre'], plat = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
     const bouton = (attr, t, cls = 'bb-lien') => `<button type="button" class="${cls}" ${attr}>${t}</button>`;
     const DIT = { attente: 'en attente', accepte: 'accepté', refuse: 'refusé', depose: 'sur la table', accorde: 'se range sur sa fiche' };
 

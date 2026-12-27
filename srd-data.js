@@ -542,16 +542,6 @@
                          || String(a.name || '').localeCompare(String(b.name || ''), 'fr'));
     }
 
-    /** Précharge en tâche de fond, sans bloquer (pour le mode hors connexion). */
-    function preload(cats) {
-        (cats || ['index']).forEach(c => {
-            if (APPORTE_PAR_LES_JOUEURS.has(c)) return;
-            const url = base() + (c === 'index' ? 'index.json' : c + '.json');
-            load(url).catch(() => {});
-        });
-    }
-
-
     // ---------- Rendu d'une entrée, formaté par catégorie ----------
     // Vit ici (et non dans script.js) pour être disponible sur les trois écrans :
     // accueil, page Règles et fiche de personnage.
@@ -820,15 +810,15 @@
     }
 
     window.SRD = {
-        CATEGORIES,
-        search, index, category, entry, preload, fold, renderEntry, esc, linkify,
+
+        search, index, category, entry, fold, renderEntry, esc, 
         classByName, subclassByName, levelInfo, spellsForClass,
         homebrew: HOMEBREW,
-        ABILITY_LABELS,
+
         setEdition: (e) => { edition = e; memory.clear(); lastIndex = null; linkRx = undefined; },
-        setLang: (l) => { lang = l; memory.clear(); lastIndex = null; linkRx = undefined; },
+
         getEdition: () => edition,
-        getLang: () => lang,
+
         categoryLabel,
         // Le TEXTE de l'attribution appartient à edition.js : il est recopié mot
         // pour mot du document officiel et sert partout (loupe, page Règles,

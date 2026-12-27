@@ -40,11 +40,5 @@
         const ligne = EMPLACEMENTS[(sorte === 'half' ? Math.ceil(niveau / 2) : niveau) - 1];
         return Object.fromEntries([...ligne].map((n, i) => [i + 1, Number(n)]));
     }
-    /** Combien d'Expertises la classe a reçues à ce niveau. */
-    function expertises(id, niveau, regles2024) {
-        const paliers = { rogue: [1, 6], bard: regles2024 ? [2, 9] : [3, 10] }[id] || [];
-        const n = paliers.filter(p => niveau >= p).length * 2;
-        return id === 'ranger' && regles2024 ? (niveau >= 2 ? 1 : 0) + (niveau >= 9 ? 2 : 0) : n;
-    }
-    window.ClassesConnues = { ecrire, emplacements, expertises, noms: Object.values(CLASSES).map(c => c[0][0]) };
+    window.ClassesConnues = { ecrire, emplacements, noms: Object.values(CLASSES).map(c => c[0][0]) };
 })();

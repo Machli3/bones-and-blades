@@ -2,7 +2,7 @@
 // Un 20 naturel : le dé est en or et un soleil d'almanach se lève derrière. Un 1 naturel : le dé se fend et tombe en morceaux.
 // Les dessins (dossier gravures/) sont fabriqués par tools/dessiner-des.py.
 (function () {
-    const { esc, V } = M, calme = () => matchMedia('(prefers-reduced-motion: reduce)').matches, attendre = (ms) => new Promise(r => setTimeout(r, ms));
+    const { esc } = M, calme = () => matchMedia('(prefers-reduced-motion: reduce)').matches, attendre = (ms) => new Promise(r => setTimeout(r, ms));
     let la = null;
     // Où se trouve la face qui porte le nombre, et la taille du chiffre (en part du dé).
     const FACE = { 4: [.5, .59, .26], 6: [.62, .6, .27], 8: [.5, .5, .27], 10: [.5, .53, .2], 12: [.5, .49, .26], 20: [.5, .51, .22] }, MILIEU = [.5, .5, .3];

@@ -12,7 +12,7 @@
 //
 // Les nouveaux modules naissent ainsi : ils ne pèsent rien au premier
 // affichage (LOT 10). Un module qu'on appelle directement (Dialogue.confirmer,
-// HeroCard.open…) reçoit ici une façade : chaque méthode charge le vrai module
+// RulesPage.open…) reçoit ici une façade : chaque méthode charge le vrai module
 // à son premier appel, qui prend alors la place de la façade. Un bouton qui
 // ouvre un module non chargé passe par les « portes d'entrée », plus bas.
 //
@@ -26,10 +26,8 @@
         dialogues: { js: ['dialogues.js'] },
         multiclasse: { js: ['multiclasse.js'], css: ['style-multiclasse.css'] },
         confort: { js: ['confort.js'] },
-        coffre: { js: ['coffre.js'] },
         seance: { js: ['seance.js'] },
         // LOT 10 — sortis du premier chargement
-        'carte-heros': { js: ['hero-card.js'], css: ['style-carte-heros.css'] },
         regles: { js: ['regles-icones.js', 'regles-livre.js', 'regles-rayons.js', 'rules-page.js'], css: ['style-regles.css'] },
         'contenu-perso': { js: ['regles-icones.js', 'coller-texte.js', 'coller-contenu.js', 'packs.js', 'contenu-adresses.js', 'homebrew.js'], css: ['style-regles.css', 'style-contenu-perso.css'] },
         createur: { js: ['createur-objet.js'], css: ['style-createur.css'] },
@@ -178,15 +176,14 @@
 
     facade('Dialogue', 'dialogues', ['confirmer', 'demander', 'informer', 'choisir', 'fenetre']);
     // LOT 10
-    facade('HeroCard', 'carte-heros', ['open', 'annoncer', 'vignette', 'dessinerPour']);
-    facade('RulesPage', 'regles', ['open', 'ouvrirListe']);
+    facade('RulesPage', 'regles', ['open']);
     facade('Homebrew', 'contenu-perso', ['open']);
     facade('Packs', 'contenu-perso', ['choisir']);
     facade('SheetIO', 'export-import', ['open', 'download']);
     facade('PrintSheet', 'impression', ['print', 'demander', 'preparer']);
     facade('Legal', 'legal', ['open', 'exportAll']);
-    facade('Vitrine', 'vitrine', ['versConnexion', 'versVitrine']);
-    facade('PjTutorial', 'assistant', ['startWizard', 'demarrer']);
+    facade('Vitrine', 'vitrine', ['versVitrine']);
+    facade('PjTutorial', 'assistant', ['demarrer']);
 
     // =====================================================
     // PORTES D'ENTRÉE
@@ -195,9 +192,7 @@
     // =====================================================
     const fermerMenu = () => { const m = document.getElementById('settings-dropdown'); if (m) m.classList.add('hidden'); };
     const PORTES = [
-        { sel: '#btn-menu-hero-card', module: 'carte-heros', faire: () => window.HeroCard.open() },
         { sel: '#btn-open-rules', module: 'regles', toujours: true, faire: () => window.RulesPage.open('home-screen') },
-        { sel: '#btn-pj-wizard-replay', module: 'assistant', faire: () => { fermerMenu(); return window.PjTutorial.startWizard(); } },
         { sel: '[data-legal-open]', module: 'legal', faire: (b) => { fermerMenu(); return window.Legal.open(b.dataset.legalOpen); } },
         { sel: '[data-vitrine="decouvrir"]', module: 'vitrine', faire: () => window.Vitrine.versVitrine() }
     ];
@@ -214,19 +209,12 @@
         }
     });
 
-    // Sur la fiche : l'invitation « Découvrir » (première visite) et l'assistant
-    // (fiche neuve, ou inachevée). Leurs modules ne viennent que s'ils ont à dire.
+    // Un personnage tout neuf : l'assistant de création.
     const lu = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
     let ficheVue = false;
     document.addEventListener('screen:change', (e) => {
         if (!e.detail || e.detail.id !== 'app-screen' || ficheVue) return;
         ficheVue = true;
-        const id = lu('dnd-active-char') || '';
-        const decouverte = !!(lu('dnd-discover-offered') || lu('dnd-pj-tuto-done'));
-        setTimeout(() => {
-            if (lu('dnd-pj-wizard-pending') || (decouverte && !lu(id + '_dnd-pj-wizard-off'))) {
-                Promise.resolve(window.PjTutorial.demarrer()).catch(() => {});
-            }
-        }, lu('dnd-pj-wizard-pending') ? 0 : 900);
+        setTimeout(() => { if (lu('dnd-pj-wizard-pending')) Promise.resolve(window.PjTutorial.demarrer()).catch(() => {}); }, 0);
     });
 })();

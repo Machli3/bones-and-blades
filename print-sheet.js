@@ -63,7 +63,6 @@
         skill10: 'animal', skill11: 'insight', skill12: 'medicine', skill13: 'perception', skill14: 'survival',
         skill15: 'intimidation', skill16: 'persuasion', skill17: 'performance', skill18: 'deception' };
     const SAVES = { save1: 'save-str', save2: 'save-dex', save3: 'save-con', save4: 'save-int', save5: 'save-wis', save6: 'save-cha' };
-    const CBSLOTS = { 1: [11, 12, 13, 14], 2: [21, 22, 23], 3: [31, 32, 33], 4: [41, 42, 43], 5: [51, 52, 53], 6: [61, 62], 7: [71, 72], 8: [81], 9: [91] };
 
     /** Une description, sans sa mise en forme : le papier n'en garde que les retours à la ligne. */
     function texteSimple(brut) {
@@ -435,5 +434,5 @@
         return print(choix);
     }
 
-    window.PrintSheet = { print, demander, preparer, cadre, _collect: collect };
+    window.PrintSheet = { print, demander, preparer, cadre };
 })();

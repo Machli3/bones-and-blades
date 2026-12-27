@@ -195,5 +195,5 @@
     const curseur = $('vit-niveau');
     if (curseur) { niveau = Number(curseur.value) || 1; majHeros(); nouveauCombat('Il te regarde. Il attend. À toi.'); }
 
-    window.Vitrine = { versConnexion, versVitrine };
+    window.Vitrine = { versVitrine };
 })();

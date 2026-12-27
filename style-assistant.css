@@ -103,7 +103,6 @@ button.pjw-chip { cursor: pointer; } button.pjw-chip:hover:not(:disabled) { back
 .pjw-confirm { position: absolute; inset: 0; z-index: 5; display: grid; place-items: center; background: rgba(12, 7, 4, .6); animation: pjw-fond .2s; }
 .pjw-confirm-box { width: min(27rem, calc(100% - 2rem)); padding: 1.3rem; box-sizing: border-box; background: var(--fond); border: 2px solid transparent; border-image: var(--t-doux) 15 / 15px / 3px round; animation: pjw-arrive .25s; }
 .bb .pjw-confirm-box h3 { margin: 0 0 .4rem; font: 400 1.5rem var(--bb-capitales); color: var(--or); } .pjw-confirm-box p { margin: 0 0 1rem; } .pjw-confirm-box div { display: grid; gap: .6rem; }
-#pj-resume { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 9500; display: flex; align-items: center; justify-content: center; gap: .8rem; flex-wrap: wrap; width: max-content; max-width: calc(100vw - 1.5rem); padding: .7rem 1rem; box-sizing: border-box; background: var(--fond); border: 2px solid transparent; border-image: var(--t-doux) 15 / 15px / 2px round; }
 
 /* --- Créer sur place, voir en grand, choisir ses objets --- */
 #pj-wizard[hidden] { display: none; }
