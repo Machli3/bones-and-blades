@@ -357,7 +357,7 @@
         const ft = findFeat(b.feat);
         const precision = (String(b.feat).match(/\(.*?\)/) || [''])[0];
         return [{ name: (ft ? ft.name : b.feat.replace(/\(.*?\)/g, '').trim()) + (precision ? ' ' + precision : ''),
-                  type: FEAT_TYPE, desc: ft ? ft.desc : [`Don accordé par l’historique ${b.name}.`] }];
+                  type: FEAT_TYPE, aChoisir: !!ft, desc: ft ? ft.desc : [`Don accordé par l’historique ${b.name}.`] }];
     }
     const FEAT_TYPE = 'feat';
     function traitValue(srcs, nameRx, valueRx) {

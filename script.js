@@ -503,6 +503,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         desc: Array.isArray(t.desc) ? t.desc.join('\n\n') : (t.desc || ''),
                         pinned: false
                     });
+                    if (t.aChoisir) traits[traits.length - 1].aChoisir = true;      // la fiche demandera ce que ce don laisse choisir (fiche/dons.js)
                     added++;
                 });
                 if (added) { setStore('dnd-traits', traits);  }

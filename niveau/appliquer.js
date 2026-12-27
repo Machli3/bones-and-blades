@@ -178,10 +178,13 @@
         //    avait été saisi à la main dans le module.
         let featDone = '';
         if (plan.asi && ov.querySelector('input[name="lvup-asi-mode"]:checked')?.value === 'feat') {
-            const name = ov.querySelector('.lvup-feat-name').value.trim();
+            let name = ov.querySelector('.lvup-feat-name').value.trim();
+            // Un don repris une deuxième fois garde ses deux lignes : « Doué », puis « Doué (2) ».
+            const nom = name, pris = N.fiche.traits.map(t => t.name);
+            for (let n = 2; name && pris.includes(name); n++) name = `${nom} (${n})`;
             if (name && window.SheetApi) {
                 window.SheetApi.addTraits([{
-                    name, type: 'feat', level: plan.to,
+                    name, type: 'feat', level: plan.to, aChoisir: true,
                     desc: ov.querySelector('.lvup-feat-desc').value.trim()
                 }]);
                 featDone = name;

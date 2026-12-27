@@ -219,6 +219,7 @@
                 const CC = window.ClassesConnues, ecrite = CC.ecrire(entree.nom), en2024 = window.SRD.getEdition() === '2024';
                 const pour = (n) => (ecrite && ecrite.id && n > 0 ? CC.emplacements(ecrite, n, en2024) : null);
                 const ici = pour(clsTo), pacte = ici && Object.entries(ici).find(([, x]) => x.pacte);
+                if (ecrite && ecrite.id && CC.amelioration(ecrite.id, clsTo)) plan.asi = { name: en2024 && clsTo === 19 ? 'Faveur épique' : 'Amélioration de caractéristique', text: [] };
                 if (!pacte) { if (!multi) slotsSource = ici; } // plusieurs classes : la table commune, ci-dessus, a déjà répondu
                 else {
                     const rank = Number(pacte[0]), count = pacte[1].total, have = (N.fiche.spellSlotsData[rank - 1] || {}).total || 0;

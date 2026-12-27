@@ -52,7 +52,8 @@
             const direct = valeur(l, 'pre-?requis|prerequisites?');
             const entre = i < 3 && l.match(/^(.{0,40}?)\s*\((?:pré-?requis|prerequisites?) ?: ?(.*)\)$/i);
             if (direct !== null && !e.prerequisite) { e.prerequisite = direct; return; }
-            if (entre && !e.prerequisite) { e.prerequisite = entre[2].trim(); if (entre[1]) e.desc.push(entre[1].trim()); return; }
+            if (entre && !e.prerequisite) { e.prerequisite = entre[2].trim(); const c = window.Dons.deTitre(entre[1]); if (c) e.categorie = c; else if (entre[1]) e.desc.push(entre[1].trim()); return; }
+            if (i < 3 && l.length < 40 && !e.categorie && window.Dons.deTitre(l)) { e.categorie = window.Dons.deTitre(l); return; }
             e.desc.push(l);
         });
         return { entree: e, manque: nommer(e, { name: 'le nom', desc: 'la description' }) };

@@ -40,5 +40,7 @@
         const ligne = EMPLACEMENTS[(sorte === 'half' ? Math.ceil(niveau / 2) : niveau) - 1];
         return Object.fromEntries([...ligne].map((n, i) => [i + 1, Number(n)]));
     }
-    window.ClassesConnues = { ecrire, emplacements, noms: Object.values(CLASSES).map(c => c[0][0]) };
+    /** Cette classe gagne-t-elle une amélioration de caractéristique (ou un don) à ce niveau ? */
+    const amelioration = (id, niveau) => [4, 8, 12, 16, 19, ...(id === 'fighter' ? [6, 14] : id === 'rogue' ? [10] : [])].includes(niveau);
+    window.ClassesConnues = { ecrire, emplacements, amelioration, noms: Object.values(CLASSES).map(c => c[0][0]) };
 })();

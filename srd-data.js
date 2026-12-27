@@ -208,6 +208,7 @@
         if (type === 'monsters') return [e.size, e.type].filter(Boolean).join(' ') || 'Monstre';
         if (type === 'magic-items') return [e.type, e.rarity].filter(Boolean).join(' · ') || 'Objet magique';
         if (type === 'equipment') return e.type || 'Équipement';
+        if (type === 'feats') return window.Dons.nommer(window.Dons.categorie(e)) || 'Don';
         return t.label || '';
     }
 
@@ -794,6 +795,10 @@
                  + KV('Compétences', (p.skills || e.skills || []).join(', ')) + KV('Outils', p.tools || e.tools) + KV('Langues', p.languages || e.languages)
                  + (objets.length ? `<h4 class="rw-h">Équipement de départ</h4><ul class="rw-list">${objets.map(i => `<li>${txt(i)}</li>`).join('')}</ul>` : '')
                  + P(e.desc);
+        }
+        if (cat === 'feats' && e.source === 'perso') {
+            const D = window.Dons;
+            return KV('Catégorie', D.nommer(D.categorie(e))) + KV('Prérequis', e.prerequisite) + KV('À choisir', D.choix(e).map(D.dire).join(' ; ')) + P(e.desc);
         }
         return P(e.desc || e.content) + NAMED(e.traits, (e.traits || []).length ? 'Traits' : '');
     }

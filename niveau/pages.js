@@ -244,6 +244,21 @@
 
     // ---------- Étape 4 : caractéristique ou don ----------
 
+    /** Tes dons de « Mon contenu », rangés par sorte. */
+    function lvupMesDons() {
+        const ed = window.SRD.getEdition();
+        return window.SRD.homebrew.list('feats').filter(d => !d.edition || d.edition === ed).sort((a, b) => a.name.localeCompare(b.name, 'fr'));
+    }
+    function lvupListeDons() {
+        const D = window.Dons, dons = lvupMesDons();
+        if (!dons.length) return '';
+        const sorte = (d) => D.nommer(D.categorie(d)) || 'Autre don';
+        return `<select class="lvup-feat-liste" aria-label="Choisir dans mes dons"><option value="">Choisir dans mes dons</option>${D.CATEGORIES.map(([, t]) => {
+            const l = dons.filter(d => sorte(d) === t);
+            return l.length ? `<optgroup label="${t}">${l.map(d => `<option value="${escAb(d.id)}">${escAb(d.name)}</option>`).join('')}</optgroup>` : '';
+        }).join('')}</select>`;
+    }
+
     function lvupAsiHtml(plan) {
         const opts = () => '<option value="">— choisir —</option>'
             + LVUP_ABILITIES.map(([k, n]) =>
@@ -263,12 +278,13 @@
                 <select class="lvup-asi-one" aria-label="Caractéristique à +2">${opts()}</select>
             </div>
             <div class="lvup-feat-pick">
+                ${lvupListeDons()}
                 <input type="text" class="lvup-feat-name" placeholder="Nom du don — tape pour chercher"
                        aria-label="Nom du don">
                 <textarea class="lvup-feat-desc" rows="3"
                           placeholder="Ce que le don apporte (rempli tout seul si tu le choisis dans la liste)."
                           aria-label="Description du don"></textarea>
-                <div class="lvup-feat-note">La liste vient de « Mon contenu ». Tu peux aussi taper simplement le nom.</div>
+                <div class="lvup-feat-note">La liste vient de « Mon contenu ». Tu peux aussi taper simplement le nom. Si ce don laisse un choix, la fiche te le demandera juste après.</div>
             </div>
             <div class="lvup-asi-preview" role="status"></div>
         </div>`;
@@ -443,6 +459,6 @@
     }
 
     Object.assign(N, {
-        lvupSteps, lvupSubclassHtml, lvupChoiceHtml, lvupFeatsHtml, lvupMarkup, lvupIssues, lvupAsiPicks
+        lvupSteps, lvupSubclassHtml, lvupChoiceHtml, lvupFeatsHtml, lvupMarkup, lvupIssues, lvupAsiPicks, lvupMesDons
     });
 })();

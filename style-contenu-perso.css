@@ -82,6 +82,11 @@ body.hb-seul :is(#btn-vers-nouvelle, #btn-global-search-trigger, #btn-toggle-dic
 .hb-palier { display: grid; grid-template-columns: minmax(11rem, 15rem) 1fr auto; gap: .5rem .8rem; align-items: start; margin: .6rem 0; }
 .hb-actes { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem 1rem; margin-top: .6rem; }
 @media (max-width: 640px) { .hb-palier { grid-template-columns: 1fr auto; } .hb-palier textarea { grid-column: 1 / -1; grid-row: 2; } }
+/* Un don : une ligne par choix à faire */
+.hb-un-choix { display: grid; grid-template-columns: minmax(13rem, 1.4fr) 5.5rem minmax(8rem, 1fr) auto; gap: .5rem .8rem; align-items: end; margin: .6rem 0; padding-bottom: .7rem; border-bottom: 1px solid var(--trait); }
+.hb-un-choix label { display: grid; gap: .2rem; } .hb-un-choix [hidden] { display: none; }
+.hb-un-choix .hb-parmi { grid-column: 1 / 4; } .hb-un-choix > button { grid-column: 4; }
+@media (max-width: 640px) { .hb-un-choix { grid-template-columns: 1fr 5.5rem; } .hb-un-choix .hb-parmi, .hb-un-choix > button, .hb-un-choix [data-pour] { grid-column: 1 / -1; } }
 #hb-colle { grid-column: 1 / -1; }
 /* Chercher et ranger */
 #hb-outils:not([hidden]) { display: grid; grid-template-columns: 1fr minmax(11rem, 16rem); gap: .6rem .8rem; margin: 1rem 0 .4rem; }

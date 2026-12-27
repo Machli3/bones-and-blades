@@ -322,6 +322,12 @@
             // libre reste possible pour un don du Manuel des Joueurs.
             const featName = ov.querySelector('.lvup-feat-name');
             const featDesc = ov.querySelector('.lvup-feat-desc');
+            const liste = ov.querySelector('.lvup-feat-liste');
+            if (liste) liste.addEventListener('change', () => {
+                const d = N.lvupMesDons().find(x => x.id === liste.value);
+                featName.value = d ? d.name : '';
+                featDesc.value = d ? [d.desc || []].flat().join('\n\n') : '';
+            });
             if (window.SRDAuto && featName) window.SRDAuto.attach(featName, {
                 categories: ['feats'],
                 onPick: (full) => {

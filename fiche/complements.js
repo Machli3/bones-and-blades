@@ -90,6 +90,6 @@
         M.appliquerReglages(); if (M.coteMJ) return M.demarrerMJ(); if (!F.ouvrir()) { location.replace('../index.html'); return; }
         // L'accueil propose de reprendre le dernier personnage ouvert.
         try { const m = JSON.parse(localStorage.getItem('dnd-char-meta') || '{}') || {}; m[F.id] = Object.assign({}, m[F.id], { lastOpened: Date.now() }); localStorage.setItem('dnd-char-meta', JSON.stringify(m)); } catch { /* tant pis */ }
-        localStorage.setItem('dnd-active-char', F.id); document.title = `${M.P.nom}, Bones & Blades`; V.jets = M.H.jets.slice(0, 3); M.dessiner(); M.H.jets.length || (V.jets = []);
+        localStorage.setItem('dnd-active-char', F.id); document.title = `${M.P.nom}, Bones & Blades`; V.jets = M.H.jets.slice(0, 3); M.dessiner(); M.H.jets.length || (V.jets = []); setTimeout(M.demanderDons, 900);
     };
 })();

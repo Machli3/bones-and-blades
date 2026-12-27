@@ -97,7 +97,7 @@ label.lvup-txt { cursor: pointer; }
 .lvup-asi-preview.is-capped b { font-weight: 400; color: var(--sang); }
 .lvup-feat-pick { display: none; }
 .lvup-asi-picks[data-mode="feat"] ~ .lvup-feat-pick { display: grid; gap: .6rem; }
-#levelup-plan .lvup-feat-pick input, #levelup-plan .lvup-feat-pick textarea { width: 100%; }
+#levelup-plan .lvup-feat-pick input, #levelup-plan .lvup-feat-pick select, #levelup-plan .lvup-feat-pick textarea { width: 100%; }
 .lvup-feat-pick textarea { resize: vertical; }
 .lvup-feat-note { font-size: .95rem; font-style: italic; }
 

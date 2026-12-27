@@ -156,8 +156,10 @@
             { k: 'desc', t: 'paras', label: 'Description', rows: 6 }
         ],
         feats: [
+            { k: 'categorie', t: 'select', label: 'Sorte de don', opts: [['', 'Pas précisée'], ...window.Dons.CATEGORIES], def: '' },
             { k: 'prerequisite', t: 'text', label: 'Prérequis' },
-            { k: 'desc', t: 'paras', label: 'Description', rows: 6 }
+            { k: 'desc', t: 'paras', label: 'Description', rows: 6 },
+            { k: 'choix', t: 'choix', label: 'Ce qu’il faut choisir en le prenant' }
         ],
         races: [
             { k: 'ability_bonuses', t: 'abil', label: 'Bonus de caractéristiques', bonus: true },
@@ -365,6 +367,7 @@
     const TRIS = [
         { id: 'nom', nom: 'De A à Z', de: () => 0 },
         { id: 'recent', nom: 'Les plus récents d’abord', de: (e, i) => e.modifie ? -Date.parse(e.modifie) : -i },      // sans date (d'avant) : l'ordre d'ajout
+        { id: 'sorte', nom: 'Par sorte de don', pour: 'feats', de: (e) => { const i = window.Dons.CATEGORIES.findIndex(c => c[0] === window.Dons.categorie(e)); return i < 0 ? 99 : i; } },
         { id: 'niveau', nom: 'Par niveau', pour: 'spells', de: (e) => Number(e.level) || 0 },
         { id: 'puissance', nom: 'Par puissance', pour: 'monsters', de: (e) => Number(e.cr) || 0 },
         { id: 'rarete', nom: 'Par rareté', pour: 'magic-items', de: rarete }
@@ -450,6 +453,7 @@
         if (type === 'equipment') aplatirEquipement(editing.entry);
         if (type === 'backgrounds') aplatirHistorique(editing.entry);
         if (type === 'spells') rangerNiveaux(editing.entry);
+        if (type === 'feats' && (!isNew || entry.desc)) window.Dons.ranger(editing.entry);
         entry = editing.entry;
         const box = $('hb-editor');
         box.innerHTML = `
@@ -552,6 +556,8 @@
                 inner = `<select class="hb-in" data-k="${f.k}" data-parent="${f.of}"><option value="">Chargement…</option></select>`; break;
             case 'named':
                 return namedList(f, v || []);
+            case 'choix':
+                return champChoix(f, v || []);
             case 'paliers':
                 return champPaliers(f, v || []);
             case 'levels':
@@ -624,6 +630,52 @@
         });
     }
 
+    // ---------- Un don : ce que le joueur choisit en le prenant (dons.js) ----------
+    function champChoix(f, l) {
+        return `<div class="hb-field hb-large hb-choix"><span class="hb-lbl">${esc(f.label)}</span>
+            <p class="hb-note">La fiche posera ces questions au joueur, puis se mettra à jour toute seule. Laisse « Parmi » vide pour qu’il choisisse librement.</p>
+            <div class="hb-choix-lignes">${l.map(ligneChoix).join('')}</div>
+            <div class="hb-actes"><button type="button" class="bb-btn" data-hb="choix">Ajouter un choix</button>
+                <button type="button" class="bb-lien" data-hb="chercher-choix">Chercher les choix dans la description</button></div>
+        </div>`;
+    }
+    const ligneChoix = (c) => `<div class="hb-un-choix"><label>Quoi<select class="hb-in" data-ct>${window.Dons.TYPES.map(([v, t]) => `<option value="${v}"${v === c.type ? ' selected' : ''}>${t}</option>`).join('')}</select></label>
+        <label><span data-combien>Combien</span><input class="hb-in" type="number" min="1" max="6" data-cn value="${esc(c.nombre || 1)}"></label>
+        <label data-pour="sort">Niveau du sort<select class="hb-in" data-cv>${Array.from({ length: 10 }, (_, i) => `<option value="${i}"${i === (Number(c.niveau) || 0) ? ' selected' : ''}>${i || 'Mineur'}</option>`).join('')}</select></label>
+        <label data-pour="autre">Son nom<input class="hb-in" data-cl value="${esc(c.nom || '')}" placeholder="Type de dégâts"></label>
+        <label class="hb-parmi" data-pour="parmi">Parmi<input class="hb-in" data-cp value="${esc((c.parmi || []).join(', '))}" placeholder="Laisse vide : au choix"></label>
+        <button type="button" class="bb-lien" data-hb="sans-choix">Retirer</button></div>`;
+    const lireChoix = (box) => [...box.querySelectorAll('.hb-un-choix')].map(l => {
+        const v = (s) => l.querySelector(s).value.trim(), type = v('[data-ct]'), c = { type, nombre: Math.max(1, Math.min(6, Number(v('[data-cn]')) || 1)), parmi: ['sort', 'compoutil'].includes(type) ? [] : v('[data-cp]').split(',').map(x => x.trim()).filter(Boolean) };
+        if (type === 'autre') c.nom = v('[data-cl]');
+        if (type === 'sort') c.niveau = Number(v('[data-cv]'));
+        return c;
+    });
+    /** Chaque sorte de choix ne montre que ses cases. */
+    function accorderChoix(box) {
+        box.querySelectorAll('.hb-un-choix').forEach(l => {
+            const t = l.querySelector('[data-ct]').value;
+            l.querySelectorAll('[data-pour]').forEach(e => { e.hidden = e.dataset.pour === 'parmi' ? ['sort', 'compoutil'].includes(t) : e.dataset.pour !== t; });
+            l.querySelector('[data-combien]').textContent = t.startsWith('carac') ? 'Points' : 'Combien';
+        });
+    }
+    function brancherChoix(box) {
+        const form = box.querySelector('.hb-form'), lignesChoix = form.querySelector('.hb-choix-lignes'), poser = (l) => { lignesChoix.insertAdjacentHTML('beforeend', l.map(ligneChoix).join('')); accorderChoix(form); };
+        const val = (k) => form.querySelector(`[data-k="${k}"]`).value, lus = () => window.Dons.lire({ name: val('name'), desc: val('desc').split('\n') });
+        accorderChoix(form);
+        form.addEventListener('change', (e) => {
+            if (e.target.matches('[data-ct]')) accorderChoix(form);
+            // Un texte vient d'être écrit et rien n'est encore réglé : on lit ses choix.
+            if (e.target.dataset.k === 'desc' && !lignesChoix.children.length) { const l = lus(); if (l.length) { poser(l); msg('J’ai trouvé ce qu’il faut choisir dans le texte. Vérifie en dessous.'); } }
+        });
+        form.addEventListener('click', (e) => {
+            const acte = (e.target.closest('[data-hb]') || { dataset: {} }).dataset.hb;
+            if (acte === 'sans-choix') e.target.closest('.hb-un-choix').remove();
+            if (acte === 'choix') { poser([{ type: 'carac', nombre: 1 }]); lignesChoix.lastElementChild.querySelector('select').focus(); }
+            if (acte === 'chercher-choix') { const l = lus(); if (l.length) { lignesChoix.innerHTML = ''; poser(l); } msg(l.length ? (l.length > 1 ? l.length + ' choix trouvés.' : 'Un choix trouvé.') : 'Je ne trouve aucun choix dans la description.', !l.length); }
+        });
+    }
+
     function namedList(f, items) {
         return `<div class="hb-field hb-named" data-named="${f.k}"${f.level ? ' data-level="1"' : ''}>
             <label class="hb-lbl">${esc(f.label)}</label>
@@ -681,6 +733,7 @@
         });
         fillParents(box, type);
         if (type === 'spells') brancherPaliers(box);
+        if (type === 'feats') brancherChoix(box);
         if (type === 'equipment') {
             const genre = box.querySelector('[data-k="category"]');
             const montrer = () => box.querySelectorAll('[data-si]').forEach(el => { el.hidden = el.dataset.si !== genre.value; });
@@ -846,6 +899,7 @@
             out.paliers = lirePaliers(box);
             out.higher_levels = window.SortsNiveaux.texte(out.paliers);      // en texte aussi : les règles et les packs le lisent ainsi
         }
+        if (type === 'feats') out.choix = lireChoix(box);
         if (type === 'equipment') {
             rangerEquipement(out);
         }
