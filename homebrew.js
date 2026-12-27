@@ -968,6 +968,11 @@
 
         try {
             const saved = HB().save(type, out);
+            // Les sous-races lues dans le même collage suivent leur race.
+            box.querySelectorAll('[data-sous-race]:checked').forEach(c => {
+                const r = { ...JSON.parse(c.dataset.sousRace), ...(saved.edition ? { edition: saved.edition } : {}) };
+                if (r.speed) HB().save('races', r); else HB().save('subraces', { ...r, parent: saved.id, parent_name: saved.name });
+            });
             if (apres) { finir(saved); return; }
             // Créé depuis une rubrique des règles : on y retourne, sur la nouvelle fiche.
             ranges.clear();
@@ -1073,7 +1078,7 @@
             aide: 'Copie une seule sous-classe, de son nom jusqu’à sa dernière aptitude, puis colle-la ici.',
             refus: 'Je ne reconnais pas une sous-classe. Chaque aptitude doit avoir son titre sur une ligne à part.' },
         'races': { titre: 'Coller le texte d’une race', lire: 'lireRace', repere: ['speed', 'traits'],
-            aide: 'Copie une race ou une espèce, de son nom jusqu’à son dernier trait, puis colle-la ici.',
+            aide: 'Copie toute la page d’une race ou d’une espèce, avec ses sous-races et ses tableaux, puis colle-la ici.',
             refus: 'Je ne reconnais pas une race. Vérifie que tu as copié aussi la vitesse, la taille et les traits.' },
         'subraces': { titre: 'Coller le texte d’une sous-race', lire: 'lireSousRace', repere: ['traits'],
             aide: 'Copie une seule sous-race, de son nom jusqu’à son dernier trait, puis colle-la ici.',
@@ -1117,7 +1122,7 @@
         $('hb-colle-ok').addEventListener('click', () => {
             const texte = $('hb-colle').value;
             if (!texte.trim()) { msg('Colle d’abord un texte.', true); return; }
-            const { entree, manque, note, reconnu } = window.CollerTexte[L.lire](texte);
+            const { entree, manque, note, reconnu, sousRaces = [] } = window.CollerTexte[L.lire](texte);
             if (reconnu === false || (L.repere.length && L.repere.every(k => manque.some(m => m.k === k)))) {
                 msg(L.refus, true);
                 return;
@@ -1126,7 +1131,7 @@
             const form = box.querySelector('.hb-form');
             form.querySelector('h2').insertAdjacentHTML('afterend', `<p class="hb-colle-bilan">${manque.length
                 ? `Cases remplies. Je n’ai pas trouvé ${esc(manque.map(m => m.nom).join(', '))} : regarde les cases entourées.`
-                : 'Toutes les cases sont remplies.'} ${note ? esc(note) + ' ' : ''}Relis avant d’enregistrer.</p>`);
+                : 'Toutes les cases sont remplies.'} ${note ? esc(note) + ' ' : ''}Relis avant d’enregistrer.</p>${sousRaces.length ? `<div class="hb-field"><p class="hb-lbl">J’ai aussi trouvé, et j’enregistrerai en même temps :</p>${sousRaces.map(r => `<label class="hb-check hb-check--large"><input type="checkbox" data-sous-race="${esc(JSON.stringify(r))}" checked> <span>${esc(r.name)}${r.speed ? ' (une race à part)' : ''}<span class="hb-note">${esc(r.traits.map(t => t.name).filter(n => !/^augmentation de/i.test(n)).join(', '))}</span></span></label>`).join('')}</div>` : ''}`);
             manque.forEach(({ k }) => {
                 const cases = { saves: '[data-save]', skills: '[data-skill]' }[k];
                 const c = form.querySelector(`[data-k="${k}"], [data-compo="${k}"], [data-abil="${k}"], [data-named="${k}"] .hb-add`)

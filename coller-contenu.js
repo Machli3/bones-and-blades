@@ -181,21 +181,51 @@
         const m = l.match(/^([^.:|()]{2,45}) ?: ?(\S.*)$/);
         return m && /^(type de creature|creature type|(categorie de )?taille|size|vitesse|speed|langues?|languages?|age)$/.test(plat(m[1])) ? { name: m[1].trim(), text: m[2].trim() } : pouvoir(l);
     };
+    /** Un tableau en fin de page (« Lignages elfiques ») appartient au trait qui en parle, pas au dernier lu. */
+    function traitDuTableau(traits, titreTable) {
+        const p = plat(titreTable), racine = (m) => m.replace(/s$/, ''), mots = p.split(/[^a-z]+/).filter(m => m.length > 4).map(racine);
+        return (p && traits.find(t => plat(t.text.join(' ')).includes(p))) || traits.find(t => mots.length && mots.every(m => plat(t.name).includes(m)))
+            || traits.find(t => mots.some(m => plat(t.name).includes(m))) || traits.find(t => /\b(?:dans|voir|consultez) (?:la|le) (?:table|tableau)\b/.test(plat(t.text.join(' ')))) || traits[traits.length - 1];
+    }
+    /** Les encadrés du livre (un titre tout en capitales, puis son texte) coupent les traits : ils partent, comme la signature du traducteur. */
+    function sansEncadres(lignes) {
+        const d = lignes.findIndex(l => /^traits?$/.test(plat(l))), cap = (l) => l.length > 6 && l.length < 90 && /\p{Lu}{3}/u.test(l) && l === l.toUpperCase() && !l.includes('|') && !/\d/.test(l);
+        return lignes.filter((l, i) => !/^(?:traduit par|race officielle issue|version officielle du) /.test(plat(l)) && !(d > 0 && i > d && (cap(l) || (cap(lignes[i - 1]) && !pouvoir(l)))));
+    }
     function lireRace(texte, sous) {
-        const lignes = lignesDe(texte), e = { name: titre(lignes[0] || ''), desc: [], traits: [] };
-        let i = lignes.findIndex((l, n) => n && /^traits?( |$)/.test(plat(l)) && l.length < 60), note = '';
+        const lignes = sansEncadres(lignesDe(texte)), e = { name: titre(lignes[0] || ''), desc: [], traits: [] };
+        const debut = (n) => lignes.slice(n + 1, n + 9).some(l => BONUS.test(plat(l)) || DEBUT_TRAITS.test(plat(l)));
+        let i = lignes.findIndex((l, n) => n && /^traits?( |$)/.test(plat(l)) && l.length < 60 && debut(n)), note = '';
         if (i < 0) i = lignes.findIndex((l, n) => n && (BONUS.test(plat(l)) || DEBUT_TRAITS.test(plat(l))));
         if (i < 0) i = lignes.findIndex((l, n) => n && trait(l));
         if (i < 0) i = lignes.length;
         e.desc = lignes.slice(1, i);
-        let vus = 0;
+        // Une sous-race : un titre, puis sa propre hausse de caractéristique.
+        const vrai = (l) => { const x = l.includes('|') ? null : trait(l); return x && (x.text || x.name.split(/\s+/).length < 5) ? x : null; };
+        const ouvre = (n) => { if (/^traits?$/.test(plat(lignes[n])) || !estTitre(lignes[n], lignes[n + 1])) return false; const t = lignes.slice(n + 1, n + 9).find(vrai); return !!t && BONUS.test(plat(t)); };
+        const sousRaces = []; let vus = 0, ailleurs = false;
         for (; i < lignes.length; i++) {
-            const l = lignes[i], x = trait(l), p = plat(l);
+            const l = lignes[i], x = vrai(l), p = plat(l);
             const dernier = e.traits[e.traits.length - 1];
+            // « Choisissez l'une des options suivantes : », puis un nom et son texte par ligne : ce sont les choix de ce trait.
+            const choix = dernier && l.startsWith('• ') && /lignage|lignee|ascendance|ancetre|ancestral|heritage|legs/.test(plat(dernier.name)) && /\bchoisi/.test(plat(dernier.text.join(' '))) && pouvoir(l.slice(2));
+            if (choix && choix.text) { dernier.text.push(`${choix.name} | ${choix.text.replace(/\|/g, ',')}`); continue; }
+            if (dernier && (l.includes('|') || (lignes[i + 1] || '').includes('|') && l.length < 60 && !x)) {
+                const nomme = !l.includes('|'), n = nomme ? i + 1 : i; let f = n; while (f < lignes.length && lignes[f].includes('|')) f++;
+                traitDuTableau(e.traits, nomme ? l : '').text.push(...lignes.slice(n, f)); i = f - 1; continue;
+            }
+            if (/^en tant qu/.test(p) && /\btraits?\b/.test(p) && l.length < 120) continue;
             if (/^traits?( |$)/.test(p) && l.length < 60 && !x) { if (!e.traits.length) continue; break; }
             // Un titre après les traits, puis une nouvelle hausse de caractéristique : une sous-race commence.
-            if (estTitre(l, lignes[i + 1]) && dernier && lignes.slice(i + 1, i + 14).some(n => BONUS.test(plat(n))) && vus) { note = sous ? '' : 'Les sous-races ne sont pas prises : colle-les une par une dans « Sous-races ».'; break; }
-            if (x && BONUS.test(plat(x.name)) && ++vus > 1) break;
+            if (dernier && vus && ouvre(i)) {
+                if (!sous) for (let d = i, n = i + 1; n <= lignes.length; n++) if (n === lignes.length || (n > d + 1 && ouvre(n))) { sousRaces.push(lireRace(lignes.slice(d, n).join('\n'), true).entree); d = n; }
+                break;
+            }
+            // La variante de l'humain vient avant ses vrais traits : on garde les vrais.
+            if (x && BONUS.test(plat(x.name)) && ++vus > 1) { if (sous || e.traits.some(t => /^vitesse/.test(plat(t.name)))) break; e.traits = []; note = 'La page donne aussi une variante avec un don : je ne l’ai pas prise.'; }
+            // Un autre titre au milieu : ce qui suit n'est pas la fin du trait d'avant.
+            if (x) ailleurs = false; else if (dernier && estTitre(l, lignes[i + 1]) && !vrai(lignes[i + 1])) ailleurs = true;
+            if (ailleurs) continue;
             if (x) e.traits.push({ name: x.name, text: x.text ? [x.text] : [] });
             else if (dernier) dernier.text.push(l);
             else e.desc.push(l);
@@ -207,7 +237,7 @@
         if (t) { const mot = t[1] || t[2]; e.size = { p: 'Petite', m: 'Moyenne', small: 'Petite', medium: 'Moyenne' }[mot] || mot.charAt(0).toUpperCase() + mot.slice(1); }
         const lang = de(/^(langues?|languages?)/); if (lang) e.languages = lang.split(/(?<=\.)\s/)[0].replace(/^Vous (?:pouvez|savez) parler,? (?:lire et écrire|et écrire|écrire et lire) /i, '').replace(/\.$/, '');
         const noms = sous ? { name: 'le nom', parent: 'la race parente', traits: 'les traits' } : { name: 'le nom', speed: 'la vitesse', size: 'la taille', traits: 'les traits' };
-        return { entree: e, manque: nommer(e, noms), note };
+        return { entree: e, manque: nommer(e, noms), note, sousRaces: sousRaces.filter(r => r.name && r.traits.length) };
     }
 
     // =====================================================

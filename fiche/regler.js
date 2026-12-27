@@ -57,7 +57,7 @@
         // Un point de vie par niveau : seulement pour un trait reçu ici, les autres l'ont déjà compté.
         if (r.pv && (c.src.neuf || a.pv)) { const n = P.niveau - (a.pv || 0); if (n > 0) { P.base.pvmax = (+P.base.pvmax || 0) + n; P.pv += n; a.pv = P.niveau; dit.push(`+ ${n} PV maximum`); } }
         // Les choix : demandés d'eux-mêmes pour un trait qui arrive, ou quand une résistance en dépend.
-        if (c.type === 'espece' && !a.vu) { a.vu = true; if (r.choix.length && !c.src.choixFaits && (c.src.neuf || r.choix.some(x => x.option))) c.src.aChoisir = true; }
+        if (c.type === 'espece' && !a.vu) { a.vu = true; if (r.choix.some(x => !x.option || !a.option) && !c.src.choixFaits && (c.src.neuf || r.choix.some(x => x.option))) c.src.aChoisir = true; }
         delete c.src.neuf; return dit;
     }
     function retirer(c, id) { if (!c.src.auto.mis[id]) return; const i = id.indexOf('/'); DONS[id.slice(0, i)].oter(id.slice(i + 1), c); }
@@ -91,7 +91,7 @@
     // ---------- Les choix d'un trait : la même fenêtre que pour un don (dons.js) ----------
     /** Ce que ce trait laisse choisir, sous la forme d'un don. `encore` : changer un choix déjà fait. */
     M.choixTrait = (c, encore) => {
-        if (c.type !== 'espece' || !c.desc || !c.src) return null; const r = lire(c); let l = r.choix;
+        if (c.type !== 'espece' || !c.desc || !c.src) return null; const r = lire(c); let l = r.choix.filter(x => encore || !x.option || !c.src.auto?.option);      // le lignage a pu être pris à la création
         // Le trait dépend d'un dragon, et aucun trait ne laisse le choisir : c'est lui qui le demande.
         if (r.resistDe && !l.some(x => x.option) && !option(c) && /draconi|dragon/.test(cle(c.desc)) && !M.P.capacites.some(x => x !== c && x.type === 'espece' && lire(x).options.length)) l = [{ type: 'autre', nom: 'Ton dragon', nombre: 1, parmi: A.DRAGONS.map(A.direOption), option: true }, ...l];
         if (c.src.choixFaits) l = encore ? l.filter(x => x.option) : []; return l.length ? { name: c.nom, desc: c.desc, choix: l, trait: true } : null;

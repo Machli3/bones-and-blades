@@ -59,6 +59,15 @@
         let t = String(brut || '').replace(/\r\n?/g, '\n');
 
         // Caractères invisibles ou décoratifs
+        // Page d'une espèce seulement (« Vitesse : 9 m », « Vitesse. Votre… ») : ses tableaux portent ses lignages.
+        if (/^\s*vitesse\s*[.:]/im.test(t)) {
+            // Une ligne de tableau copiée sans sa mise en forme : des tabulations entre ses cases.
+            t = t.replace(/(\t[^\t\n]*\.)\n(?=[^\t\n]*\.\t)/g, '$1 ');
+            // Un choix en retrait (« Gnome des forêts » sous « Lignage gnome ») : AideDD le décale avec une espace insécable.
+            t = t.replace(/^[ ]*\u00A0[ \u00A0]*(?=\p{Lu}[^.\n]{2,60}\. ?\S)/gmu, '• ');
+            t = t.replace(/^\S[^\n]*?\t[^\n]*?\S\t[^\n]*$/gm, l => l.trim().replace(/ *\t+ */g, ' | '));
+        }
+        t = t.replace(/[\u2190-\u21FF\u2794-\u27BF]/g, '');      // flèches décoratives : « ➥Elfe »
         t = t.replace(/[\u00AD\u200B-\u200F\u2028-\u202E\u2060-\u2064\uFEFF]/g, '')
             .replace(/[\u00A0\u2000-\u200A\u202F\u205F\u3000\t]/g, ' ')
             .replace(/[\uE000-\uF8FF\uFFFD]/g, '')

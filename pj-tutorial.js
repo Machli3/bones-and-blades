@@ -70,7 +70,7 @@
                          'Chaotique Neutre', 'Loyal Mauvais', 'Neutre Mauvais', 'Chaotique Mauvais'];
     const POINT_COST = { 8: 0, 9: 1, 10: 2, 11: 3, 12: 4, 13: 5, 14: 7, 15: 9 };
     const STANDARD = [15, 14, 13, 12, 10, 8];
-    const GENERIC_TRAITS = ['type de creature', 'age', 'alignement', 'categorie de taille', 'taille', 'vitesse', 'langues',
+    const GENERIC_TRAITS = ['type de creature', 'sous-race', 'sous-races', 'age', 'alignement', 'categorie de taille', 'taille', 'vitesse', 'langues',
         'augmentation de caracteristique', 'augmentation de caracteristiques'];
 
     // =====================================================
@@ -127,7 +127,18 @@
     }
     const sub = () => { const c = cls(); return c ? (c.subclasses || []).find(s => s.id === wiz.ids.sub) || null : null; };
     const race = () => list('races').find(r => r.id === wiz.ids.race) || null;
-    const subrace = () => { const r = race(); return r ? (r.subraces || []).find(s => s.id === wiz.ids.subrace) || null : null; };
+    /** Les choix écrits dans un trait (« Lignage elfique » : Drow, Haut-elfe…) se prennent ici comme des sous-races. */
+    const lignages = (r) => {
+        const A = window.CapacitesAuto; if (!r || !A) return [];
+        for (const t of r.traits || []) {
+            const l = A.lire(t.name, t.text, 20).options;
+            if (l.length > 1) return l.map((o, i) => ({ id: `${r.id}/lignage-${i}`, name: o.nom, lignage: A.direOption(o), trait: t.name, sous: o.type || '',
+                traits: o.cases.filter(c => c[1]).map(c => ({ name: c[0] > 1 ? 'Niveau ' + c[0] : t.name, text: [c[1]] })) }));
+        }
+        return [];
+    };
+    const sousRaces = (r) => (r ? [...(r.subraces || []), ...lignages(r)] : []);
+    const subrace = () => sousRaces(race()).find(s => s.id === wiz.ids.subrace) || null;
     const bg = () => list('backgrounds').find(b => b.id === wiz.ids.bg) || null;
     const info = (l, c) => {
         const k = c || cls();
@@ -327,9 +338,9 @@
         }
         return out;
     }
-    const speciesTraits = () => [race(), subrace()].filter(Boolean).flatMap(src =>
+    const speciesTraits = () => { const sr = subrace(), pris = (t) => sr && sr.lignage && sr.trait === t.name; return [race(), sr && !sr.lignage ? sr : null].filter(Boolean).flatMap(src =>
         (src.traits || []).filter(t => !GENERIC_TRAITS.includes(fold(t.name)))
-            .map(t => ({ name: t.name, type: 'race', desc: t.text, neuf: true })));
+            .map(t => ({ name: t.name, type: 'race', desc: pris(t) ? [`Choisi : ${sr.lignage}.`].concat(t.text) : t.text, neuf: true, ...(pris(t) ? { option: sr.lignage } : {}) }))); };
     function featTraits() {
         const b = bg(), don = window.Dons.donne(b);
         if (!don) return [];
@@ -402,7 +413,7 @@
         if (cat === 'races') {
             for (const r of list('races')) {
                 if (r.id === id) return r;
-                const s = (r.subraces || []).find(x => x.id === id);
+                const s = sousRaces(r).find(x => x.id === id);
                 if (s) return Object.assign({}, s, { parent: r.id, parent_name: r.name });
             }
             return null;
@@ -605,8 +616,8 @@
             <section class="pjw-pane">
                 <h3 class="pjw-h">${raceWord()}</h3>
                 <div class="pjw-grid pjw-grid-sm">${list('races').map(x => optCard('race', x, raceSubtitle(x), x.id === wiz.ids.race)).join('')}${plusRace}</div>
-                ${r ? `<h3 class="pjw-h">Sous-race</h3>
-                    <div class="pjw-grid pjw-grid-sm">${(r.subraces || []).map(x => optCard('subrace', x, raceSubtitle(x), x.id === wiz.ids.subrace)).join('')}${plus('subraces', 'Créer une sous-race')}</div>` : ''}
+                ${r ? `<h3 class="pjw-h">${lignages(r).length && !(r.subraces || []).length ? esc(lignages(r)[0].trait) : 'Sous-race'}</h3>
+                    <div class="pjw-grid pjw-grid-sm">${sousRaces(r).map(x => optCard('subrace', x, x.lignage ? x.sous : raceSubtitle(x), x.id === wiz.ids.subrace)).join('')}${plus('subraces', 'Créer une sous-race')}</div>` : ''}
                 ${maRace}
                 <h3 class="pjw-h">Historique</h3>
                 <div class="pjw-grid pjw-grid-sm">${list('backgrounds').map(x => optCard('bg', x, bgSub(x), x.id === wiz.ids.bg)).join('')}${plusFond}</div>
@@ -1363,7 +1374,7 @@
         else { wiz.ecrit.cls = val('char-class'); wiz.ecrit.sub = val('char-subclass'); }
         const raceTxt = val('char-race'), m = raceTxt.match(/^(.*?)\s*\((.*)\)\s*$/);
         const r = byName(list('races'), m ? m[1] : raceTxt);
-        if (r) { wiz.ids.race = r.id; if (m) { const sr = byName(r.subraces || [], m[2]); if (sr) wiz.ids.subrace = sr.id; } }
+        if (r) { wiz.ids.race = r.id; if (m) { const sr = byName(sousRaces(r), m[2]); if (sr) wiz.ids.subrace = sr.id; } }
         else wiz.ecrit.race = raceTxt;
         const b = byName(list('backgrounds'), val('char-background'));
         if (b) wiz.ids.bg = b.id; else wiz.ecrit.bg = val('char-background');

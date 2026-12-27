@@ -46,9 +46,9 @@
     /** « Noir | Acide », « Infernal | Vous avez la Résistance aux dégâts de feu… | Représailles | Ténèbres » → [{ nom, type, cases: [[niveau, texte]] }] */
     function lireOptions(nom, desc) {
         const l = lignes(desc), tout = plat(nom + ' ' + l.join(' ')); if (!/\b(?:choisi\w*|choix|determin\w*|selectionne\w*)\b/.test(tout)) return [];
-        const barres = l.filter(x => x.includes('|')).map(x => x.replace(/^\||\|$/g, '').split('|').map(y => y.trim())), tete = barres.length > 2 && /niveau|dragon|type|lignage|heritage|ascendance|degats/.test(plat(barres[0].join(' '))) && !typesDans(plat(barres[0].slice(1).join(' '))).length ? barres[0] : null;
-        const rangs = (tete ? barres.slice(1) : barres).filter(c => c[0] && c[0].length < 45 && c.length > 1);
-        if (rangs.length > 1) return rangs.map(c => ({ nom: c[0], type: typesDans(plat(c.slice(1).join(' ')))[0] || '', cases: c.slice(1).map((t, i) => [+(plat(tete?.[i + 1]).match(/niveau (\d+)/) || [0, 1])[1], t]) }));
+        const barres = l.filter(x => x.includes('|')).map(x => x.replace(/^\||\|$/g, '').split('|').map(y => y.trim())), tete = barres.length > 2 && barres[0].every(x => x.length < 40) && /niveau|dragon|type|lignage|heritage|ascendance|degats/.test(plat(barres[0].join(' '))) && !typesDans(plat(barres[0].slice(1).join(' '))).length ? barres[0] : null;
+        const rangs = (tete ? barres.slice(1) : barres).filter(c => c[0] && c[0].length < 60 && c.length > 1);
+        if (rangs.length > 1) return rangs.map(c => ({ nom: c[0], type: typesDans(c.slice(1).map(plat).filter(x => x.length < 60 || /\bdegats\b/.test(x)).join(' '))[0] || '', cases: c.slice(1).map((t, i) => [+(plat(tete?.[i + 1]).match(/niveau (\d+)/) || [0, 1])[1], t]) }));
         // Sans barres (texte d'un PDF) : « Noir Acide », « Dragon noir : acide »
         const nus = l.filter(x => x.length < 60 && !/[.!?]$/.test(x)).map(x => [x, plat(x).match(/^((?:dragon )?(?:d')?(?:airain|argent|blanc|bleu|bronze|cuivre|noir|or|rouge|vert))\b[ :(–-]+(.+)$/)]).filter(([, m]) => m && typesDans(m[2]).length === 1);
         if (nus.length > 1) return nus.map(([x, m]) => ({ nom: x.slice(0, m[1].length), type: typesDans(m[2])[0], cases: [[1, m[2]]] }));
@@ -58,10 +58,14 @@
 
     /** Tout ce qu'un texte dit, à ce niveau. `option` : ce qui a été choisi dans sa table. */
     function lire(nom, desc, niveau = 20, option = '') {
-        const dit = phrases(desc).filter(x => !x.includes('|') && !/^choisi :/i.test(x)), ps = dit.map(plat), ici = ps.filter(p => niveauDe(p) <= niveau), r = { resist: [], immune: [], comps: [], textes: [], ...lireFois(ici) };
+        const dit = phrases(lignes(desc).filter(x => !x.includes('|'))).filter(x => !/^choisi :/i.test(x)), ps = dit.map(plat), ici = ps.filter(p => niveauDe(p) <= niveau), r = { resist: [], immune: [], comps: [], textes: [], ...lireFois(ici) };
+        // « Aux niveaux 3 et 5, vous apprenez un sort… une fois » : une fois par sort déjà appris.
+        const paliersSort = ps.join(' ').match(/niveaux (\d+) et (\d+),? vous (?:apprenez|connaissez|obtenez)[^.]*\bsort/);
+        if (paliersSort && r.fois?.n === 1) { const n = [paliersSort[1], paliersSort[2]].filter(x => +x <= niveau).length; if (n) r.fois = { n }; else { delete r.fois; delete r.repos; } }
         r.options = lireOptions(nom, desc);
         const o = r.option = r.options.find(x => direOption(x) === option) || null;
         const cases = o ? o.cases.filter(c => c[0] <= niveau).map(c => c[1]) : [];
+        if (!r.fois && cases.length) Object.assign(r, lireFois(cases.flatMap(phrases).map(plat)));
         // Ce qui ne vaut qu'un moment (« pendant votre Rage… ») n'est pas une résistance de tous les jours.
         let moment = false;
         [...ici, ...cases.flatMap(phrases).map(plat)].forEach(p => {
@@ -76,7 +80,7 @@
         // Compétences données d'office ; « Intuition, Perception ou Survie » est un choix.
         const D = window.Dons, choix = [];
         ici.forEach(p => {
-            const m = D && p.match(/maitris\w*\b[^.]{0,40}\bcompetences?\b(.*)$/); if (!m || /\bchoi|\bparmi\b|\bdeja\b|\bsi vous\b/.test(p)) return;
+            const m = D && p.match(/maitris\w*\b[^.]{0,40}\bcompetences?\b(.*)$/); if (!m || /\bchoi|\bparmi\b|\bdeja\b|\bsi vous\b|\bchaque fois\b|\bconsidere/.test(p)) return;
             const l = D.COMPS.filter(c => new RegExp(`\\b${plat(c)}\\b`).test(m[1]));
             if (l.length > 1 && / ou /.test(m[1])) choix.push({ type: 'comp', nombre: 1, parmi: l }); else r.comps.push(...l);
         });
@@ -90,6 +94,7 @@
         const autres = [...ici, ...cases.flatMap(phrases).map(plat)].filter(p => !/\b(?:pendant|durant|tant que|jusqu|lorsque|quand|si vous|sort|armure lourde)\b/.test(p));
         autres.forEach(p => {
             let m = p.match(/vision dans le noir[^.]*?(\d+(?:[.,]\d+)?) ?m(?:etres)?\b/) || p.match(/(\d+(?:[.,]\d+)?) ?m(?:etres)?\b[^.]*vision dans le noir/); if (m) r.vision = Math.max(r.vision || 0, metres(m));
+            else if (/^vision dans le noir/.test(plat(nom)) && !r.vision && (m = p.match(/\b(\d+(?:[.,]\d+)?) ?m(?:etres)?\b/))) r.vision = metres(m);
             if ((m = p.match(/\bvitesse(?: de (?:marche|base|deplacement))?(?: de base)?(?: au sol)? (?:passe a|est (?:desormais |maintenant )?de|devient) (\d+(?:[.,]\d+)?) ?m/))) r.vitesse = metres(m);
             else if ((m = p.match(/\bvitesse(?: de (?:marche|base|deplacement))?(?: de base)?(?: au sol)? (?:augmente|est augmentee) de (\d+(?:[.,]\d+)?) ?m/))) r.vitessePlus = metres(m);
             if (/\bmaitris/.test(p) && !/\bchoi|\bbonus de maitrise\b|\bsi vous\b|\bdeja\b/.test(p)) {
@@ -104,7 +109,7 @@
         // ---------- Ce qui se lance ----------
         const tout = ps.join(' '), degats = ici.map(p => p.match(/\b(\d*d\d+)\b([^.]{0,60}?)\bdegats?\b(.{0,40})/)).find(Boolean);
         const s = ici.map(p => p.match(new RegExp(`(?:sauvegarde|\\bjs\\b)[^.]{0,12}\\b${MOTS_C}\\b`))).find(Boolean), dd = tout.match(new RegExp(`\\bdd\\b[^.]*?\\b8\\b[^.]*?\\b(?:mod(?:ificateur|\\.)? (?:de |d')?)${MOTS_C}`));
-        r.sauve = s ? carac(s[1]) : o ? carac((plat(o.cases.map(c => c[1]).join(' ')).match(/\b(?:js|sauvegarde)\b[^|]{0,12}\b(for|dex|con|int|sag|cha)/) || [])[1]?.replace('sag', 'sagesse')) : '';
+        r.sauve = s ? carac(s[1]) : o ? carac((plat(o.cases.map(c => c[1]).join(' ')).match(/\b(?:js|jds|sauvegarde)\b[^|]{0,12}\b(for|dex|con|int|sag|cha)/) || [])[1]?.replace('sag', 'sagesse')) : '';
         r.dd = dd ? carac(dd[1]) : '';
         if (degats) {
             const paliers = [...tout.matchAll(/\b(\d{1,2})(?:er|e|eme)?(?: niveau)? ?\( ?(\d+d\d+) ?\)/g)].map(m => [+m[1], m[2]]).concat([...tout.matchAll(/\b(\d+d\d+) (?:au|a partir du|des le) (?:niveau )?(\d{1,2})/g)].map(m => [+m[2], m[1]]));
@@ -115,7 +120,7 @@
         const poignee = tout.match(/nombre de d(\d+) egal a votre bonus de maitrise/); if (poignee) r.desPb = +poignee[1];
         r.soin = !!poignee && /points? de vie/.test(tout);
         // Les phrases qui donnent des sorts, pour la fiche qui connaît les tiens.
-        r.textes = dit.filter((x, i) => niveauDe(ps[i]) <= niveau && /\bsorts?\b|\blancer\b/.test(ps[i]) && /\b(?:connaissez|apprenez|lancer|prepares?)\b/.test(ps[i]) && !/\bchoi/.test(ps[i])).concat(cases.filter(c => !typesDans(plat(c)).length || c.split(/\s+/).length > 2).map(c => 'Vous connaissez le sort ' + c));
+        r.textes = dit.filter((x, i) => niveauDe(ps[i]) <= niveau && (/\bsorts?\b/.test(ps[i]) || (/\blancer\b/.test(ps[i]) && /\bsorts?\b/.test(ps.join(' ')))) && /\b(?:connaissez|apprenez|lancer|prepares?)\b/.test(ps[i]) && !/\bchoi/.test(ps[i])).concat(cases.flatMap(c => (c.length < 60 && !/[.!?]$/.test(c) ? (typesDans(plat(c)).length && !/\s/.test(c) ? [] : ['Vous connaissez le sort ' + c]) : phrases(c).filter(x => /\bsorts?\b/.test(plat(x))))));
         return r;
     }
 

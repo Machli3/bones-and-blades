@@ -4,7 +4,7 @@
     const contenu = (k) => { try { const l = (JSON.parse(localStorage.getItem('dnd-homebrew')) || {})[k]; return Array.isArray(l) ? l.filter(x => x?.name) : []; } catch { return []; } };
     const edition = () => (M.edition === '5.5e' ? '2024' : '2014'), dIci = (l) => l.find(x => !x.edition || x.edition === edition()) || l[0] || null;
     // Déjà dans les cases de la fiche : pas besoin d'un trait.
-    const GENERIQUES = /^(age|alignement|(categorie de )?taille|vitesse|langues?|type de creature|(augmentation|amelioration)s? de(s)? (valeurs? de )?caracteristiques?)$/;
+    const GENERIQUES = /^(age|alignement|(categorie de )?taille|vitesse|langues?|type de creature|sous-races?|(augmentation|amelioration)s? de(s)? (valeurs? de )?caracteristiques?)$/;
     const mot = () => (M.edition === '5.5e' ? 'espèce' : 'race');
     /** « Elfe (Haut-elfe) » → les fiches de l'elfe et du haut-elfe. */
     const fiches = (nom) => {

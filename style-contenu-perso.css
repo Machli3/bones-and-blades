@@ -24,6 +24,10 @@
 .bb .hb-in { width: 100%; font-size: 1.08rem; }
 .bb .hb-ta { display: block; padding: .7rem .9rem; line-height: 1.5; resize: vertical; }
 .hb-check { display: inline-flex; align-items: center; gap: .6rem; min-height: 2.6rem; cursor: pointer; }
+/* Une sous-race trouvée dans le collage : son nom, et ses traits dessous. */
+.hb-check--large { display: flex; align-items: flex-start; padding: .35rem 0; }
+.hb-check--large input { flex: none; margin-top: .15rem; }
+.hb-check--large .hb-note { display: block; margin: 0; }
 .hb-note { margin: 0; font-style: italic; opacity: .85; }
 .hb-abil { display: grid; grid-template-columns: repeat(auto-fit, minmax(6.4rem, 1fr)); gap: .6rem; }
 .hb-abil label { display: block; text-align: center; font-size: .98rem; }
