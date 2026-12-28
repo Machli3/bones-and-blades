@@ -36,17 +36,16 @@
     function montrer() {
         if (un('dialog.raccourcis')) return;
         const f = document.createElement('dialog'); f.className = 'bb appli-aide raccourcis'; f.setAttribute('aria-labelledby', 'rac-titre');
-        f.innerHTML = '<h2 id="rac-titre">Raccourcis clavier</h2><p class="rac-mode">Touche une lettre pour la changer.</p><ul></ul><p class="rac-dit" role="status"></p><div class="rac-bas"><button type="button" class="bb-btn bb-btn-plein" data-rac="fermer">Fermer</button><button type="button" class="bb-lien" data-rac="origine">Remettre les touches du début</button></div>';
+        f.innerHTML = '<h2 id="rac-titre">Raccourcis clavier</h2><p class="rac-mode">Touche une lettre pour la changer.</p><ul></ul><p class="rac-dit" role="status"></p><div class="rac-bas"><button type="button" class="bb-btn bb-btn-plein" data-rac="fermer">Fermer</button><button type="button" class="bb-btn" data-rac="origine">Réinitialiser</button></div>';
         let attend = null; const dit = (m) => { f.querySelector('.rac-dit').textContent = m; };
         const remplir = () => {
             f.querySelector('ul').innerHTML = GESTES.map(g => { const on = attend === g, t = direTouche(touche(g)); return `<li${on ? ' class="attend"' : ''}><button type="button" class="rac-touche" data-geste="${g.id}" aria-label="${g.dit} : touche ${esc(t)}. La changer">${on ? '…' : esc(t)}</button><span>${g.dit}${g.aide ? `<small>${g.aide}</small>` : ''}</span></li>`; }).join('');
-            f.querySelector('[data-rac="origine"]').hidden = !Object.keys(lire()).length;
         };
         const viser = (id) => f.querySelector(`[data-geste="${id}"]`).focus();
         f.addEventListener('click', (e) => {
             const b = e.target.closest('button'), d = b ? b.dataset : {};
             if (e.target === f || d.rac === 'fermer') return f.close();
-            if (d.rac === 'origine') { localStorage.removeItem(CLE); attend = null; remplir(); return dit('Les touches du début sont revenues.'); }
+            if (d.rac === 'origine') { const change = Object.keys(lire()).length; localStorage.removeItem(CLE); attend = null; remplir(); return dit(change ? 'Les touches du début sont revenues.' : 'Ce sont déjà les touches du début.'); }
             if (!d.geste) return; const g = GESTES.find(x => x.id === d.geste);
             attend = attend === g ? null : g; remplir(); viser(g.id); dit(attend ? `Appuie sur la touche que tu veux pour «\u00a0${g.dit}\u00a0».` : '');
         });
