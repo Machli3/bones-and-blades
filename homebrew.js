@@ -471,7 +471,7 @@
         $('hb-outils').hidden = !HB().count();
         const type = rubrique(), l = trouver(type).filter(e => E().passe(type, e));
         E().filtres($('hb-filtres'), type);
-        E().portes($('hb-portes'));
+        E().portes($('hb-portes'), type);
         if (!mot.trim()) {
             const seules = SOUS[type] ? orphelins(type) : [];
             $('hb-entries').innerHTML = (l.length ? lignes(type, l)

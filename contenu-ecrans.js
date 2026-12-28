@@ -70,9 +70,12 @@
                 `<li><div class="hb-ligne">${dessinDe(x.type, x.entree)}<strong>${nomme(x.entree)}</strong><span>${esc(PLURIEL[x.type])}, encore ${S.reste(x)} jour${S.reste(x) > 1 ? 's' : ''}</span></div>
                 <button type="button" class="bb-btn" data-soin="reprendre" data-type="${x.type}" data-id="${esc(x.entree.id)}">Remettre</button><button type="button" class="bb-lien" data-soin="oublier" data-type="${x.type}" data-id="${esc(x.entree.id)}">Effacer</button></li>`).join('')}</ul>` : '<p class="hb-rien">La corbeille est vide.</p>'}${retour(type)}`;
         }
+        /** Chaque rubrique ne montre que ses fiches ; les sous-classes vont avec les classes, les sous-espèces avec les espèces. */
+        const famille = (type) => (HB().TYPES.find(t => t.id === type) || {}).parent || type;
+        const aVerifier = (type) => S.aVerifier().filter(x => famille(x.type) === famille(type));
         function verifier(type) {
-            const l = S.aVerifier();
-            boite().innerHTML = `<h2 class="rg-titre">À vérifier</h2><p class="hb-note">${l.length ? 'Ce qui paraît incomplet ou mal collé. Si une fiche est bien comme ça, dis-le : elle ne reviendra plus ici.' : 'Tout est en ordre.'}</p>${l.length ? `<ul class="rg-livres hb-lignes">${l.map(({ type: t, e, raisons }) =>
+            const l = aVerifier(type);
+            boite().innerHTML = `<h2 class="rg-titre">À vérifier : ${esc(PLURIEL[famille(type)].toLowerCase())}</h2><p class="hb-note">${l.length ? 'Ce qui paraît incomplet ou mal collé. Si une fiche est bien comme ça, dis-le : elle ne reviendra plus ici.' : 'Tout est en ordre.'}</p>${l.length ? `<ul class="rg-livres hb-lignes">${l.map(({ type: t, e, raisons }) =>
                 `<li><a href="${esc(window.Adresses.contenu({ type: t, vue: 'modifier', id: e.id }))}" data-soin="ouvrir" data-type="${t}" data-id="${esc(e.id)}">${dessinDe(t, e)}<strong>${nomme(e)}</strong><span>${esc(raisons.join(' ; '))}</span></a>
                 <button type="button" class="bb-lien" data-soin="normal" data-type="${t}" data-id="${esc(e.id)}">C’est normal</button></li>`).join('')}</ul>` : ''}${retour(type)}`;
         }
@@ -90,8 +93,8 @@
             }
         }
         /** Sous la recherche : les deux portes, quand il y a quelque chose derrière. */
-        function portes(el) {
-            const v = S.aVerifier().length, c = S.corbeille().length;
+        function portes(el, type) {
+            const v = aVerifier(type).length, c = S.corbeille().length;
             el.innerHTML = (v ? `<button type="button" class="bb-lien" data-porte="verifier">À vérifier (${v})</button>` : '') + (c ? `<button type="button" class="bb-lien" data-porte="corbeille">Corbeille (${c})</button>` : '');
             el.hidden = !v && !c;
         }
