@@ -96,6 +96,18 @@
         'Une réaction': 'M14 4C10 7 6 7 3 7C3 17 6 25 14 29C22 25 25 17 25 7M14 10V22M9 14H19M30 4L20 13M20 13L21 8M20 13L25 13',
         'Vole': 'M4 22C8 9 17 4 29 5C27 9 24 10 21 11C24 11 25 12 26 13C22 15 19 15 17 15C19 16 20 17 20 18C14 21 9 20 4 27V22M4 22C8 19 11 18 14 18',
         'Une action bonus': 'M18 3L7 18H15L13 29L25 13H17L18 3',
+        // Les bottes d'armes
+        'Coup double': 'M19 3L7 17M19 3L18 8L9 19.5M4 15L12 22M7.5 19L3 24.5M29 9L17 23M29 9L28 14L19 25.5M14 21L22 28M17.5 25L13 30.5',
+        'Écorchure': 'M7 3C12 9 14 16 12 23M14 2C20 9 21 17 18 26M21 3C27 9 28 16 25 23M8 24C5 28 6 30 8 30C10 30 11 28 8 24M27 25C25 28 25.5 29.5 27 29.5C28.5 29.5 29 28 27 25',
+        'Enchaînement': 'M3 17C5 5 23 2 28 12M28 12L29.5 5M28 12L21 11' + rond(9, 20, 2.5) + 'M4 29C5 25 13 25 14 29' + rond(23, 20, 2.5) + 'M18 29C19 25 27 25 28 29',
+        'Ouverture': ECU + 'M17 5L12 13L20 16L13 21L16 28',
+        'Poussée': 'M2 9H10M4 15H11M2 21H9' + rond(24, 7, 3) + 'M21 11L17 20L23 23L22 30M17 20L12 29M20 13L13 14M20.5 13L29 13',
+        'Ralentissement': 'M3 27H25C29 27 29 21 28 17M28 17L31 12M28 17L25.5 12M24 27C26 15 20 9 14 9.5C7 10 5 21 12 23.5C17 25 20.5 19 17 16C14.5 14 12 16 13 18.5',
+        'Renversement': rond(6, 24, 3) + 'M9 23L19 21L27 13M19 21L29 21M12 22L15 14M2 29H30M24 6C18 2 11 4 9 10M9 10L7 5M9 10L14 8',
+        'Sape': 'M28 3L19 11M28 3L27 9L21 15M28 3L22 4L16 10M16 10L19 11L18 14L21 15M13 14L9 18M18 19L14 23M13 14L15 17L18 19M6 16L16 26M10.5 21L4 27.5M3 25L7 29M24 20L27 21M22 23L24 26M9 7L11 9M5 10L8 11',
+        'Quand tu touches': rond(13, 19, 10) + rond(13, 19, 5) + 'M13 19L27 5M27 5V1.5M27 5H30.5M23.5 8.5V5M23.5 8.5H27',
+        'Quand tu rates': rond(11, 12, 8.5) + rond(11, 12, 3.5) + 'M29 9L22 28M29 9L30.5 12M29 9L26 10.5M22 28L18 30M22 28L26 30.5M12 30H30',
+        'À chaque attaque': 'M6 12C9 5 19 3 25 9M25 9L25.5 3M25 9L19 9.5M26 20C23 27 13 29 7 23M7 23L6.5 29M7 23L13 22.5M21 11L12 20M21 11L20.5 14L14 21.5M10 18L15 23M12 21L9.5 23.5',
         // Les monstres
         'Nage': 'M3 9C7 5 10 5 13 9C16 13 19 13 22 9C24 6 27 6 29 8M3 17C7 13 10 13 13 17C16 21 19 21 22 17C24 14 27 14 29 16M3 25C7 21 10 21 13 25C16 29 19 29 22 25C24 22 27 22 29 24',
         'Creuse': 'M17 9L6 28M20 10L9 30M6 28L9 30M5 14C10 4 22 3 29 13C25 10 22 10 20 10L17 9C14 8 9 10 5 14'
@@ -108,6 +120,10 @@
         'Plus de temps': 'Histoire', 'Rituel': 'Arcanes',
         'Grimpe': 'Athlétisme', 'De guerre': 'Guerrier', 'Courante': 'Géant', 'À distance': 'Rôdeur', 'Corps à corps': 'Armes'
     });
+
+    /** Le dessin d'une botte d'arme : le sien si c'est une botte du jeu, sinon celui qu'on a choisi. */
+    const BOTTES = { coup_double: 'Coup double', ecorchure: 'Écorchure', enchainement: 'Enchaînement', ouverture: 'Ouverture', poussee: 'Poussée', ralentissement: 'Ralentissement', renversement: 'Renversement', sape: 'Sape' };
+    window.Icones.botte = (id, choisi) => BOTTES[id] || BOTTES[choisi] || (window.Icones.svg(choisi) ? choisi : 'masteries');
 
     const ESPECES = [[/elfe|elfique|drow/, 'Elfe'], [/nain/, 'Nain'], [/halfelin|hobbit/, 'Halfelin'], [/drak|dragon/, 'Drakéide'], [/gnome/, 'Gnome'], [/\borc|orque/, 'Orc'],
         [/tief|diabl|demon/, 'Tieffelin'], [/aasimar|celest|ange/, 'Aasimar'], [/goliath|geant/, 'Goliath'], [/humain/, 'Humain']];

@@ -152,7 +152,7 @@ dialog.raccourcis { width: min(30rem, calc(100vw - 2rem)); max-height: calc(100d
 
 .appli-boutons { display: flex; flex-wrap: wrap; gap: .8rem; }
 .mn .mn-quel > h3:first-child { margin-top: 1.1rem; } .mn .mn-quel h3 { font-size: 1.25rem; margin-bottom: .6rem; } .mn .mn-persos + .mn-ligne { margin-top: .6rem; }
-.lien-site .mn-dessin { width: 1.9rem; height: 1.9rem; }
+
 
 /* Chercher partout (recherche.js) */
 dialog.partout { width: min(40rem, calc(100vw - 1.4rem)); max-height: min(44rem, calc(100dvh - 1.4rem)); margin: max(.7rem, 9vh) auto auto; padding: 1rem 1.1rem; box-sizing: border-box; background: var(--fond); color: var(--encre); border: 2px solid var(--or); border-radius: 14px 5px 13px 6px / 6px 13px 5px 14px; box-shadow: 0 18px 50px rgba(0,0,0,.5); }

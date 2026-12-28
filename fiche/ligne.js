@@ -9,6 +9,9 @@
     /** Un compte est-il ouvert sur cet appareil ? */
     const connecte = () => { try { return !!JSON.parse(localStorage.getItem(JETON))?.access_token; } catch { return false; } };
 
+    /** L'adresse mail du compte ouvert, lue sur cet appareil. */
+    const adresse = () => { try { return JSON.parse(localStorage.getItem(JETON))?.user?.email || ''; } catch { return ''; } };
+
     let porte = null;
     /** Le lien avec la base ne se charge que si on s'en sert. */
     function client() {
@@ -78,5 +81,5 @@
     const occupe = () => window.FICHE.pause || M.V.lecture || document.querySelector('dialog[open]') || appuye || document.body.classList.contains('ca-roule') || document.activeElement?.closest?.('#fiche input:not([type=checkbox]), #fiche textarea, #fiche [contenteditable]');
 
     M.neufId = () => Array.from(crypto.getRandomValues(new Uint8Array(9)), n => n.toString(36).padStart(2, '0')).join('');
-    M.ligne = { connecte, appel, dire, ecouter, empreinte, refDe, vraie, lesRefs, envoyerPhotos, chercherPhotos, nettoyer, resume, allie, egal, fusion, occupe };
+    M.ligne = { connecte, adresse, appel, dire, ecouter, empreinte, refDe, vraie, lesRefs, envoyerPhotos, chercherPhotos, nettoyer, resume, allie, egal, fusion, occupe };
 })();

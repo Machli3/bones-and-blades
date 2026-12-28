@@ -30,7 +30,7 @@
             ...miennes.flatMap(e => [e.weapons || []].flat().filter(n => typeof n === 'string' && n.trim()).map(n => ({ name: n, botte: e.id, mienne: true }))), ...ARMES];
     }
     Object.defineProperty(M, 'BOTTES', { get: () => { relire(); return BOTTES; } });
-    const connue = (k) => { relire(); return Object.hasOwn(BOTTES, k || '') ? k : ''; }, image = (k, cls = '') => `<img class="peinture-botte${cls}" src="bottes/${[k, BOTTES[k].dessin].find(x => Object.hasOwn(OFFICIELLES, x || '')) || 'ouverture'}.webp" alt="" width="512" height="512">`;
+    const connue = (k) => { relire(); return Object.hasOwn(BOTTES, k || '') ? k : ''; }, image = (k) => `<span class="dessin-botte">${window.Icones.svg(window.Icones.botte(k, BOTTES[k].dessin))}</span>`;
     // Les armes du jeu et leur botte (data/srd/2024/fr/equipment.json) : écrites ici pour marcher tout de suite, même hors ligne.
     const ARMES = Object.entries({
         ouverture: 'Arbalète de poing|Arc court|Épée courte|Fléchette|Hachette|Pistolet|Rapière|Sarbacane', ralentissement: 'Arbalète légère|Arc long|Fouet|Fronde|Gourdin|Javeline|Mousquet',
@@ -113,15 +113,12 @@
     }
     M.choisirBottes = () => { ouvertes = false; M.outils.ouvrir('Mes bottes d’armes', '<div id="mes-bottes"></div>', { garder: 'Terminé', fermer: '' }); peindre(); };
 
-    // Les dessins, chargés d'avance quand la page se repose : seulement pour un personnage qui a des bottes.
-    let charges = false;
-    const charger = () => { if (charges || !M.actionBottes()) return; charges = true; (window.requestIdleCallback || setTimeout)(() => Object.keys(OFFICIELLES).forEach(k => { new Image().src = `bottes/${k}.webp`; }), { timeout: 3000 }); };
 
     // La première fois, si les armes du personnage tiennent toutes dans ce qu'il a le droit de connaître, il n'y a rien à choisir.
     const dessiner = M.dessiner;
     M.dessiner = () => {
         const P = M.P; if (P?.capacites && M.edition === '5.5e' && !P.bottes && !M.coteMJ && !V.mj && !V.lecture && V.ecran !== 'accueil' && !document.querySelector('dialog[open]')) { const t = combien() ? [...mesTypes(armes()).values()] : []; if (t.length && t.length <= combien()) { const avant = M.outils.copie(); P.bottes = t.map(x => x.type); if (!V.dernier) { const a = JSON.parse(avant); a.bottes = []; M.outils.annoncer(t.length > 1 ? 'Tes bottes sont prêtes' : 'Ta botte est prête', null, t.map(x => `${x.type} (${BOTTES[x.botte].nom})`).join(', ') + '.', JSON.stringify(a)); } } }
-        dessiner(); if (P?.capacites && V.ecran !== 'accueil' && !V.mj) charger();
+        dessiner();
     };
     document.addEventListener('click', (e) => {
         const b = e.target.closest('button'), d = b?.dataset; if (!d || V.lecture) return;

@@ -442,7 +442,7 @@
             const act = e.target.closest('[data-legal-act]')?.dataset.legalAct;
             if (act === 'back') { if (surFiche) fenetre.close(); else quitter(); return; }
             if (act === 'export') {
-                if (surFiche) { window.M.partir('compte'); return; } await exportAll(e.target.closest('.legal-action')); return; }
+                if (surFiche) { fenetre.close(); window.M.atelier('donnees'); return; } await exportAll(e.target.closest('.legal-action')); return; }
         });
     }
 
@@ -466,10 +466,11 @@
     async function exportAll(box) {
         const out = box && box.querySelector('.legal-out');
         const btn = box && box.querySelector('[data-legal-act="export"]');
-        const say = (msg, cls) => { if (out) { out.className = 'legal-out' + (cls ? ' ' + cls : ''); out.textContent = msg; } else window.showAppToast(msg, cls === 'is-err' ? 'erreur' : 'reussite'); };
+        const say = (msg, cls) => { if (out) { out.className = 'legal-out' + (cls ? ' ' + cls : ''); out.textContent = msg; } else window.showAppToast(msg, cls === 'is-err' ? 'erreur' : 'reussite'); dit = msg; };
+        let dit = '';
         if (!window.SheetStore || !window.SheetStore.portability) {
             say('L’export n’a pas pu se charger. Recharge la page et réessaie.', 'is-err');
-            return;
+            return dit;
         }
         if (btn) { btn.disabled = true; btn.textContent = 'Rassemblement…'; }
         try {
@@ -493,6 +494,7 @@
         } finally {
             if (btn) { btn.disabled = false; btn.textContent = 'Exporter toutes mes données'; }
         }
+        return dit;
     }
 
     // =====================================================

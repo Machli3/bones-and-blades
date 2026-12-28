@@ -485,7 +485,7 @@
         f.vals = f.tous || [...new Set(fiches.flatMap(e => valeurs(f, e)))].sort((a, b) => f.num ? a - b : rang(a) - rang(b) || String(a).localeCompare(String(b), 'fr'));
         if (!f.vals.length) return '';
         return `<div class="rg-facette" role="group" aria-label="${f.nom}"><span class="rg-fnom">${f.nom}</span><div class="rg-choix">${f.vals.map((v, i) => {
-            const n = compte.get(v) || 0, on = pris.includes(v), dit = f.dire ? f.dire(v) : v, rond = f.forme === 'ronds' && dit.length < 4, ico = window.Icones.svg(f.icone || v);
+            const n = compte.get(v) || 0, on = pris.includes(v), dit = f.dire ? f.dire(v) : v, rond = f.forme === 'ronds' && dit.length < 4, ico = window.Icones.svg(f.icone ? f.icone(v) : v);
             return `<button type="button" class="${rond ? 'rg-rond' : ico ? 'rg-mot rg-tuile' : 'rg-mot'}" data-f="${f.k}" data-i="${i}" aria-pressed="${on}"${!n && !on ? ' disabled' : ''}${f.lire ? ` aria-label="${esc(f.lire(v))}" title="${esc(f.lire(v))} : ${n}"` : ''}>${ico}<span>${esc(dit)}</span>${rond ? '' : `<small>${n}</small>`}</button>`;
         }).join('')}</div></div>`;
     }
@@ -507,7 +507,7 @@
         const groupes = [];
         l.forEach(({ e }) => { const g = rg.titre ? rg.titre(e) : ''; if (!groupes.length || groupes[groupes.length - 1].g !== g) groupes.push({ g, l: [] }); groupes[groupes.length - 1].l.push(e); });
         $('rg-livres').innerHTML = groupes.map(({ g, l }) => `${g ? `<h2 class="rg-groupe">${esc(g)}</h2>` : ''}<ul class="rg-livres">${l.map(e =>
-            `<li><a href="${esc(A.fiche(cat, e.id, window.SRD.getEdition()))}" aria-expanded="false" data-id="${esc(e.id)}">${R.vignette ? R.vignette(e) : R.icone ? window.Icones.svg(...R.icone(e)) || '<i></i>' : ''}<strong>${esc(e.name)}${ouNom(e)}</strong><span>${esc(R.resume(e).filter(Boolean).join(', '))}</span></a><div class="rg-detail" hidden></div></li>`).join('')}</ul>`).join('')
+            `<li><a href="${esc(A.fiche(cat, e.id, window.SRD.getEdition()))}" aria-expanded="false" data-id="${esc(e.id)}">${window.ReglesRayons.dessin(cat, e) || (R.icone ? '<i></i>' : '')}<strong>${esc(e.name)}${ouNom(e)}</strong><span>${esc(R.resume(e).filter(Boolean).join(', '))}</span></a><div class="rg-detail" hidden></div></li>`).join('')}</ul>`).join('')
             || '<p class="rg-vide">Rien ne correspond. <button type="button" class="bb-lien" data-tri="effacer">Tout effacer</button></p>';
         if (G.mot.trim().length > 1) $('rg-livres').insertAdjacentHTML('beforeend', `<p class="rg-partout"><button type="button" class="bb-lien" data-tri="partout">Chercher « ${esc(G.mot.trim())} » partout</button></p>`);
         if (cle) { const b = $('rg-facettes').querySelector(`[data-f="${cle[0]}"][data-i="${cle[1]}"]`); if (b) b.focus({ preventScroll: true }); }

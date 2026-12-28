@@ -716,9 +716,6 @@
 
     // ---------- Les bottes d'armes (5.5e) ----------
     const QUAND_BOTTE = { touche: 'quand ton coup touche', rate: 'quand ton coup rate', toujours: 'à chaque attaque avec cette arme' };
-    const BOTTES_PEINTES = ['coup_double', 'ecorchure', 'enchainement', 'ouverture', 'poussee', 'ralentissement', 'renversement', 'sape'];
-    /** Les huit du jeu ont leur dessin ; les tiennes reprennent celui qu'on a choisi. */
-    const dessinBotte = (e) => [e.id, e.dessin].find(x => BOTTES_PEINTES.includes(x)) || 'ouverture';
     /** Ses armes, et celles de « Mon contenu » qui l'ont prise. */
     const armesDeBotte = (e) => [...new Set((e.weapons || []).concat(['equipment', 'magic-items'].flatMap(t => hbAll()[t]).filter(x => x.mastery === e.id && (!x.edition || x.edition === '2024')).map(x => x.name)))];
     function botteDe(e) {
@@ -814,7 +811,7 @@
                  + P(e.desc);
         }
         if (cat === 'masteries') {
-            return `<div class="rw-botte"><img src="fiche/bottes/${esc(dessinBotte(e))}.webp" alt="" width="512" height="512"><div>`
+            return `<div class="rw-botte">${window.Icones ? window.Icones.svg(window.Icones.botte(e.id, e.dessin)) : ''}<div>`
                  + KV('Quand', QUAND_BOTTE[e.quand] || QUAND_BOTTE.touche) + P(e.desc) + KV('Armes', armesDeBotte(e).join(', ')) + '</div></div>';
         }
         if (cat === 'classes') return renderClasse(e);
@@ -856,7 +853,7 @@
 
     window.SRD = {
 
-        search, index, category, entry, fold, renderEntry, esc, dessinBotte,
+        search, index, category, entry, fold, renderEntry, esc,
         classByName, subclassByName, levelInfo, spellsForClass,
         homebrew: HOMEBREW,
 

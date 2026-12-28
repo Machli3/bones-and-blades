@@ -49,12 +49,13 @@
 .hb-au-niveau { display: flex; flex: none; align-items: center; gap: .4rem; }
 .bb .hb-named[data-level] .hb-named-name { font-size: 1.25rem; }
 @media (max-width: 560px) { .hb-named[data-level] .hb-named-head { flex-wrap: wrap; } .hb-named[data-level] .hb-named-name { flex-basis: 100%; } }
-/* Le dessin d'une botte d'arme. */
-.hb-dessins { display: grid; grid-template-columns: repeat(auto-fill, minmax(5.5rem, 1fr)); gap: .6rem; }
-.hb-dessins label { position: relative; display: grid; place-items: center; padding: .4rem; border: 1.5px solid transparent; border-radius: 12px 4px 11px 5px / 5px 11px 4px 12px; cursor: pointer; }
-.hb-dessins label:hover, .hb-dessins label:has(:checked) { border-color: var(--or); background: var(--creux); }
-.hb-dessins label:has(:focus-visible) { outline: 2px solid var(--or); outline-offset: 2px; }
-.hb-dessins input { position: absolute; opacity: 0; } .hb-dessins img { width: 100%; height: auto; }
+/* Choisir un dessin (choix-dessin.js) : dans le formulaire, sur la fiche lue, et la fenêtre. */
+.bb .cd-bouton { display: inline-flex; align-items: center; gap: .8rem; padding: .4rem .7rem; background: none; border: 1.5px solid transparent; border-image: var(--t-doux-petit) 11 / 11px / 3px stretch; color: var(--or); font: 1.1rem var(--bb-capitales); cursor: pointer; } .bb .cd-bouton:hover { background: var(--creux); }
+.cd-champ .cd-bouton .ico { width: 3rem; height: 3rem; } .hb-lecture-haut .cd-bouton { flex: none; }
+.cd h3 { margin: 1rem 0 .4rem; color: var(--or); font: 1.25rem var(--bb-capitales); } .cd-rang { display: grid; grid-template-columns: repeat(auto-fill, minmax(3.6rem, 1fr)); gap: .4rem; }
+.cd label { position: relative; display: grid; place-items: center; min-height: 3.6rem; padding: .35rem; border: 1.5px solid transparent; border-radius: 12px 4px 11px 5px / 5px 11px 4px 12px; cursor: pointer; } .cd .ico { width: 2.6rem; height: 2.6rem; }
+.cd label:hover { background: var(--creux); } .cd label:has(:checked) { border-color: var(--or); background: var(--creux); color: var(--or); } .cd label:has(:focus-visible) { outline: 2px solid var(--or); outline-offset: 2px; } .cd input { position: absolute; opacity: 0; pointer-events: none; }
+.cd-auto { display: flex; align-items: center; gap: .8rem; } .cd-auto label { width: 3.6rem; } .cd-auto small { display: block; opacity: .8; }
 .hb-named-row { padding: .3rem 0 1rem 1rem; margin-bottom: .6rem; border-left: 3px solid var(--trait); }
 .hb-named-head { display: flex; align-items: center; gap: .6rem; margin-bottom: .5rem; }
 .hb-named-name { flex: 1; min-width: 0; }
@@ -126,10 +127,8 @@ body.hb-seul :is(#btn-vers-nouvelle, #btn-global-search-trigger, #btn-toggle-dic
 .hb-lot .hb-lignes li { flex-wrap: wrap; } .hb-lot .hb-ligne { grid-template-columns: auto auto minmax(0, 1fr); cursor: pointer; } .hb-lot .hb-ligne input { grid-row: 1 / 3; } .hb-lot .hb-ligne > span { grid-column: 3; }
 .hb-lot .rg-detail { flex-basis: 100%; } .bb .hb-lot .bb-lien { opacity: 1; }
 #hb-portes:not([hidden]) { margin: .8rem 0; }
-#hb-filtres:not([hidden]) { display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: .5rem .8rem; align-items: end; margin: .8rem 0; }
-#hb-filtres label span { display: block; color: var(--or); font: 1.05rem var(--bb-capitales); } #hb-filtres .bb-lien { justify-self: start; }
+#hb-filtres:not([hidden]) { margin: .8rem 0; }
 .bb #hb-filtres .hb-filtrer { display: none; }
 @media (max-width: 860px) {
-    .bb #hb-filtres .hb-filtrer { display: inline-block; justify-self: start; grid-column: 1 / -1; } #hb-filtres:not(.is-ouvert) > :not(.hb-filtrer) { display: none; }
-    #hb-filtres:not([hidden]) { grid-template-columns: 1fr 1fr; }
+    .bb #hb-filtres .hb-filtrer { display: inline-block; margin-bottom: .6rem; } #hb-filtres:not(.is-ouvert) > :not(.hb-filtrer) { display: none; }
 }

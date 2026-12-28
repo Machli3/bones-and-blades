@@ -39,7 +39,7 @@ const ESSENTIEL = [
     './multiclasse.js', './niveau/plan.js', './niveau/sorts.js', './niveau/pages.js', './niveau/appliquer.js', './niveau/ecran.js',
     './confort.js', './seance.js', './vitrine.js',
     // À la demande (LOT 10)
-    './fiche-dessin.js', './print-sheet.js', './foundry-export.js', './sheet-io.js', './homebrew.js', './contenu-adresses.js', './sous-contenu.js', './contenu-soin.js', './contenu-ecrans.js', './coller-texte.js', './coller-contenu.js', './packs.js', './createur-objet.js', './regles-livre.js', './regles-rayons.js', './rules-page.js',
+    './fiche-dessin.js', './print-sheet.js', './foundry-export.js', './sheet-io.js', './homebrew.js', './contenu-adresses.js', './sous-contenu.js', './contenu-soin.js', './choix-dessin.js', './contenu-ecrans.js', './coller-texte.js', './coller-contenu.js', './packs.js', './createur-objet.js', './regles-livre.js', './regles-rayons.js', './rules-page.js',
     './classes-connues.js', './assistant-objets.js', './pj-tutorial.js', './legal.js',
     './style-regles.css', './style-contenu-perso.css', './style-createur.css', './style-export-import.css',
     './style-legal.css', './style-assistant.css', './style-multiclasse.css',

@@ -10,6 +10,8 @@
 (function () {
     'use strict';
     const maj = (s) => s ? String(s).charAt(0).toUpperCase() + String(s).slice(1) : '';
+    // Le dessin de chaque don d'origine, pour les filtres des historiques.
+    const DONS = { 'Initié à la magie': 'Arcanes', 'Façonneur': 'Outils', 'Musicien': 'Barde', 'Doué': 'Expertise', 'Vigilant': 'Perception', 'Guérisseur': 'Médecine', 'Robuste': 'Constitution', 'Chanceux': 'd12', 'Bagarreur de tavernes': 'Moine', 'Sauvagerie martiale': 'Barbare' };
     const ECOLES = { abjuration: 'Abjuration', conjuration: 'Invocation', divination: 'Divination', enchantment: 'Enchantement',
         evocation: 'Évocation', illusion: 'Illusion', necromancy: 'Nécromancie', transmutation: 'Transmutation' };
     const CLASSES = { barbarian: 'Barbare', bard: 'Barde', cleric: 'Clerc', druid: 'Druide', fighter: 'Guerrier', monk: 'Moine',
@@ -113,7 +115,7 @@
             resume: e => [degats(e), e.cost]
         },
         masteries: { un: 'une botte', plusieurs: 'bottes', edition: '2024',
-            vignette: e => `<img class="rg-vignette" src="fiche/bottes/${window.SRD.dessinBotte(e)}.webp" alt="" width="512" height="512">`,
+            icone: e => [window.Icones.botte(e.id, e.dessin)],
             facettes: [{ k: 'quand', nom: 'Elle sert', forme: 'mots', get: e => ({ rate: 'Quand tu rates', toujours: 'À chaque attaque' })[e.quand] || 'Quand tu touches' }],
             resume: e => [(e.weapons || []).join(', ')] },
         spells: {
@@ -142,7 +144,7 @@
             facettes: [
                 { k: 'comp', nom: 'Compétence', forme: 'mots', get: competences },
                 { k: 'carac', nom: 'Augmente', forme: 'mots', ordre: CARACS, plus: true, get: e => e.ability_scores || [] },
-                { k: 'don', nom: 'Donne le don', forme: 'mots', icone: 'feats', plus: true, get: e => window.Dons.donne(e).replace(/\s*\(.*$/, '') }],
+                { k: 'don', nom: 'Donne le don', forme: 'mots', icone: don => DONS[don] || 'feats', plus: true, get: e => window.Dons.donne(e).replace(/\s*\(.*$/, '') }],
             resume: e => [competences(e).join(', ')] },
         feats: {
             un: 'un don', plusieurs: 'dons', icone: e => [sorte(e)],
@@ -171,5 +173,11 @@
         } catch (e) { return null; }
     }
 
-    window.ReglesRayons = { RAYONS, ORDRE: ['monsters', 'magic-items', 'equipment', 'masteries', 'spells', 'classes', 'races', 'backgrounds', 'feats'], fraction };
+    /** Le dessin d'une fiche : celui qu'on a choisi, sinon celui de sa classe, de son espèce, de son école… '' s'il n'y en a pas. */
+    function dessin(cat, e) {
+        const R = RAYONS[cat], [nom, teinte] = R && R.icone ? R.icone(e) : [];
+        return (e.icone && window.Icones.svg(e.icone, teinte || '')) || (nom && window.Icones.svg(nom, teinte)) || '';
+    }
+
+    window.ReglesRayons = { RAYONS, dessin, ORDRE: ['monsters', 'magic-items', 'equipment', 'masteries', 'spells', 'classes', 'races', 'backgrounds', 'feats'], fraction };
 })();

@@ -19,7 +19,7 @@
         function lire(type, e) {
             lue = { type, e };
             const sous = SOUS[type], filles = sous ? enfants(type, e.id) : [], mere = e.parent_name && `${type === 'subclasses' ? 'Classe' : 'Race'} : ${e.parent_name}`;
-            boite().innerHTML = `<article class="hb-lecture"><div class="hb-lecture-haut">${dessinDe(type, e)}<div><h2 class="rg-titre">${nomme(e)}</h2>
+            boite().innerHTML = `<article class="hb-lecture"><div class="hb-lecture-haut"><button type="button" class="cd-bouton" data-lue="dessin" aria-label="Changer son dessin" title="Changer son dessin">${dessinDe(type, e)}</button><div><h2 class="rg-titre">${nomme(e)}</h2>
                 <p class="hb-note">${esc([type.startsWith('sub') ? mere : HB().subtitle(type, e), ED[e.edition] || '5e et 5.5e'].filter(Boolean).join(', '))}</p></div></div>
                 <div class="rg-actions"><button type="button" class="bb-btn bb-btn-plein" data-lue="modifier">Modifier</button><button type="button" class="bb-btn" data-lue="dupliquer">Dupliquer</button><button type="button" class="bb-lien" data-lue="jeter">Supprimer</button></div>
                 <div class="rg-detail">${window.SRD.renderEntry(catDe(type), Object.assign({}, e, { source: 'perso' }))}</div>
@@ -43,7 +43,14 @@
             }
             const b = ev.target.closest('[data-lue]'); if (!b || !lue) return false;
             const { type, e } = lue;
-            if (b.dataset.lue === 'modifier') aller({ type, vue: 'modifier', id: e.id });
+            if (b.dataset.lue === 'dessin') {
+                const k = type === 'masteries' ? 'dessin' : 'icone', sans = Object.assign({}, e, { [k]: '' });
+                window.ChoixDessin.ouvrir({ actuel: (k === 'dessin' && e.dessin ? window.Icones.botte(e.id, e.dessin) : e[k]) || '', auto: dessinDe(type, sans) }).then(v => {
+                    if (v == null) return;
+                    const neuf = HB().save(type, Object.assign({}, e, { [k]: v }));
+                    lire(type, neuf); boite().querySelector('[data-lue="dessin"]').focus({ preventScroll: true });
+                });
+            } else if (b.dataset.lue === 'modifier') aller({ type, vue: 'modifier', id: e.id });
             else if (b.dataset.lue === 'fille') aller({ type: SOUS[type], vue: 'nouveau', parent: e.id });
             else if (b.dataset.lue === 'jeter') jeter(type, e, () => quitter(type));
             else {
@@ -91,6 +98,7 @@
 
         // ---------- Les filtres d'une liste ---------- (les mêmes choix que dans les règles)
         const choix = {};                                         // type → { facette: valeur }
+        const plus = {};                                          // type → « Plus de choix » ouvert
         const EDITION = { k: 'edition', nom: 'Règles', get: e => e.edition ? ED[e.edition] : ['5e', '5.5e'] };
         const facettes = (type) => [...((window.ReglesRayons.RAYONS[type] || {}).facettes || []), EDITION];
         const valeurs = (f, e) => [].concat(f.get(e)).filter(v => v !== '' && v != null);
@@ -102,22 +110,28 @@
                 const rang = (v) => { const i = f.ordre ? f.ordre.indexOf(v) : -1; return i < 0 ? 99 : i; };
                 return [f, [...new Set(l.flatMap(e => valeurs(f, e)))].sort((a, b) => f.num ? a - b : rang(a) - rang(b) || String(a).localeCompare(String(b), 'fr'))];
             }).filter(([f, v]) => v.length > 1 || c[f.k] != null);
-            const n = combien(type), ouvert = el.classList.contains('is-ouvert');
+            const n = combien(type), ouvert = el.classList.contains('is-ouvert'), loin = (f) => f.plus || f === EDITION, devant = cases.filter(([f]) => !loin(f)), derriere = cases.filter(([f]) => loin(f));
+            const compte = (f, v) => l.filter(e => valeurs(f, e).some(x => x === v) && facettes(type).every(g => g === f || c[g.k] == null || valeurs(g, e).some(x => String(x) === c[g.k]))).length;
+            const rangee = ([f, vals]) => `<div class="rg-facette" role="group" aria-label="${esc(f.nom)}"><span class="rg-fnom">${esc(f.nom)}</span><div class="rg-choix">${vals.map(v => {
+                const on = c[f.k] === String(v), dit = String(f.dire ? f.dire(v) : v), rond = f.forme === 'ronds' && dit.length < 4, ico = window.Icones.svg(f.icone ? f.icone(v) : v), combien = compte(f, v);
+                return `<button type="button" class="${rond ? 'rg-rond' : ico ? 'rg-mot rg-tuile' : 'rg-mot'}" data-k="${f.k}" data-v="${esc(v)}" aria-pressed="${on}"${!combien && !on ? ' disabled' : ''}${f.lire ? ` aria-label="${esc(f.lire(v))}"` : ''}>${rond ? '' : ico}<span>${esc(dit)}</span>${rond ? '' : `<small>${combien}</small>`}</button>`;
+            }).join('')}</div></div>`;
             el.hidden = !cases.length;
             el.innerHTML = `<button type="button" class="bb-btn hb-filtrer" data-filtre="ouvrir" aria-expanded="${ouvert}">${ouvert ? 'Cacher les filtres' : 'Filtrer' + (n ? ` (${n})` : '')}</button>`
-                + cases.map(([f, vals]) => `<label><span>${esc(f.nom)}</span><select class="hb-in" data-k="${f.k}"><option value="">Tout</option>${vals.map(v => `<option value="${esc(v)}"${c[f.k] === String(v) ? ' selected' : ''}>${esc(f.lire ? f.lire(v) : f.dire ? f.dire(v) : v)}</option>`).join('')}</select></label>`).join('')
-                + (n ? '<button type="button" class="bb-lien" data-filtre="effacer">Tout effacer</button>' : '');
+                + devant.map(rangee).join('') + (plus[type] ? derriere.map(rangee).join('') : '')
+                + `<div class="rg-bilan">${derriere.length ? `<button type="button" class="bb-lien" data-filtre="plus" aria-expanded="${!!plus[type]}">${plus[type] ? 'Moins de choix' : 'Plus de choix'}</button>` : ''}${n ? '<button type="button" class="bb-lien" data-filtre="effacer">Tout effacer</button>' : ''}</div>`;
         }
         function brancherFiltres(el, type, redessiner) {
-            el.addEventListener('change', (ev) => {
-                const k = ev.target.dataset.k, c = choix[type()] || (choix[type()] = {});
-                if (ev.target.value) c[k] = ev.target.value; else delete c[k];
-                redessiner(); el.querySelector(`[data-k="${k}"]`)?.focus({ preventScroll: true });
-            });
             el.addEventListener('click', (ev) => {
-                const b = ev.target.closest('[data-filtre]'); if (!b) return;
-                if (b.dataset.filtre === 'effacer') delete choix[type()]; else el.classList.toggle('is-ouvert');
+                const b = ev.target.closest('button'); if (!b) return;
+                const { filtre, k, v } = b.dataset, c = choix[type()] || (choix[type()] = {});
+                if (filtre === 'effacer') delete choix[type()];
+                else if (filtre === 'plus') plus[type()] = !plus[type()];
+                else if (filtre) el.classList.toggle('is-ouvert');
+                else if (c[k] === v) delete c[k]; else c[k] = v;             // un deuxième clic enlève le filtre
                 redessiner();
+                const suite = k ? [...el.querySelectorAll('[data-k]')].find(x => x.dataset.k === k && x.dataset.v === v) : el.querySelector(`[data-filtre="${filtre}"]`);
+                if (suite) suite.focus({ preventScroll: true });
             });
         }
 

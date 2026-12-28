@@ -781,7 +781,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         })) return;
         await window.MonContenu?.quitter();
         await SupaAuth.signOut();
-        location.reload();
+        if (window.compteParti) window.compteParti(); else location.reload();         // compteParti : on était sur la fiche (fiche/invite.js)
     });
 
 
@@ -803,7 +803,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             return;
         }
         await SupaAuth.signOut().catch(() => {});
-        location.href = './';
+        if (window.compteParti) window.compteParti(); else location.href = './';
     });
 
     // --- Afficher / masquer les mots de passe ---

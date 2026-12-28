@@ -179,10 +179,9 @@ body.theme-dark .ico-courant { color: #b9b1a2; } body.theme-dark .ico-peu { colo
 .rg .rw-h + .rw-niveau { margin-top: .4rem; }
 .rg .rw-apt { margin-bottom: 1.1rem; }
 .rg .rw-apt h5 { margin: 0 0 .2rem; font: 700 1.2rem/1.3 var(--bb-texte); color: var(--encre); }
-/* Une botte d'arme : son dessin peint à côté de son effet. */
+/* Une botte d'arme : son dessin à côté de son effet. */
 .rg .rw-botte { display: flex; gap: 1.2rem; align-items: flex-start; padding-top: .4rem; }
-.rg .rw-botte img { flex: none; width: 8rem; height: 8rem; }
-.rg-livres .rg-vignette { grid-row: 1 / 3; width: 3rem; height: 3rem; }
+.rw-botte > .ico { flex: none; width: 6rem; height: 6rem; color: var(--or); stroke-width: 1.4; }
 @media (max-width: 560px) { .rg .rw-botte { flex-direction: column; align-items: center; gap: .6rem; } }
 .rg .rw-sep { border: 0; border-top: 1px solid var(--trait); margin: .8rem 0; }
 .rg .rw-abs { display: grid; grid-template-columns: repeat(auto-fit, minmax(5.4rem, 1fr)); gap: .5rem; margin: .8rem 0; }

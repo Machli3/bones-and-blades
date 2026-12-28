@@ -44,7 +44,8 @@
         imprimer: () => window.MenuImprimer.html(M.coteMJ ? '' : F.id),
         sauvegardes: () => window.MenuImprimer.html(F.id, 'sauvegardes') + '<h3>En ajouter un</h3>' + action('data-c="importer"', 'Importer un personnage'),
         aide: () => '<h3>Informations légales</h3>' + action('data-legal-open="mentions"', 'Qui fait ce site') + action('data-legal-open="confidentialite"', 'Ce que deviennent tes données') + action('data-legal-open="cgu"', 'Conditions d’utilisation'),
-        compte: () => action('data-vers="compte"', 'Gérer mon compte', 'À l’accueil : télécharger mes données, me déconnecter')
+        compte: () => M.ligne.connecte() ? `<div class="mn-ligne">${ligne('Connecté avec', esc(M.ligne.adresse()))}</div>${action('data-mon-compte="donnees"', 'Télécharger mes données', 'Tout ce que le site garde sur toi, dans un fichier')}<div class="mn-boutons"><button type="button" class="bb-btn" data-mon-compte="deconnecter">Se déconnecter</button><button type="button" class="bb-lien danger" data-mon-compte="supprimer">Supprimer mon compte</button></div>`
+            : '<p>Tu n’es pas connecté : tes personnages restent sur cet appareil.</p>' + action('data-h="accueil"', 'Me connecter', 'À l’accueil')
     };
     const TITRES = { perso: M.coteMJ ? 'La table' : 'Ce personnage', affichage: 'Apparence', des: 'Dés', imprimer: 'Imprimer', sauvegardes: 'Sauvegardes', aide: 'Aide et infos', compte: 'Mon compte' };
     const ALLER = [['data-h="accueil"', 'maison', 'Accueil'], ...(M.coteMJ ? [['data-partout', 'loupe', 'Chercher']] : []), ['data-vers="regles"', 'livre', 'Règles du jeu'], ['data-vers="contenu"', 'plume', 'Mon contenu'], ...(M.coteMJ ? [] : [['data-vers="mj"', 'mj', 'Écran du MJ']])];
@@ -91,7 +92,6 @@
         F.garder(); if (ou === 'mj') { location.href = './?mj=1'; return; }
         localStorage.setItem('dnd-srd-edition', M.edition === '5e' ? '2014' : '2024');
         try { sessionStorage.setItem('bb-ou-j-etais', JSON.stringify({ id: F.id, onglet: V.onglet, ouverts: [...V.ouverts], y: scrollY })); } catch { /* on reviendra en haut */ }
-        if (ou === 'compte') { location.href = '../?aller=compte'; return; }          // on y va pour partir : rien ne ramène ici de force
         location.href = `../?aller=${ou}&retour=${M.coteMJ ? 'mj:' + (M.P.groupe ? M.tableId() : '') : encodeURIComponent(F.id)}${adresse}`;
     }
     M.partir = partir;
@@ -110,6 +110,7 @@
         if (d.rubrique) return montrer(d.rubrique, true);
         if (d.regle) return regler(d.regle, d.v);
         if (d.part) boite.close();          // la suite (data-c, data-m, data-jets…) est écoutée par la page
+        if (d.monCompte) { boite.close(); M.atelier(d.monCompte); }
         if (d.vers) partir(d.vers);
     });
 })();

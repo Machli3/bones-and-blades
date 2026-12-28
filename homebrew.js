@@ -70,8 +70,7 @@
             { k: 'quand', t: 'select', label: 'Quand sert-elle ?', def: 'touche',
               opts: [['touche', 'Quand le coup touche'], ['rate', 'Quand le coup rate'], ['toujours', 'À chaque attaque']] },
             { k: 'weapons', t: 'tags', label: 'Les armes qui l’ont', ph: 'Épée longue, Katana' },
-            { k: 'desc', t: 'paras', label: 'Ce qu’elle fait', rows: 5, ph: 'La cible fait une sauvegarde de Force. Si elle la rate, elle lâche ce qu’elle tient.' },
-            { k: 'dessin', t: 'dessin', label: 'Son dessin' }
+            { k: 'desc', t: 'paras', label: 'Ce qu’elle fait', rows: 5, ph: 'La cible fait une sauvegarde de Force. Si elle la rate, elle lâche ce qu’elle tient.' }
         ],
         spells: [
             { k: 'autre_nom', t: 'text', label: 'Autre nom', ph: 'S’il en a deux : on le trouve avec l’un ou l’autre' },
@@ -458,10 +457,11 @@
     }
     /** Le dessin d'une création : celui de sa classe, de son espèce, de son école de magie… */
     function dessinDe(type, e) {
-        const R = window.ReglesRayons.RAYONS, de = { subclasses: 'classes', subraces: 'races' }[type] || type;
+        const de = { subclasses: 'classes', subraces: 'races' }[type] || type, sien = e.icone && window.Icones.svg(e.icone, '');
+        if (sien && type !== 'magic-items') return sien;
         if (type === 'subclasses') e = HB().get(de, e.parent) || e;
         if (type === 'subraces') return window.Icones.svg(window.Icones.espece(e.name + ' ' + ((HB().get(de, e.parent) || {}).name || '')));
-        return (R[de] && R[de].icone && window.Icones.svg(...R[de].icone(e))) || window.Icones.svg(type);
+        return window.ReglesRayons.dessin(de, e) || window.Icones.svg(type);
     }
     const ligne = (type, e) => `<li><a href="${esc(window.Adresses.contenu({ type, vue: 'lire', id: e.id }))}" data-act="lire" data-type="${type}" data-id="${esc(e.id)}">${dessinDe(type, e)}<strong>${esc(e.name)}${e.autre_nom ? ` <small class="rg-ou">ou ${esc(e.autre_nom)}</small>` : ''}</strong><span>${esc([HB().subtitle(type, e), combienDe(type, e), ED_COURT[e.edition || '']].filter(Boolean).join(', '))}</span></a>
                 <button type="button" class="bb-lien" data-act="del" data-type="${type}" data-id="${esc(e.id)}" aria-label="Supprimer ${esc(e.name)}">Supprimer</button></li>`;
@@ -516,11 +516,17 @@
     let outilsSous = null;
     const sousContenu = () => outilsSous || (outilsSous = window.SousContenu({ field, wireForm, lireCases, montrerTrouve, allongerTout, SCHEMAS, SOUS, UN, PLURIEL, LECTURES }));
     /** `box`, dans tout ce qui suit : les cases d'UNE création. Une classe et chacune de ses sous-classes ont la leur. */
+    /** Son petit dessin. Une botte garde le sien sous le nom « dessin », que la fiche lit aussi. */
+    function champDessin(type, e) {
+        const k = type === 'masteries' ? 'dessin' : 'icone', sans = Object.assign({}, e, { [k]: '' });
+        return window.ChoixDessin.champ(k, type === 'masteries' && e.dessin ? window.Icones.botte(e.id, e.dessin) : e[k], dessinDe(type, e), dessinDe(type, sans));
+    }
     /** Les cases d'une création, son nom et son édition compris. */
     const cases = (type, entry, isNew) => `<div class="hb-field hb-large">
                     <label class="hb-lbl">Nom</label>
                     <input class="hb-in" data-k="name" value="${esc(entry.name || '')}" placeholder="Son nom">
                 </div>
+                ${champDessin(type, entry)}
                 ${champEdition(entry, isNew, type)}
                 ${SCHEMAS[type].map(f => f.si ? `<div data-si="${f.si}">${field(f, entry)}</div>` : field(f, entry)).join('')}`;
     function aPlat(type, entry, isNew) {
@@ -620,9 +626,6 @@
                 inner = `<textarea class="hb-in hb-ta" rows="4" data-k="${f.k}" data-split="line"${ph}>${esc((v || []).join('\n'))}</textarea>`; break;
             case 'paras':
                 inner = `<textarea class="hb-in hb-ta" rows="${f.rows || 4}" data-k="${f.k}" data-split="para"${ph}>${esc((v || []).join('\n\n'))}</textarea>`; break;
-            case 'dessin':
-                inner = `<input type="hidden" data-k="${f.k}" value="${esc(v || 'ouverture')}"><div class="hb-dessins" role="radiogroup" aria-label="${esc(f.label)}">${BOTTES.map(([id, nom]) =>
-                    `<label title="${nom}"><input type="radio" name="hb-dessin" value="${id}" aria-label="${nom}"${id === (v || 'ouverture') ? ' checked' : ''}><img src="fiche/bottes/${id}.webp" alt="" width="512" height="512"></label>`).join('')}</div>`; break;
             case 'line':
                 inner = `<textarea class="hb-in hb-ta" rows="2" data-k="${f.k}"${ph}>${esc(v || '')}</textarea>`; break;
             case 'abil':
@@ -833,7 +836,6 @@
             titrerNiveaux(w, true);
             w.addEventListener('change', (e) => { if (e.target.dataset.nk === 'level') { titrerNiveaux(w, true); e.target.focus(); e.target.closest('.hb-named-row').scrollIntoView({ block: 'nearest' }); } });
         });
-        box.querySelectorAll('[name="hb-dessin"]').forEach(r => r.addEventListener('change', () => { box.querySelector('[data-k="dessin"]').value = r.value; }));
         if (['races', 'subraces', 'classes', 'subclasses'].includes(type)) {
             const classe = /class/.test(type); box.querySelectorAll('.hb-named-row').forEach(r => montrerCompris(r, classe));
             box.querySelectorAll('.hb-named').forEach(w => w.addEventListener('input', (e) => { const r = e.target.closest('.hb-named-row'); if (r) montrerCompris(r, classe); }));
@@ -1041,6 +1043,7 @@
     function composer(box, type, out) {
         const { saves, skills } = lireCases(box, type, out);
         if (!out.name) throw new Error('Il faut au moins un nom.');
+        ['icone', 'dessin'].forEach(k => { if (!out[k]) delete out[k]; });
         // Mises en forme propres à certains types : on range les champs comme
         // le fait le SRD, pour que renderEntry n'ait pas de cas particulier.
         if (type === 'spells') {

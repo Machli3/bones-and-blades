@@ -2,7 +2,7 @@
 // On les ouvre ici, par-dessus la fiche, sans jamais la quitter. Quand elles ont fini, la fiche relit le personnage.
 (function () {
     const F = window.FICHE, { V } = M;
-    const TITRES = { niveau: 'La montée de niveau', imprimer: 'L’impression', cartes: 'Les cartes de sorts', exporter: 'L’export', importer: 'L’import', creer: 'Le créateur d’objet' };
+    const TITRES = { niveau: 'La montée de niveau', imprimer: 'L’impression', cartes: 'Les cartes de sorts', exporter: 'L’export', importer: 'L’import', creer: 'Le créateur d’objet', donnees: 'Le fichier de tes données', deconnecter: 'La déconnexion', supprimer: 'La suppression du compte' };
     let boite = null, garde = 0;
     function fermer(suite = {}) {
         if (!boite) return; clearTimeout(garde); const b = boite; boite = null; F.pause = false; b.classList.add('sort'); setTimeout(() => { b.close(); b.remove(); if (suite.perso && suite.perso !== F.id) location.href = './?perso=' + encodeURIComponent(suite.perso); else { if (M.coteMJ) localStorage.removeItem('dnd-active-char'); else { localStorage.setItem('dnd-active-char', F.id); F.ouvrir(); } if (suite.onglet) V.onglet = suite.onglet; if (suite.cree) M.apresCreation(suite.cree); M.dessiner(); setTimeout(M.demanderDons, 300); } }, 180);
@@ -28,7 +28,8 @@
             const source = e.source, faces = e.data.faces;
             M.rouler([faces]).catch(() => null).then(r => { const n = r?.[0] || 1 + Math.floor(Math.random() * faces); M.noterDe(faces, n); M.noterJet({ nom: 'Dé de vie, nouveau niveau', total: n, detail: `1d${faces}` }); source.postMessage({ bb: 'de', n }, location.origin); });
         }
-        if (e.data?.bb === 'fini') fermer(e.data);
+        if (e.data?.bb === 'fini') { const dit = e.data.dit; fermer(e.data); if (dit) M.outils.annoncer('Mes données', null, dit); }
+        if (e.data?.bb === 'parti') { boite = null; location.replace('../'); }        // plus de compte ici : la fiche n'a rien à réécrire
         if (e.data?.bb === 'rate') { fermer(); M.outils.annoncer('Ça n’a pas marché', null, 'La fenêtre n’a pas pu s’ouvrir. Recharge la page et réessaie.'); }
     });
 })();

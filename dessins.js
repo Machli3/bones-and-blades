@@ -42,6 +42,14 @@
         'Matériel d’aventurier': 'M8 13C8 7 12 6 16 6C20 6 24 7 24 13V28H8V13M12 6C12 2 20 2 20 6M8 15C13 18 19 18 24 15M12 20H20V25H12V20M8 18H5V26H8M24 18H27V26H24M16 16V18',
         'Outils': 'M5 26L17 13M8 29L20 16M5 26L8 29M14 9L20 3L29 11L25 15L22 13L20 16L17 13L14 9',
         'Montures et véhicules': 'M9 28L5 27C3 17 5 4 16 4C27 4 29 17 27 27L23 28L22 24C24 17 23 9 16 9C9 9 8 17 10 24L9 28M7 20H7.3M8 12H8.3M16 6.5H16.3M24 12H24.3M25 20H25.3',
+        // Raretés
+        'Courant': 'M16 7C10 7 5 12 5 18C5 23 9 26 16 26C23 26 27 23 27 18C27 12 22 7 16 7M10 16C11 13 13 12 15 11.5',
+        'Peu courant': 'M16 4L27 16L16 28L5 16L16 4M16 4L12 16L16 28L20 16L16 4M5 16H27',
+        'Rare': GEMME,
+        'Très rare': 'M16 3L25 13C29 21 23 29 16 29C9 29 3 21 7 13L16 3M16 3L12 16L16 29L20 16L16 3M7 13L12 16H20L25 13M5 21L12 16M27 21L20 16',
+        'Légendaire': 'M11 12H21L26 17L16 29L6 17L11 12M6 17H26M12.5 17L16 28L19.5 17L16 12L12.5 17M16 8V3M8.5 9L5 5M23.5 9L27 5M4 13L1.5 12M28 13L30.5 12',
+        'Artefact': 'M16 3L30 28H2L16 3M9 21C12 16 20 16 23 21C20 25.5 12 25.5 9 21M16 18.5C13 18.5 13 23.5 16 23.5C19 23.5 19 18.5 16 18.5',
+        'Variable': 'M11 4L19 13L11 22L3 13L11 4M3 13H19M21 13L29 21L21 29L14 21.5M15.5 21H29',
         // Prix, harmonisation
         'Moins de 1 po': PIECE(10, 16),
         'De 1 à 10 po': PIECE(4, 20) + PIECE(16, 12),
@@ -79,13 +87,13 @@
         partie: DESSINS.masteries,
         partager: 'M8 13C3 13 3 21 8 21C13 21 13 13 8 13M24 4C19 4 19 12 24 12C29 12 29 4 24 4M24 21C19 21 19 29 24 29C29 29 29 21 24 21M12 15L20 10M12 19L20 23'
     };
-    // Les raretés : la même pierre, taillée dans sa couleur.
-    const RARETES = { 'Courant': 'courant', 'Peu courant': 'peu', 'Rare': 'rare', 'Très rare': 'tres', 'Légendaire': 'legende', 'Artefact': 'artefact', 'Variable': 'courant' };
+    // Les raretés : une pierre de plus en plus travaillée, dans sa couleur.
+    const TEINTES = { 'Courant': 'courant', 'Peu courant': 'peu', 'Rare': 'rare', 'Très rare': 'tres', 'Légendaire': 'legende', 'Artefact': 'artefact', 'Variable': 'courant' };
 
     /** `rarete` : le nom d'une rareté, pour teinter le dessin. */
     function svg(nom, rarete) {
         if (/^Niveau \d+$/.test(nom)) nom = 'Niveau';
-        const trait = RARETES[nom] ? GEMME : DESSINS[nom], teinte = RARETES[rarete || nom];
+        const trait = Object.hasOwn(DESSINS, nom || '') ? DESSINS[nom] : '', teinte = TEINTES[rarete ?? nom] || '';
         return trait ? `<svg class="ico${teinte ? ' ico-' + teinte : ''}" viewBox="0 0 32 32" aria-hidden="true"><path d="${trait}"/></svg>` : '';
     }
     /** D'autres dessins ; `memes` : { mot: 'le dessin d'un autre mot' }. */

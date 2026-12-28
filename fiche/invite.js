@@ -31,6 +31,10 @@
             await window.charger('createur'); window.CreateurObjet.ouvrir({ onglet: q.get('onglet') || '', genre: arme ? 'arme' : q.get('genre') || '', item, index: arme ? a : o, dansSac: arme ? o : null }); await suivre();
             const cree = window.CreateurObjet.fait; if (cree) finir({ cree });
         },
+        // Le compte : les mêmes boutons que dans le menu de l'accueil.
+        donnees: async () => { await window.charger('legal'); finir({ dit: await window.Legal.exportAll() }); },
+        deconnecter: async () => { document.getElementById('btn-signout').click(); await suivre(); },
+        supprimer: async () => { document.getElementById('btn-supprimer-compte').click(); await suivre(); },
         importer: async () => { await window.charger('export-import'); window.SheetIO.open('import'); await suivre(); }
     };
     // « Ouvrir le grimoire » mène à l'onglet Sorts de la nouvelle fiche ; un personnage importé s'ouvre dans la nouvelle fiche.
@@ -39,7 +43,8 @@
         try {
             await window.charger('dialogues'); if (window.SheetStore) window.SheetStore.open = (id) => finir({ perso: id });
             // L'export d'un compte relit le cloud : ce qui attend l'envoi part donc d'abord.
-            if (/exporter|importer/.test(geste) && window.SupaAuth) { await window.SupaAuth.getUser?.(); await window.SyncQueue?.quitter(); }
+            window.compteParti = () => { dit = true; dire('parti'); };
+            if (/exporter|importer|donnees|deconnecter|supprimer/.test(geste) && window.SupaAuth) { await window.SupaAuth.getUser?.(); await window.SyncQueue?.quitter(); }
             await GESTES[geste](); finir();
         } catch (e) { console.error('[invité]', e); dire('rate'); }
     });
