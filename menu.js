@@ -57,6 +57,7 @@
                 document.getElementById('mn-' + b.dataset.rubrique).hidden = !on;
             });
             ['imprimer', 'sauvegardes'].filter(r => r === choisi.dataset.rubrique).forEach(r => { document.querySelector(`#mn-${r} > .mn-quel`).innerHTML = window.MenuImprimer.html('', r); });
+            if (choisi.dataset.rubrique === 'aide') window.charger('visite').then(() => window.Aide.remplir(document.getElementById('menu-aide'), { fermer, rouvrir: () => { menu.classList.remove('hidden'); setTimeout(() => montrer('aide', true)); } })).catch(() => {});
             menu.dataset.vue = entrer ? 'rubrique' : 'liste';
             menu.querySelector('.mn-page').scrollTop = 0;
             try { sessionStorage.setItem(CLE, choisi.dataset.rubrique); } catch (e) {}

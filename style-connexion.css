@@ -1,8 +1,9 @@
-/* La page de connexion : la porte de la taverne. Même cuir sombre que l'accueil,
-   dans les deux thèmes, avec les pièces communes de style-modele.css. */
+/* La page de connexion : la porte de la taverne. Papier ou cuir, comme l'accueil,
+   avec les pièces communes de style-modele.css. */
 
-#login-screen.bb { --fond: #2e241d; --encre: #e8dcc4; --trait: #8c7355; --or: #d2a55c; --sur-or: #2e241d; --sang: #f0907a; --reussite: #9ccb8f; --creux: rgba(232,220,196,.06);
-    position: fixed; inset: 0; z-index: 9999; overflow-y: auto; background: var(--fond); font-size: 1.12rem; text-align: left; }
+#login-screen.bb { position: fixed; inset: 0; z-index: 9999; overflow-y: auto; background: radial-gradient(ellipse at center, transparent 50%, rgba(0,0,0,.3) 100%), url(IMG/fonds/cuir.webp), #1c140f; font-size: 1.12rem; text-align: left; }
+body:not(.theme-dark) #login-screen.bb { --fond: #eadbb9; --encre: #35240f; --trait: #8f6f42; --or: #854a17; --sur-or: #f8edd2; --creux: rgba(255,250,235,.45);
+    background: radial-gradient(ellipse at center, rgba(146,104,52,.24) 40%, rgba(94,58,22,.42) 100%), url(IMG/fonds/velin.webp), #cfb381; }
 .cnx-page { display: flex; flex-direction: column; min-height: 100%; max-width: 62rem; margin: 0 auto; padding: 0 1.25rem; }
 .cnx-haut { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .5rem; padding: 1rem 0; }
 .cnx-marque { display: flex; align-items: center; gap: .6rem; font: 400 1.35rem var(--bb-capitales); }
@@ -12,8 +13,8 @@
 .cnx-porte svg { display: block; width: 100%; fill: none; stroke: var(--trait); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 .cnx-porte .cnx-fin { stroke-width: 1.2; }
 .cnx-porte .cnx-trou { fill: #1b1410; }
-.cnx-gobelin { stroke: var(--encre); }
-.cnx-yeux { stroke: var(--or); }
+.cnx-gobelin { stroke: #e8dcc4; }          /* derrière le judas, il fait toujours noir */
+.cnx-yeux { stroke: #d2a55c; }
 .cnx-paupieres { display: none; }
 /* Il ne regarde pas un mot de passe caché. */
 #login-screen:has(input[type="password"]:focus) .cnx-yeux { display: none; }
@@ -33,7 +34,7 @@
 #login-screen .cnx-champ { margin: 0 0 1rem; }
 .cnx-champ label { display: block; margin-bottom: .25rem; }
 #login-screen .cnx-champ input { width: 100%; box-sizing: border-box; min-height: 3rem; font-size: 1.1rem; background: var(--creux); }
-#login-screen input:-webkit-autofill { -webkit-text-fill-color: var(--encre); box-shadow: inset 0 0 0 5rem #3a2f26; caret-color: var(--encre); }
+#login-screen input:-webkit-autofill { -webkit-text-fill-color: var(--encre); box-shadow: inset 0 0 0 5rem var(--fond); caret-color: var(--encre); }
 #login-screen .bb-btn-plein { display: block; width: 100%; margin-top: 1.4rem; font-size: 1.35rem; min-height: 3.4rem; }
 #login-screen .cnx-accueil .bb-lien { display: block; margin: .5rem auto 0; }
 #login-screen .pw-wrap input { padding-right: 5rem; }

@@ -295,7 +295,7 @@
     document.addEventListener('error', (e) => {
         const img = e.target;
         if (!img || img.tagName !== 'IMG' || !img.closest) return;
-        const place = img.closest('#vitrine-screen .vit-fiche, #vitrine-screen .vit-galerie li');
+        const place = img.closest('#vitrine-screen .vit-apercu');
         if (place) place.classList.add('est-absente');
     }, true);
 
@@ -353,88 +353,179 @@
      style ou de secret n'y figure.
      ===================================================== -->
 <div id="vitrine-screen" class="screen-view vitrine no-print hidden">
-    <div class="vit-page">
+    <div class="bb vit-page">
         <header class="vit-haut">
-            <span class="vit-marque"><img src="IMG/logo-192.png" alt="" width="40" height="40">Bones &amp; Blades</span>
-            <button type="button" class="vit-lien" data-vitrine="connexion">Se connecter</button>
+            <span class="vit-marque"><img src="IMG/logo-192.png" alt="" width="52" height="52">Bones &amp; Blades</span>
+            <nav class="vit-coins" aria-label="Sur cette page">
+                <button type="button" class="bb-lien" data-descendre="vit-regles">Les règles</button>
+                <button type="button" class="bb-lien" data-descendre="vit-des">Les dés</button>
+                <button type="button" class="bb-lien" data-descendre="vit-fiche">La fiche</button>
+                <button type="button" class="bb-lien" data-descendre="vit-questions">Questions</button>
+            </nav>
+            <button type="button" class="bb-btn" data-vitrine="connexion">Se connecter</button>
         </header>
 
-        <section class="vit-une">
-            <h1 id="vit-titre" tabindex="-1">Un gobelin vient de surgir.</h1>
-            <p class="vit-accroche">Choisis un héros et frappe. La fiche fait les calculs, tu joues. C’est tout le principe de Bones &amp; Blades, en français, pour D&amp;D 5e et 5.5e.</p>
-        </section>
+        <div class="vit-une">
+            <div>
+                <h1 id="vit-titre" tabindex="-1">Ta place à la table est prête.</h1>
+                <p class="vit-chapo">Une fiche de personnage qui fait les calculs, lance les dés et garde les règles à portée de main. En français, pour D&amp;D 5e et 5.5e.</p>
+                <p class="vit-gestes"><button type="button" class="bb-btn bb-btn-plein vit-grand" data-vitrine="inscription">Créer mon compte</button><button type="button" class="bb-btn" data-descendre="vit-regles">Lire les règles</button></p>
+                <p class="vit-pale">Gratuit, sans publicité. Les règles et les dés s’utilisent sans compte.</p>
+            </div>
+            <svg class="vit-scene" viewBox="0 0 560 420" role="img" aria-label="Une table de jeu : une fiche ouverte, une chandelle, une chope et des dés">
+              <defs><filter id="vit-main"><feTurbulence type="fractalNoise" baseFrequency=".03" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="4"/></filter></defs>
+              <g filter="url(#vit-main)">
+                <!-- le halo de la chandelle -->
+                <g class="halo"><path d="M424 26v-16M470 44l12-14M378 44l-12-14M492 88l18-4M484 128l14 8"/></g>
+                <!-- la table -->
+                <path class="bois gros" d="M44 262C160 256 400 258 516 262L552 356C380 362 180 362 8 356Z"/><path class="gros" d="M8 356l2 24c170 7 380 7 540 0l2-24"/>
+                <path class="fin" d="M30 306c10-1 14 0 22 0M498 310c14 0 24 1 34 0M24 334c40-3 80 2 126 0M340 338c60-4 120 2 196-1M180 348c50-2 90 1 140-1M384 320c40-2 90 2 120 0M40 384l-6 30M70 385l-2 30M490 385l4 30M520 384l8 30"/>
+                <!-- la fiche ouverte, comme un livre -->
+                <path class="plein gros" d="M196 288C150 262 96 262 52 280L74 150C116 134 166 138 206 160C246 136 300 130 344 144L362 276C312 260 246 264 196 288Z"/>
+                <path d="M206 160L196 288M58 288C104 272 152 272 196 297C244 274 312 268 368 284"/>
+                <path class="fin" d="M92 164c24-8 50-7 74 0M89 178c14-4 30-5 44-3"/>
+                <path d="M104 190c14-4 24 6 21 18s-20 16-29 6-5-21 8-24M150 192l28 6-6 24-16 6-12-12ZM86 240c30-8 62-8 94 2M84 252c30-8 60-8 92 2"/>
+                <path class="fin" d="M238 160c26-8 54-9 82-5M236 176c30-9 58-10 88-6M235 192c30-9 62-10 92-6M234 208c30-9 60-10 94-6M232 224c32-9 64-10 98-6M230 240c32-9 66-10 102-6"/>
+                <path d="M107 203l8-4M110 196l2 12"/>
+                <!-- la plume dans l'encrier -->
+                <path class="plein" d="M392 292c-12-10-10-30 2-34l-2-10h26l-2 10c14 6 14 26 2 34Z"/><path class="fin" d="M388 272c10 5 24 5 34 0"/>
+                <path class="plein" d="M404 250C392 200 370 170 330 118c40 12 76 46 84 82 4 20 0 36-10 50Z"/><path class="fin" d="M404 248C392 206 370 166 340 128M388 204l16-6M378 184l18-8M364 162l16-8M392 222l16-4"/>
+                <!-- la chandelle -->
+                <path class="plein" d="M446 292c-4-30 0-90 0-122 8-8 28-8 36 0 2 30 4 92 0 122Z"/><path class="fin" d="M452 172c0 18-2 30 2 40M474 172c2 30-4 44 0 58M464 178l0-14"/>
+                <path class="plein" d="M430 296c4-10 64-10 70 0-6 10-62 12-70 0Z"/>
+                <g class="flamme"><path class="plein" d="M464 162c-16-8-14-26-2-40 2-8 2-14 0-22 14 14 24 34 18 50-3 8-8 12-16 12Z"/><path class="fin" d="M464 156c-7-6-4-14 2-22 5 8 6 16-2 22"/></g>
+                <!-- les dés -->
+                <g class="de"><path class="bois gros" d="M272 292L309 312V354L272 375L235 354V312Z"/><path d="M272 306L299 350H245ZM272 292V306M235 312L272 306L309 312M235 312L245 350L235 354M309 312L299 350L309 354M245 350L272 375L299 350"/><text x="272" y="343" text-anchor="middle">20</text></g>
+                <path class="bois" d="M178 326l24-8 20 11-1 25-23 10-20-12ZM178 326l21 11 23-8M199 337l-1 27"/><path class="fin" d="M187 341v.1M191 349v.1M206 346l8-3M202 327h.1"/>
+              </g>
+            </svg>
+        </div>
 
-        <!-- Le mini combat : des héros d'exemple, rien n'est enregistré (vitrine.js). -->
-        <section class="vit-arene vit-cadre" aria-label="Essayer : un combat d’exemple">
-            <div class="vit-heros">
-                <div class="vit-choix" role="group" aria-label="Choisir un héros">
-                    <button type="button" class="vit-jeton" data-vitrine="heros" data-heros="brom" aria-pressed="true"><span>B</span>Brom</button>
-                    <button type="button" class="vit-jeton" data-vitrine="heros" data-heros="elowen" aria-pressed="false"><span>E</span>Elowen</button>
-                    <button type="button" class="vit-jeton" data-vitrine="heros" data-heros="selene" aria-pressed="false"><span>S</span>Sélène</button>
+        <!-- Les règles, ouvertes à tous : chaque lien ouvre la vraie page. -->
+        <section id="vit-regles" class="vit-partie">
+            <div class="vit-entete">
+                <div><h2>Les règles, ouvertes à tous</h2><p>Cherche un mot, ou ouvre un chapitre.</p></div>
+                <div class="vit-edition" role="group" aria-label="Édition des règles"><button type="button" class="bb-btn" data-ed="5e" aria-pressed="false">5e</button><button type="button" class="bb-btn bb-btn-plein" data-ed="5.5e" aria-pressed="true">5.5e</button></div>
+            </div>
+            <form id="vit-cherche" class="vit-cherche"><input type="text" id="vit-mot" placeholder="abri, bougie, loup…" aria-label="Chercher dans les règles" autocomplete="off"><button type="submit" class="bb-btn bb-btn-plein">Chercher</button></form>
+            <div class="vit-deux">
+                <nav class="vit-chapitres" aria-label="Chapitres des règles">
+                    <a class="vit-chapitre" href="#/regles/5.5e/chapitre/combat" data-suite="chapitre/combat"><i class="vit-ico" data-ico="Guerrier"></i><span><strong>En plein combat</strong>Qui joue, qui bouge, qui tape.</span></a>
+                    <a class="vit-chapitre" href="#/regles/5.5e/chapitre/degats" data-suite="chapitre/degats"><i class="vit-ico" data-ico="Médecine"></i><span><strong>Blessures, soins et repos</strong>Quand ça fait mal, et après.</span></a>
+                    <a class="vit-chapitre" href="#/regles/5.5e/chapitre/des" data-suite="chapitre/des"><i class="vit-ico" data-ico="d12"></i><span><strong>Lancer les dés</strong>Tests, sauvegardes, avantage.</span></a>
+                    <a class="vit-chapitre" href="#/regles/5.5e/chapitre/magie" data-suite="chapitre/magie"><i class="vit-ico" data-ico="Magicien"></i><span><strong>Lancer des sorts</strong>Emplacements, composantes, concentration.</span></a>
+                    <a class="vit-chapitre" href="#/regles/5.5e/chapitre/explorer" data-suite="chapitre/explorer"><i class="vit-ico" data-ico="Survie"></i><span><strong>Explorer et voyager</strong>La lumière, la chute, la route.</span></a>
+                    <a class="vit-chapitre" href="#/regles/5.5e/chapitre/perso" data-suite="chapitre/perso"><i class="vit-ico" data-ico="Humanoïde"></i><span><strong>Son personnage</strong>Le créer, le faire monter de niveau.</span></a>
+                    <a class="vit-chapitre" href="#/regles/5.5e/chapitre/sac" data-suite="chapitre/sac" data-seul="5.5e"><i class="vit-ico" data-ico="Matériel d’aventurier"></i><span><strong>Ce qu’il y a dans le sac</strong>Armes, armures, objets magiques.</span></a>
+                    <a class="vit-chapitre" href="#/regles/5.5e/chapitre/mj" data-suite="chapitre/mj"><i class="vit-ico" data-ico="Géant"></i><span><strong>Derrière l’écran du MJ</strong>Pièges, poisons, rencontres.</span></a>
+                    <a class="vit-chapitre" href="#/regles/5.5e/chapitre/glossaire" data-suite="chapitre/glossaire" data-seul="5.5e"><i class="vit-ico" data-ico="Intelligence"></i><span><strong>Le glossaire</strong>Tous les mots du jeu, de A à Z.</span></a>
+                </nav>
+                <div>
+                    <div class="vit-etats vit-cadre"><h2>Un état vient de tomber ?</h2><p>Touche-le, son effet s’affiche.</p>
+                        <div class="vit-mots"><button type="button" data-etat="À terre" aria-pressed="false">À terre</button><button type="button" data-etat="Agrippé" aria-pressed="false">Agrippé</button><button type="button" data-etat="Assourdi" aria-pressed="false">Assourdi</button><button type="button" data-etat="Aveuglé" aria-pressed="false">Aveuglé</button><button type="button" data-etat="Charmé" aria-pressed="false">Charmé</button><button type="button" data-etat="Effrayé" aria-pressed="false">Effrayé</button><button type="button" data-etat="Empoisonné" aria-pressed="false">Empoisonné</button><button type="button" data-etat="Entravé" aria-pressed="false">Entravé</button><button type="button" data-etat="Épuisement" aria-pressed="false">Épuisement</button><button type="button" data-etat="Étourdi" aria-pressed="false">Étourdi</button><button type="button" data-etat="Inconscient" aria-pressed="false">Inconscient</button><button type="button" data-etat="Invisible" aria-pressed="false">Invisible</button><button type="button" data-etat="Neutralisé" aria-pressed="false">Neutralisé</button><button type="button" data-etat="Paralysé" aria-pressed="false">Paralysé</button><button type="button" data-etat="Pétrifié" aria-pressed="false">Pétrifié</button></div>
+                        <div id="vit-effet" role="status"></div></div>
+                    <div class="vit-rayons">
+                        <a class="vit-carte" href="#/regles/5.5e/monstres" data-suite="monstres"><i class="vit-ico" data-ico="Dragon"></i><strong>Monstres</strong><span data-nb55="330" data-nb5="317">330</span></a>
+                        <a class="vit-carte" href="#/regles/5.5e/equipement" data-suite="equipement"><i class="vit-ico" data-ico="Armes"></i><strong>Équipement</strong><span data-nb55="181" data-nb5="237">181</span></a>
+                        <a class="vit-carte" href="#/regles/5.5e/objets-magiques" data-suite="objets-magiques"><i class="vit-ico" data-ico="Anneau"></i><strong>Objets magiques</strong><span data-nb55="258" data-nb5="240">258</span></a>
+                    </div>
                 </div>
-                <p class="vit-classe" id="vit-classe">Barbare de niveau 1</p>
-                <label class="vit-niveau" for="vit-niveau">Monte son niveau : <b id="vit-niveau-val">1</b></label>
-                <input type="range" id="vit-niveau" min="1" max="20" value="1">
-                <dl class="vit-chiffres">
-                    <div class="vit-rond"><dt>Points de vie</dt><dd id="vit-pv">15</dd></div>
-                    <div class="vit-rond"><dt>Armure</dt><dd id="vit-ca">14</dd></div>
-                    <div class="vit-rond"><dt>Attaque</dt><dd id="vit-att">+5</dd></div>
-                </dl>
-                <p class="vit-arme" id="vit-arme">Grande hache · 1d12+3 dégâts</p>
-            </div>
-
-            <div class="vit-monstre">
-                <svg id="vit-gobelin" viewBox="0 0 200 180" role="img" aria-label="Un gobelin">
-                    <path d="M62 66C40 58 22 40 14 24C34 28 52 34 68 46M138 66C160 58 178 40 186 24C166 28 148 34 132 46"/>
-                    <path d="M66 52C76 30 124 28 136 52C148 74 138 108 100 116C62 108 52 74 66 52Z"/>
-                    <path class="vit-yeux" d="M74 68L92 74M126 68L108 74M82 76L84 79M118 76L116 79"/>
-                    <path d="M97 80L93 92L103 92M78 98C92 108 110 108 124 96M86 101L89 108L93 103M109 103L113 108L116 100"/>
-                    <path d="M74 112L60 170L84 170L92 138L108 138L116 170L140 170L126 112M70 122L40 138L30 120M130 122L158 130L176 92M168 94L186 98"/>
-                </svg>
-                <p class="vit-barre-nom">Gobelin teigneux · armure <span id="vit-ca-monstre">13</span></p>
-                <div class="vit-barre"><i id="vit-barre"></i></div>
-                <p class="vit-barre-pv"><span id="vit-pv-monstre">14 / 14</span> points de vie</p>
-            </div>
-
-            <div class="vit-action">
-                <button type="button" class="vit-btn vit-btn-plein" id="vit-frapper" data-vitrine="frapper">Frapper</button>
-                <p id="vit-journal" class="vit-journal" role="status">Il te regarde. Il attend. À toi.</p>
-                <button type="button" class="vit-btn vit-victoire" data-vitrine="inscription" hidden>Créer mon propre héros</button>
             </div>
         </section>
 
-        <h2>Ce que ta fiche fait pour toi</h2>
-        <ol class="vit-sommaire">
-            <li><strong>Elle te guide</strong><span>Un assistant crée ton personnage pas à pas, avec les règles de 2014 ou de 2024.</span></li>
-            <li><strong>Elle lance les dés</strong><span>Des dés en 3D, l’avantage, le désavantage et l’historique de tes jets.</span></li>
-            <li><strong>Elle tient le compte</strong><span>Bonus, sorts, sac, effets en cours, plusieurs classes à la fois.</span></li>
-            <li><strong>Elle accepte tes inventions</strong><span>Tes sorts, tes objets et tes créations à côté des règles officielles libres.</span></li>
-            <li><strong>Elle reste à toi</strong><span>Export et import de tes fiches, impression, et ça s’ouvre même sans réseau.</span></li>
-        </ol>
-        <p class="vit-centre"><button type="button" class="vit-btn" data-vitrine="regles">Feuilleter les règles sans compte</button></p>
+        <section id="vit-des" class="vit-partie vit-lancer vit-cadre">
+            <h2>Lance un dé</h2>
+            <div class="vit-les-des" role="group" aria-label="Choisir un dé">
+                <button type="button" data-de="4" aria-label="Lancer un d4"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 8L57 52H7Z"/></svg>d4</button>
+                <button type="button" data-de="6" aria-label="Lancer un d6"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M12 14L50 11L53 50L14 53Z"/></svg>d6</button>
+                <button type="button" data-de="8" aria-label="Lancer un d8"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 5L56 32L32 59L8 32ZM8 32L56 32"/></svg>d8</button>
+                <button type="button" data-de="10" aria-label="Lancer un d10"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 5L57 28L53 40L32 59L11 40L7 28ZM32 5L20 36L32 45L44 36ZM20 36L7 28M44 36L57 28"/></svg>d10</button>
+                <button type="button" data-de="12" aria-label="Lancer un d12"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 5L52 13L60 32L52 51L32 59L12 51L4 32L12 13ZM32 17L46 27L41 44H23L18 27Z"/></svg>d12</button>
+                <button type="button" data-de="20" aria-label="Lancer un d20"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 4L57 18V46L32 60L7 46V18ZM32 16L49 44H15ZM32 4V16M7 18L32 16L57 18M7 46L15 44M57 46L49 44"/></svg>d20</button>
+                <button type="button" data-de="100" aria-label="Lancer un d100"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 5L57 28L53 40L32 59L11 40L7 28ZM32 5L20 36L32 45L44 36ZM20 36L7 28M44 36L57 28"/></svg>d100</button>
+            </div>
+            <div class="vit-reglages">
+                <label>Combien<select id="vit-nb"><option value="1" selected>1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="8">8</option><option value="10">10</option></select></label>
+                <label>Bonus<select id="vit-bonus"><option value="-5">−5</option><option value="-4">−4</option><option value="-3">−3</option><option value="-2">−2</option><option value="-1">−1</option><option value="0" selected>+0</option><option value="1">+1</option><option value="2">+2</option><option value="3">+3</option><option value="4">+4</option><option value="5">+5</option><option value="6">+6</option><option value="7">+7</option><option value="8">+8</option><option value="9">+9</option><option value="10">+10</option><option value="11">+11</option></select></label>
+                <label>Pour un d20<select id="vit-avantage"><option value="">Normal</option><option value="1">Avantage</option><option value="-1">Désavantage</option></select></label>
+            </div>
+            <div class="vit-resultat"><b id="vit-total">20</b><p id="vit-detail" role="status">Touche un dé pour le lancer.</p></div>
+            <ol id="vit-jets" class="vit-jets" aria-label="Derniers jets"></ol>
+        </section>
 
-        <h2>Sur la table, dans la poche</h2>
-        <p>Téléphone, tablette ou ordinateur : ton héros te suit avec ton compte.</p>
-        <ul class="vit-appareils">
-            <li>
-                <svg viewBox="0 0 120 90" aria-hidden="true"><path d="M44 5C56 4 68 6 78 5L81 9C80 34 82 60 80 83L76 86C66 85 54 87 45 85L42 81C43 56 41 32 42 8ZM54 11L68 10M57 79L66 79M50 24L72 23M50 34L67 34M50 44L71 43"/></svg>
-                <strong>Téléphone</strong><span>En pleine partie, d’une main.</span>
-            </li>
-            <li>
-                <svg viewBox="0 0 120 90" aria-hidden="true"><path d="M20 9C48 7 76 10 100 8L104 13C103 34 105 56 103 78L98 82C72 80 45 83 21 81L17 76C18 54 16 34 17 12ZM30 24L56 23M30 34L52 34M30 44L55 43M66 24C76 22 90 23 91 25L90 66C82 68 72 66 66 67ZM56 74L65 74"/></svg>
-                <strong>Tablette</strong><span>La fiche entière sur la table.</span>
-            </li>
-            <li>
-                <svg viewBox="0 0 120 90" aria-hidden="true"><path d="M18 8C46 6 74 9 101 7L104 11C103 28 105 46 103 61C74 63 46 60 17 62C18 44 16 26 18 8ZM4 72C40 70 80 73 116 71L109 81C76 83 44 80 11 82ZM30 22L54 21M30 32L50 32M64 21L91 22M64 31L84 31M30 48L90 47"/></svg>
-                <strong>Ordinateur</strong><span>Pour préparer son héros au calme.</span>
-            </li>
-        </ul>
+        <section id="vit-fiche" class="vit-partie">
+            <h2>Regarde la fiche avant de t’inscrire</h2><p>Voici celle de Kara, clerc de niveau 3.</p>
+            <div class="vit-onglets" role="group" aria-label="Partie de la fiche"><button type="button" data-vue="Combat" aria-pressed="true">Combat</button><button type="button" data-vue="Sorts" aria-pressed="false">Sorts</button><button type="button" data-vue="Capacites" aria-pressed="false">Capacités</button><button type="button" data-vue="Sac" aria-pressed="false">Sac</button><button type="button" data-vue="Carnet" aria-pressed="false">Carnet</button><button type="button" data-vue="Personnage" aria-pressed="false">Personnage</button><button type="button" data-vue="Imprimer" aria-pressed="false">Sur papier</button><button type="button" data-vue="mj" aria-pressed="false">Côté MJ</button></div>
+            <figure class="vit-apercu vit-cadre"><img id="vit-vue" width="1280" height="800" alt="La fiche, partie Combat" loading="lazy"><figcaption id="vit-dit">Touche une attaque : le dé roule, le bonus est déjà compté.</figcaption></figure>
+            <p class="vit-gestes"><button type="button" class="bb-btn bb-btn-plein" data-visiter="joueur">Visiter la fiche pas à pas</button><button type="button" class="bb-btn" data-visiter="mj">Visiter côté MJ</button></p>
+        </section>
+
+        <!-- Le combat d'essai : des héros d'exemple, rien n'est enregistré. -->
+        <section class="vit-partie vit-essai vit-cadre">
+            <h2>Un gobelin garde l’entrée</h2>
+            <div class="vit-adversaire"><svg id="vit-gobelin" viewBox="0 0 200 180" aria-hidden="true"><path d="M62 66C40 58 22 40 14 24C34 28 52 34 68 46M138 66C160 58 178 40 186 24C166 28 148 34 132 46"/><path d="M66 52C76 30 124 28 136 52C148 74 138 108 100 116C62 108 52 74 66 52Z"/><path class="vit-yeux" d="M74 68L92 74M126 68L108 74M82 76L84 79M118 76L116 79"/><path d="M97 80L93 92L103 92M78 98C92 108 110 108 124 96M86 101L89 108L93 103M109 103L113 108L116 100"/><path d="M74 112L60 170L84 170L92 138L108 138L116 170L140 170L126 112M70 122L40 138L30 120M130 122L158 130L176 92M168 94L186 98"/></svg><div class="vit-jauge"><i id="vit-jauge"></i></div><p id="vit-pv-gob">14 points de vie sur 14</p></div>
+            <div>
+                <p>Choisis un héros et frappe. La fiche fait le calcul.</p>
+                <div class="vit-heros" role="group" aria-label="Choisir un héros"><button type="button" data-heros="Brom" aria-pressed="true"><i class="vit-ico" data-ico="Barbare"></i>Brom</button><button type="button" data-heros="Elowen" aria-pressed="false"><i class="vit-ico" data-ico="Rôdeur"></i>Elowen</button><button type="button" data-heros="Sélène" aria-pressed="false"><i class="vit-ico" data-ico="Magicien"></i>Sélène</button></div>
+                <label class="vit-monte">Son niveau : <b id="vit-niveau-dit">1</b><input type="range" id="vit-niveau" min="1" max="20" value="1"></label>
+                <p id="vit-chiffres" class="vit-chiffres"></p>
+                <div class="vit-rang"><button type="button" class="bb-btn bb-btn-plein" id="vit-frappe">Frapper</button><p id="vit-combat" role="status">Il te regarde. À toi.</p></div>
+            </div>
+        </section>
+
+        <section class="vit-partie vit-pour">
+            <div><h2>Tu joues</h2>
+                <ul class="vit-points">
+                    <li><i class="vit-ico" data-ico="Humanoïde"></i><strong>Tu crées ton héros</strong><span>Un assistant te guide, étape par étape.</span></li>
+                    <li><i class="vit-ico" data-ico="d12"></i><strong>Tu lances les dés</strong><span>Des dés en 3D, l’avantage, et l’historique de tes jets.</span></li>
+                    <li><i class="vit-ico" data-ico="Magicien"></i><strong>Tu suis ta magie</strong><span>Sorts préparés, emplacements, concentration.</span></li>
+                    <li><i class="vit-ico" data-ico="Niveau"></i><strong>Tu montes de niveau</strong><span>Chaque choix est expliqué.</span></li>
+                </ul></div>
+            <div><h2>Tu mènes la partie</h2>
+                <ul class="vit-points">
+                    <li><i class="vit-ico" data-ico="Géant"></i><strong>Tu vois ta table</strong><span>Les fiches de tes joueurs, sans jamais les modifier.</span></li>
+                    <li><i class="vit-ico" data-ico="Dragon"></i><strong>Tu prépares tes combats</strong><span>Les monstres, leurs points de vie et l’ordre du tour.</span></li>
+                    <li><i class="vit-ico" data-ico="Rare"></i><strong>Tu distribues le butin</strong><span>Objets, argent et documents. Le joueur accepte.</span></li>
+                    <li><i class="vit-ico" data-ico="Parchemin"></i><strong>Tu fixes la prochaine séance</strong><span>Avec un rappel dans l’agenda de chacun.</span></li>
+                </ul></div>
+        </section>
+
+        <section class="vit-partie">
+            <h2>Avec ou sans compte</h2>
+            <div class="vit-livre">
+                <div class="vit-feuille vit-gauche"><h3>Sans compte</h3>
+                    <ul><li>Lire et chercher dans toutes les règles</li><li>Consulter les monstres, l’équipement et les objets magiques</li><li>Lancer les dés</li><li>Imprimer une fiche vierge</li><li>Visiter la fiche d’exemple</li></ul>
+                    <button type="button" class="bb-lien" data-vitrine="vierge">Imprimer une fiche vierge</button></div>
+                <div class="vit-feuille vit-droite"><h3>Avec un compte</h3>
+                    <ul><li>Créer tes personnages et les faire monter de niveau</li><li>Les retrouver sur ton téléphone et ton ordinateur</li><li>Rejoindre la table de ton MJ, ou ouvrir la tienne</li><li>Garder tes classes, tes sorts et tes objets</li><li>Partager ta fiche et tes créations</li></ul>
+                    <button type="button" class="bb-btn bb-btn-plein" data-vitrine="inscription">Créer mon compte</button></div>
+            </div>
+        </section>
+
+        <section class="vit-partie">
+            <h2>Sur la table, dans la poche</h2><p>Le site s’installe comme une appli, et s’ouvre même sans réseau.</p>
+            <ul class="vit-appareils">
+                <li><svg viewBox="0 0 120 90" aria-hidden="true"><path d="M44 5C56 4 68 6 78 5L81 9C80 34 82 60 80 83L76 86C66 85 54 87 45 85L42 81C43 56 41 32 42 8ZM54 11L68 10M57 79L66 79M50 24L72 23M50 34L67 34M50 44L71 43"/></svg><strong>Téléphone</strong><span>En pleine partie, d’une main.</span></li>
+                <li><svg viewBox="0 0 120 90" aria-hidden="true"><path d="M20 9C48 7 76 10 100 8L104 13C103 34 105 56 103 78L98 82C72 80 45 83 21 81L17 76C18 54 16 34 17 12ZM30 24L56 23M30 34L52 34M30 44L55 43M66 24C76 22 90 23 91 25L90 66C82 68 72 66 66 67ZM56 74L65 74"/></svg><strong>Tablette</strong><span>La fiche entière sur la table.</span></li>
+                <li><svg viewBox="0 0 120 90" aria-hidden="true"><path d="M18 8C46 6 74 9 101 7L104 11C103 28 105 46 103 61C74 63 46 60 17 62C18 44 16 26 18 8ZM4 72C40 70 80 73 116 71L109 81C76 83 44 80 11 82ZM30 22L54 21M30 32L50 32M64 21L91 22M64 31L84 31M30 48L90 47"/></svg><strong>Ordinateur</strong><span>Pour préparer son héros au calme.</span></li>
+            </ul>
+        </section>
+
+        <section id="vit-questions" class="vit-partie">
+            <h2>Questions</h2>
+            <details><summary>C’est vraiment gratuit ?</summary><p>Oui. Il n’y a ni publicité, ni option payante.</p></details>
+            <details><summary>Quelles règles sont sur le site ?</summary><p>Les règles libres de D&amp;D, en français, en 5e (2014) et en 5.5e (2024) : le combat, la magie, l’exploration, les monstres, l’équipement et les objets magiques.</p></details>
+            <details><summary>Et les classes, les races, les historiques et les sorts ?</summary><p>Le site ne les fournit pas. Avec un compte, tu les crées, tu colles leur texte, ou tu importes le pack d’un ami. Ils restent dans « Mon contenu » pour tous tes personnages.</p></details>
+            <details><summary>Mon MJ m’a envoyé un lien. Que faire ?</summary><p>Ouvre-le, puis crée ton compte ou connecte-toi. L’invitation t’attend, et tu choisis le personnage qui vient à la table.</p></details>
+            <details><summary>Ça marche sans internet ?</summary><p>Oui, une fois le site ouvert sur ton appareil. Tes changements s’envoient au retour du réseau.</p></details>
+            <details><summary>Je joue avec de vrais dés, c’est possible ?</summary><p>Oui. La fiche te donne tes bonus, et tu notes seulement le résultat.</p></details>
+        </section>
 
         <footer class="vit-pied">
-            <p class="vit-pied-appel">La table t’attend.</p>
-            <button type="button" class="vit-btn vit-btn-plein" data-vitrine="inscription">Créer mon compte</button>
-            <p class="vit-gratuit">Gratuit, sans publicité, sans carte bancaire.</p>
-            <p class="vit-marques">Bones &amp; Blades n’est ni édité, ni approuvé par Wizards of the Coast. Dungeons &amp; Dragons et D&amp;D sont des marques de Wizards of the Coast LLC.</p>
+            <h2>La table t’attend.</h2>
+            <button type="button" class="bb-btn bb-btn-plein vit-grand" data-vitrine="inscription">Créer mon compte</button>
+            <nav aria-label="Bas de page"><a href="#/regles/5.5e" data-suite="">Les règles</a><button type="button" class="bb-lien" data-visiter="joueur">La visite</button><a href="https://docs.google.com/forms/d/e/1FAIpQLScKsEG3seN5LVcDjY6sXLmCRRcl1D8KNGYyePf0hPca8AwrmQ/viewform" target="_blank" rel="noopener">Nous écrire</a></nav>
+            <p class="vit-pale vit-marques">Bones &amp; Blades n’est ni édité, ni approuvé par Wizards of the Coast. Dungeons &amp; Dragons et D&amp;D sont des marques de Wizards of the Coast LLC.</p>
         </footer>
     </div>
 </div>
@@ -598,6 +689,7 @@
 
             <section id="mn-aide" class="mn-rubrique" hidden>
                 <h2>Aide et infos</h2>
+                <div id="menu-aide"></div>
                 <h3>Informations légales</h3>
                 <button type="button" class="mn-ligne mn-action" data-legal-open="mentions"><span>Qui fait ce site</span></button>
                 <button type="button" class="mn-ligne mn-action" data-legal-open="confidentialite"><span>Ce que deviennent tes données</span></button>

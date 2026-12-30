@@ -354,11 +354,12 @@
         document.head.appendChild(s);
     }
 
-    /** La fenêtre de choix, puis l'impression. Rend null si on renonce. */
-    async function demander() {
+    /** La fenêtre de choix, puis l'impression. Rend null si on renonce.
+     *  `plus.vierge` : sans personnage (accueil public), seulement la fiche vierge, dans `plus.edition`. */
+    async function demander(plus = {}) {
         poserStyle();
         const css = await chargerStyle();
-        const depart = reglagesRetenus(), edition = editionDuPerso(), utiles = feuillesUtiles(collect());
+        const depart = reglagesRetenus(), edition = plus.edition || editionDuPerso(), utiles = feuillesUtiles(collect());
         let form = null, feuillesPerso = depart.feuilles, feuillesVierges = [];
         const radio = (nom, valeur, titre, detail, actif) => `<label><input type="radio" name="${nom}" value="${valeur}"${valeur === actif ? ' checked' : ''}><span>${titre}${detail ? `<small>${detail}</small>` : ''}</span></label>`;
         const lire = () => {
@@ -367,13 +368,13 @@
                 feuilles: v('imp-contenu') === 'vierge' ? feuillesVierges : feuillesPerso };
         };
         const choix = await window.Dialogue.fenetre({
-            titre: 'Imprimer la fiche', confirmer: 'Imprimer', annuler: 'Annuler', annule: null,
+            titre: plus.vierge ? 'Imprimer une fiche vierge' : 'Imprimer la fiche', confirmer: 'Imprimer', annuler: 'Annuler', annule: null,
             corps(boite) {
                 boite.classList.add('imp');
                 form = document.createElement('div');
                 form.className = 'imp-grille';
                 form.innerHTML = `<div class="imp-choix">
-                    <fieldset><legend>La fiche</legend>${radio('imp-contenu', 'remplie', 'Remplie avec ce personnage', '', 'remplie')}${radio('imp-contenu', 'vierge', 'Vierge, à remplir à la main', '', 'remplie')}</fieldset>
+                    <fieldset${plus.vierge ? ' hidden' : ''}><legend>La fiche</legend>${radio('imp-contenu', 'remplie', 'Remplie avec ce personnage', '', plus.vierge ? 'vierge' : 'remplie')}${radio('imp-contenu', 'vierge', 'Vierge, à remplir à la main', '', plus.vierge ? 'vierge' : 'remplie')}</fieldset>
                     <fieldset data-pour="vierge"><legend>Règles</legend>${radio('imp-edition', '5e', '5e', '', edition)}${radio('imp-edition', '5.5e', '5.5e', '', edition)}</fieldset>
                     <fieldset data-pour="remplie"><legend>Écriture</legend>${radio('imp-ecriture', 'manuscrit', 'À la main', '', depart.ecriture)}${radio('imp-ecriture', 'imprime', 'Imprimée', '', depart.ecriture)}</fieldset>
                     <fieldset data-pour="remplie"><legend>Ce qui change en jouant</legend>${radio('imp-jeu', 'crayon', 'Laissé vide', 'PV actuels et ronds à remplir au crayon', depart.jeu)}${radio('imp-jeu', 'actuel', 'Comme maintenant', 'PV et ronds dans leur état actuel', depart.jeu)}</fieldset>

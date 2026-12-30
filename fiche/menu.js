@@ -43,7 +43,7 @@
         des: () => action('data-mes-des="1"', 'Choisir mes dés', 'Leur matière, leur couleur, leur qualité'),
         imprimer: () => window.MenuImprimer.html(M.coteMJ ? '' : F.id),
         sauvegardes: () => window.MenuImprimer.html(F.id, 'sauvegardes') + '<h3>En ajouter un</h3>' + action('data-c="importer"', 'Importer un personnage'),
-        aide: () => '<h3>Informations légales</h3>' + action('data-legal-open="mentions"', 'Qui fait ce site') + action('data-legal-open="confidentialite"', 'Ce que deviennent tes données') + action('data-legal-open="cgu"', 'Conditions d’utilisation'),
+        aide: () => '<div class="menu-aide"></div><h3>Informations légales</h3>' + action('data-legal-open="mentions"', 'Qui fait ce site') + action('data-legal-open="confidentialite"', 'Ce que deviennent tes données') + action('data-legal-open="cgu"', 'Conditions d’utilisation'),
         compte: () => M.ligne.connecte() ? `<div class="mn-ligne">${ligne('Connecté avec', esc(M.ligne.adresse()))}</div>${action('data-mon-compte="donnees"', 'Télécharger mes données', 'Tout ce que le site garde sur toi, dans un fichier')}<div class="mn-boutons"><button type="button" class="bb-btn" data-mon-compte="deconnecter">Se déconnecter</button><button type="button" class="bb-lien danger" data-mon-compte="supprimer">Supprimer mon compte</button></div>`
             : '<p>Tu n’es pas connecté : tes personnages restent sur cet appareil.</p>' + action('data-h="accueil"', 'Me connecter', 'À l’accueil')
     };
@@ -55,7 +55,9 @@
     const boite = document.createElement('dialog'); boite.id = 'menu-fiche'; boite.className = 'mn bb'; boite.setAttribute('aria-label', 'Options'); document.body.append(boite);
     let ici = 'perso';
     const titre = () => ici === 'perso' ? esc(M.coteMJ ? M.tableMJ() : M.P.nom) : TITRES[ici];
-    const remplir = () => { boite.querySelector('.mn-page').innerHTML = `<section class="mn-rubrique"><h2>${titre()}</h2>${RUBRIQUES[ici]()}</section>`; };
+    const remplir = () => { boite.querySelector('.mn-page').innerHTML = `<section class="mn-rubrique"><h2>${titre()}</h2>${RUBRIQUES[ici]()}</section>`; if (ici === 'aide') remplirAide(); };
+    /** Les visites et la recherche (../aide.js) ; à la fin d'une visite, le menu se rouvre ici. */
+    const remplirAide = () => M.chargerVisite().then(() => { const b = boite.querySelector('.menu-aide'); if (b) window.Aide.remplir(b, { fermer: () => boite.close(), rouvrir: () => { M.ouvrirMenu(); montrer('aide', true); }, role: M.coteMJ ? 'mj' : 'joueur' }); }).catch(() => {});
     function montrer(nom, entrer) {
         ici = nom; boite.dataset.vue = entrer ? 'rubrique' : 'liste'; remplir(); boite.querySelector('.mn-page').scrollTop = 0;
         boite.querySelectorAll('[data-rubrique]').forEach(b => { const on = b.dataset.rubrique === nom; b.classList.toggle('is-on', on); if (on) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });

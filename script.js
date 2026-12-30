@@ -354,10 +354,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const btnCreateChar = document.getElementById('btn-create-char');
     if(btnCreateChar) {
         btnCreateChar.addEventListener('click', async () => {
-            const inputName = document.getElementById('new-char-name');
-            // Le nom n'est plus obligatoire : à vide, on crée avec un nom par défaut
-            // (l'assistant de création, lancé juste après, permet de le renommer).
-            const name = (inputName ? inputName.value.trim() : '') || 'Nouveau personnage';
+            const name = 'Nouveau personnage';   // l'assistant de création, lancé juste après, permet de le renommer
             let newId, newChar;
             if(window.SupaAuth?.currentUser) {
                 newChar = await window.SupaAuth.createCharacter(name);
@@ -379,6 +376,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
                 newId = newChar.id; charactersList.push({ id: newId, name: name, level: 1, class: '' }); DB.set('dnd-character-list', JSON.stringify(charactersList)); } else { newId = 'char_' + Date.now(); charactersList.push({ id: newId, name: name, level: 1, class: '' }); DB.set('dnd-character-list', JSON.stringify(charactersList)); }
             DB.set(`${newId}_dnd-sheet-char-name`, name); DB.set('dnd-active-char', newId);
+            if (charactersList.length === 1 && !localStorage.getItem('bb-visite')) localStorage.setItem('bb-visite', 'a-faire');   // le tout premier : la visite guidée s'ouvre sur sa fiche (fiche/premiere-visite.js)
             DB.set('dnd-pj-wizard-pending', '1');   // fiche neuve → l'assistant de création se lance après le reload (pj-tutorial.js)
             rechargerApresEnvoi();
         });

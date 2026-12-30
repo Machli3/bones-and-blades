@@ -1,0 +1,29 @@
+/* La visite guidée (visite.js) et la liste de l'aide (aide.js). Mêmes couleurs que le reste : style-modele.css. */
+
+/* La fenêtre couvre tout l'écran sans rien cacher : seul le trou reste éclairé. */
+#visite { position: fixed; inset: 0; width: 100%; max-width: none; height: 100%; max-height: none; margin: 0; padding: 0; border: 0; overflow: hidden; background: none; color: var(--encre); }
+#visite::backdrop { background: none; }
+#visite.en-photo { background: var(--fond); }
+.vis-photo { display: none; position: absolute; left: 0; top: 0; width: 1280px; height: 800px; background: 0 0 / 1280px 800px no-repeat; transform-origin: 0 0; transition: transform .45s ease; }
+.en-photo .vis-photo { display: block; }
+.vis-trou { position: absolute; border-radius: 14px; box-shadow: 0 0 0 3000px rgba(15,9,5,.68); transition: all .45s ease; }
+.vis-trou::after { content: ''; position: absolute; inset: -7px; background: #e9bd6c; -webkit-mask: var(--dessin-cadre) center / 100% 100%; mask: var(--dessin-cadre) center / 100% 100%; }
+.vis-note { position: absolute; box-sizing: border-box; width: min(23rem, calc(100% - 1.6rem)); padding: 1.1rem 1.2rem; background: var(--fond); border: 2px solid transparent; border-image: var(--t-doux) 15 / 15px / 4px round; border-radius: 9px; transition: left .45s ease, top .45s ease; }
+#visite .vis-note h2 { margin: 0; padding: 0; border: 0; background: none; font: 400 1.5rem/1.2 var(--bb-capitales); color: var(--or); text-align: left; text-transform: none; text-shadow: none; letter-spacing: 0; }
+#visite .vis-note h2::before, #visite .vis-note h2::after { content: none; }
+#visite .vis-note h2:focus, #visite .vis-note h2:focus-visible { outline: none !important; box-shadow: none; }
+.vis-note p { margin: .35rem 0 .7rem; font-size: 1.12rem; }
+.vis-note footer { display: flex; align-items: center; justify-content: space-between; gap: .6rem; }
+.vis-note small { font-size: 1rem; opacity: .85; }
+
+/* La liste, dans le menu */
+.bb .aide-cherche { box-sizing: border-box; width: 100%; margin: .5rem 0 0; font-size: 1.15rem; }
+.aide-liste h3 { margin: 1.3rem 0 .2rem; }
+.bb .aide-ligne { display: grid; grid-template-columns: 2.4rem 1fr auto; align-items: center; gap: 0 .9rem; box-sizing: border-box; width: 100%; min-height: 3.4rem; margin: 0; padding: .45rem .2rem; background: none; border-radius: 0; box-shadow: none; color: inherit; font: 1.05rem/1.25 var(--bb-texte); text-align: left; text-transform: none; letter-spacing: 0; cursor: pointer;
+    border: 0 solid transparent; border-bottom-width: 5px; border-image: var(--coup) 0 0 16 0 / 0 0 5px 0 stretch; }
+.aide-ligne .ico { width: 2.3rem; height: 2.3rem; color: var(--or); }
+.bb .aide-ligne strong { display: block; font: 400 1.2rem var(--bb-capitales); color: var(--encre); }
+.bb .aide-ligne:hover strong { color: var(--or); }
+.aide-ligne em { color: var(--reussite); }
+
+@media (prefers-reduced-motion: reduce) { .vis-photo, .vis-trou, .vis-note { transition: none; } }

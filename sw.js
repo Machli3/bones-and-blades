@@ -19,7 +19,7 @@
 // `srd-data-v3` appartient à srd-data.js (les règles hors connexion) : on n'y
 // touche jamais, ni pour écrire ni pour purger.
 // =====================================================
-const VERSION = 'v57';
+const VERSION = 'v58';
 const CACHE = 'dnd-companion-' + VERSION;
 const DELAI_RESEAU = 2500;
 // Le seul fichier d'ailleurs qu'on garde : sans lui, un joueur connecté ne retrouve pas ses personnages hors ligne.
@@ -37,7 +37,7 @@ const ESSENTIEL = [
     './dons.js', './capacites-auto.js', './liens-textes.js', './adresses.js', './equipement-depart.js', './srd-data.js', './contenu-compte.js', './edition.js', './srd-autocomplete.js', './calcul.js', './glisser-liste.js', './accueil-liste.js', './script.js',
     './armor.js', './dessins.js', './dessins-heros.js', './qr.js', './partage.js', './recherche.js', './raccourcis.js', './menu-imprimer.js', './menu.js', './installer.js', './cosmetics.js', 
     './multiclasse.js', './niveau/plan.js', './niveau/sorts.js', './niveau/pages.js', './niveau/appliquer.js', './niveau/ecran.js',
-    './confort.js', './seance.js', './vitrine.js',
+    './confort.js', './seance.js', './vitrine.js', './visites.js', './visite.js', './aide.js', './style-visite.css', './fiche/premiere-visite.js',
     // À la demande (LOT 10)
     './fiche-dessin.js', './print-sheet.js', './foundry-export.js', './sheet-io.js', './homebrew.js', './contenu-adresses.js', './sous-contenu.js', './contenu-soin.js', './choix-dessin.js', './contenu-ecrans.js', './coller-texte.js', './coller-contenu.js', './packs.js', './createur-objet.js', './regles-livre.js', './regles-rayons.js', './rules-page.js',
     './classes-connues.js', './assistant-objets.js', './pj-tutorial.js', './legal.js',

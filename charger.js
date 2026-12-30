@@ -37,6 +37,7 @@
         'cartes-sorts': { js: ['cartes-ecoles.js', 'cartes-sorts.js'], apres: ['impression'] },
         legal: { js: ['legal.js'], css: ['style-legal.css'] },
         vitrine: { js: ['vitrine.js'] },
+        visite: { js: ['visites.js', 'visite.js', 'aide.js'], css: ['style-visite.css'] },
         imprimer: { css: ['style-imprimer.css'] },
         classes: { js: ['classes-connues.js'] },
         assistant: { js: ['assistant-objets.js', 'pj-tutorial.js'], css: ['style-assistant.css'] }
