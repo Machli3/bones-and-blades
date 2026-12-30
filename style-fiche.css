@@ -17,10 +17,10 @@ svg .pale { fill: var(--gris); }
 
 /* Ce que le joueur écrit */
 .champ { position: absolute; display: flex; align-items: flex-end; overflow: hidden; color: var(--main); font-family: 'Caveat', 'Segoe Print', cursive; font-weight: 500; line-height: 1; white-space: nowrap; }
-.champ.milieu { justify-content: center; align-items: center; text-align: center; }
+svg .ecrit { fill: var(--main); font-family: 'Caveat', 'Segoe Print', cursive; font-weight: 500; }
 .champ.lignes { display: block; white-space: pre-line; overflow-wrap: anywhere; }
 .imprime { --main: #231b14; }
-.imprime .champ { color: var(--encre); font-family: var(--texte); }
+.imprime .champ { color: var(--encre); font-family: var(--texte); } .imprime svg .ecrit { font-family: var(--texte); font-weight: 400; }
 
 
 /* Les feuilles en plus : un seul long texte sur deux colonnes ; chaque page en montre un morceau. */

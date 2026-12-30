@@ -69,10 +69,30 @@
         rond(x, y, r, .28);
         if (C[k]) svg.push(`<ellipse cx="${n(x)}" cy="${n(y)}" rx="${n(r * .68)}" ry="${n(r * .6)}" fill="var(--main)" transform="rotate(-20 ${n(x)} ${n(y)})"/>`);
     }
+    /** L'encre d'un texte écrit par le joueur, mesurée sur le vrai tracé, pour une taille de 1. */
+    function encre(s) {
+        const c = mesureur(); c.font = manuscrit ? '500 100px Caveat, "Segoe Print", cursive' : '100px Chiffres, "IM Fell English", Georgia, serif';
+        const m = c.measureText(s); return { g: -m.actualBoundingBoxLeft / 100, d: m.actualBoundingBoxRight / 100, haut: m.actualBoundingBoxAscent / 100, bas: m.actualBoundingBoxDescent / 100 };
+    }
+    const taille = (t) => t * (manuscrit ? 1 : .74);
+    /** Pose un texte au milieu d'une case : c'est l'encre qu'on centre, pas la place que la police réserve autour. */
+    function centrer(s, cx, cy, w, t) {
+        if (!s) return;
+        const e = encre(s), v = /^[+−-]?\d+$/.test(s) ? e : encre('0');          // avec des lettres, on s'aligne sur les chiffres : un « g » ne remonte pas le mot
+        t = Math.min(taille(t), (w - .6) / (e.d - e.g));
+        svg.push(`<text x="${n(cx - t * (e.g + e.d) / 2)}" y="${n(cy + t * (v.haut - v.bas) / 2)}" font-size="${n(t)}" class="ecrit">${esc(s)}</text>`);
+    }
+    /** Un nom dans une largeur donnée : on écrit un peu plus petit, puis on coupe. */
+    function nomCourt(s, x, y, w, t = 4.9) {
+        const large = (u) => encre(u).d; let e = Math.min(1, w / (taille(t) * large(s)));
+        if (e < .72) { e = .72; while (s && taille(t) * e * large(s + '…') > w) s = s.slice(0, -1).trimEnd(); s += '…'; }
+        F._cap = s; champ('_cap', x, y, w + 1.5, 5.6, +(t * e).toFixed(2));
+    }
     /** Ce que le joueur écrit. m : centré ; l : plusieurs lignes (pas en mm). */
     const SUITES = { appearance: 'histoire', backstory: 'histoire', personality: 'histoire', ideals: 'histoire', bonds: 'histoire', flaws: 'histoire', equipment: 'equipement', traits: 'capacites', feats: 'capacites' };
     function champ(k, x, y, w, h, t, m = '', pas = 0) {
         if (F[k] === undefined || F[k] === '') return;
+        if (m === 'milieu') { centrer(String(F[k]).trim(), x + w / 2, y + h / 2, w, t); return; }
         html.push(`<div class="champ ${m}" data-k="${k}" data-t="${t}" data-suite="${ou[SUITES[k]] || ''}" data-liste="${/^(equipment|traits|feats)$/.test(k) ? 1 : ''}" style="left:${n(x)}mm;top:${n(y)}mm;width:${n(w)}mm;height:${n(h)}mm;font-size:${t}mm${pas ? ';line-height:' + pas + 'mm' : ''}">${esc(F[k])}</div>`);
     }
     function lignes(k, x, y, w, h, pas = 5.6) {
@@ -81,21 +101,27 @@
         svg.push('</g>');
         champ(k, x + .5, y + .5, w - 1, h, 4.9, 'lignes', pas);
     }
-    /** Les capacités : le nom, puis un rond par utilisation et le repos qui les rend. */
-    function listeCapacites(x, y, w, max) {
-        const parCol = Math.max(max, 1), place = parCol * 2, trop = capacites.length > place;
-        for (let i = 0; i < place; i++) {
-            const c = Math.floor(i / parCol), x0 = x + c * (w + 5), y0 = y + (i % parCol + 1) * 5.6, cap = capacites[i];
-            reglure(x0, x0 + w, y0);
-            if (!cap) continue;
-            if (trop && i === place - 1) { F._reste = `et ${capacites.length - i} autres${ou.capacites ? ', page ' + ou.capacites : ''}`; champ('_reste', x0 + .5, y0 - 5.4, w, 5.6, 4.9); break; }
-            F._cap = cap.nom;
-            if (!cap.max) { champ('_cap', x0 + .5, y0 - 5.4, w - 1, 5.6, 4.9); continue; }
-            const fin = x0 + w; mot(fin, y0 - 1, cap.repos, 2.6, 'pale', 'end');
-            const bord = fin - 9.5;                                   // les ronds s'alignent tous sur ce bord
-            if (cap.max > 6) { reglure(bord - 14, bord - 7.6, y0 - .7); mot(bord, y0 - 1, 'sur ' + cap.max, 3, '', 'end'); champ('_cap', x0 + .5, y0 - 5.4, w - 25, 5.6, 4.9); continue; }
+    /** Les capacités : le nom, puis un rond par utilisation et le repos qui les rend.
+     *  Un nom trop long pour tenir à côté de ses ronds les envoie sur la ligne d'en dessous, tant qu'il reste des lignes. */
+    function listeCapacites(x, y, w, parCol) {
+        const place = parCol * 2, coin = (i) => [x + Math.floor(i / parCol) * (w + 5), y + (i % parCol + 1) * 5.6];
+        for (let i = 0; i < place; i++) { const [x0, y0] = coin(i); reglure(x0, x0 + w, y0); }
+        const usages = (cap, x0, y0) => {
+            const bord = x0 + w - 9.5;                                // les ronds s'alignent tous sur ce bord
+            mot(x0 + w, y0 - 1, cap.repos, 2.6, 'pale', 'end');
+            if (cap.max > 6) { reglure(bord - 14, bord - 7.6, y0 - .7); mot(bord, y0 - 1, 'sur ' + cap.max, 3, '', 'end'); return; }
             for (let j = 0; j < cap.max; j++) { C._use = j < cap.pris; pastille(bord - 1.4 - (cap.max - 1 - j) * 3.4, y0 - 2, 1.3, '_use'); }
-            champ('_cap', x0 + .5, y0 - 5.4, w - 11 - cap.max * 3.4, 5.6, 4.9);
+        };
+        let i = 0, libres = place - capacites.length;                 // les lignes qu'on peut se permettre en plus
+        for (let c = 0; c < capacites.length; c++) {
+            const cap = capacites[c], [x0, y0] = coin(i);
+            if (i === place - 1 && c < capacites.length - 1) { nomCourt(`et ${capacites.length - c} autres${ou.capacites ? ', page ' + ou.capacites : ''}`, x0 + .5, y0 - 5.4, w - 2); return; }
+            const reste = !cap.max ? w - 2 : cap.max > 6 ? w - 26 : w - 11.8 - cap.max * 3.4;
+            const deux = cap.max && libres > 0 && i % parCol < parCol - 1 && taille(4.9) * encre(cap.nom).d * .88 > reste;           // à peine trop long : on écrit juste un peu plus petit
+            nomCourt(cap.nom, x0 + .5, y0 - 5.4, deux ? w - 2 : reste);
+            if (deux) { i++; libres--; }
+            if (cap.max) usages(cap, ...coin(i));
+            i++;
         }
     }
     const etiquette = (x1, x2, y, s) => { reglure(x1, x2, y); mot(x1, y + 2.6, s, 2.5, 'pale', 'start'); };
@@ -173,7 +199,7 @@
         poly(hex, .55); poly(tri, .34);
         [[0, 0], [1, 0], [5, 0], [1, 1], [2, 1], [3, 1], [3, 2], [4, 2], [5, 2]].forEach(([a, b]) => ligne(hex[a][0], hex[a][1], tri[b][0], tri[b][1], .24));
         let ha = ''; for (let i = 0; i < 9; i++) ha += `M${n(X + 11.8 - i * .1)} ${n(Y - 5 + i * 1.25)}l${n(-1.2 - i * .1)} ${n(1 + alea() * .3)}`; for (let i = 0; i < 12; i++) ha += `M${n(X + 1 + i * .75)} ${n(Y + 13.6 - i * .45)}l-.7 ${n(-1.2 - alea() * .5)}`; trait(ha, .15);
-        champ('level', X - 6, Y - 5.5, 12, 11.5, 9.5, 'milieu'); mot(X, 9.6 - 2.4, 'Niveau', 3.4, 'sc');
+        champ('level', X - 5, Y - 4.8, 10, 11.5, 9.5, 'milieu'); mot(X, 9.6 - 2.4, 'Niveau', 3.4, 'sc');
         reglure(X - 9, X + 9, 43.4); mot(X - 9, 42.8, 'PX', 2.5, 'pale', 'start'); champ('xp', X - 5, 38.4, 14, 5.4, 4.8, 'milieu');
         // La classe d'armure, dans un bouclier
         const S = 131.5, bouclier = (d) => `M${n(S)} ${n(9 + d)}C${n(S - 4)} ${n(11 + d)} ${n(S - 8)} ${n(11.4 + d)} ${n(S - 11.5 + d)} ${n(10.8 + d)}C${n(S - 12.3 + d)} ${n(24)} ${n(S - 9.5 + d)} ${n(32)} ${n(S)} ${n(38 - d * 1.2)}C${n(S + 9.5 - d)} ${n(32)} ${n(S + 12.3 - d)} ${n(24)} ${n(S + 11.5 - d)} ${n(10.8 + d)}C${n(S + 8)} ${n(11.4 + d)} ${n(S + 4)} ${n(11 + d)} ${n(S)} ${n(9 + d)}Z`;
@@ -249,7 +275,7 @@
         mot(170.5, 238.2, 'Objets harmonisés', 3.3, 'sc');
         [1, 2, 3].forEach(i => { const y = 238.4 + i * 5.6; pastille(144, y - 1.6, 1.35, 'attunChk' + i); reglure(147, 198.5, y); champ('attun' + i, 147.5, y - 5.6, 50, 5.8, 4.9); });
         cadre(139, 263, 63, 26, 'Pièces');
-        [['cp', 'PC'], ['sp', 'PA'], ['ep', 'PE'], ['gp', 'PO'], ['pp', 'PP']].forEach(([k, s], i) => { const x = 147 + i * 11.75; rond(x, 275, 5.1, .42); rond(x, 275, 4.4, .15); champ(k, x - 4.2, 271, 8.4, 8, 5.4, 'milieu'); mot(x, 284.4, s, 3, 'sc'); });
+        [['cp', 'PC'], ['sp', 'PA'], ['ep', 'PE'], ['gp', 'PO'], ['pp', 'PP']].forEach(([k, s], i) => { const x = 147 + i * 11.75; rond(x, 275, 5.1, .42); rond(x, 275, 4.4, .15); champ(k, x - 3.8, 271, 7.6, 8, 5.4, 'milieu'); mot(x, 284.4, s, 3, 'sc'); });
     }
 
     // ---------- Les feuilles en plus ----------
@@ -312,17 +338,6 @@
         if (num === total && mention) svg.push(`<text transform="translate(205.3 285) rotate(-90)" font-size="1.75" class="pale">${esc(mention)}</text>`);
         return `<section class="page"><svg viewBox="0 0 210 297" aria-hidden="true">${svg.join('')}</svg>${html.join('')}</section>`;
     }
-    /** L'écriture penchée a son encre décalée dans sa case : on mesure le vrai tracé et on le ramène au centre. */
-    let regle = null;
-    function recentrer(e) {
-        const mot = e.textContent.trim(); if (!mot) return;
-        const s = doc.defaultView.getComputedStyle(e), c = regle = regle || document.createElement('canvas').getContext('2d'), z = 100;
-        const x = c.canvas.ownerDocument === doc ? c : (regle = doc.createElement('canvas').getContext('2d'));
-        x.font = `${s.fontWeight} ${z}px ${s.fontFamily}`; const m = x.measureText(mot);
-        const dx = m.width / 2 - (m.actualBoundingBoxRight - m.actualBoundingBoxLeft) / 2;
-        const dy = (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2 - (m.fontBoundingBoxAscent - m.fontBoundingBoxDescent) / 2;
-        e.style.overflow = 'visible'; e.style.transform = `translate(${n(dx / z * parseFloat(e.style.fontSize))}mm, ${n(dy / z * parseFloat(e.style.fontSize))}mm)`;
-    }
     /** Un texte trop long : avec sa feuille en plus, il garde sa taille, est coupé et y renvoie.
      *  Sans feuille, les lignes s'effacent et tout s'écrit plus petit. */
     function tenir(e) {
@@ -335,7 +350,6 @@
             const g = e.parentNode.querySelector(`[data-regles="${e.dataset.k}"]`); if (g) g.remove();
         }
         while (t > mini && deborde()) { t -= .2; e.style.fontSize = t + 'mm'; }
-        if (e.classList.contains('milieu')) recentrer(e);
         if (!suite || !deborde()) return;
         const texte = e.textContent, liste = e.dataset.liste === '1';
         const morceaux = texte.split(liste ? '\n' : /(?<=\s)/);

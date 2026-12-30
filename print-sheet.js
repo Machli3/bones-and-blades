@@ -303,7 +303,7 @@
         lien.rel = 'stylesheet'; lien.href = POLICES;
         const pose = new Promise(ok => { lien.onload = ok; lien.onerror = ok; });
         doc.head.appendChild(lien);
-        const chargees = pose.then(() => Promise.all(['500 20px Caveat', '700 20px Caveat', '20px "IM Fell English"', 'italic 20px "IM Fell English"', '20px "IM Fell English SC"'].map(f => doc.fonts.load(f)))).catch(() => {});
+        const chargees = pose.then(() => Promise.all(['500 20px Caveat', '700 20px Caveat', '20px "IM Fell English"', 'italic 20px "IM Fell English"', '20px "IM Fell English SC"', '20px Chiffres'].map(f => doc.fonts.load(f, 'A0').catch(() => {})))).catch(() => {});
         await Promise.race([chargees, new Promise(ok => setTimeout(ok, 5000))]);
     }
     function dessinerDans(doc, r) {
