@@ -2,7 +2,7 @@
   "id": "bones-and-blades",
   "title": "Bones & Blades",
   "description": "Met à jour un personnage de Foundry à partir de sa fiche Bones & Blades, sans toucher à son jeton, à son portrait ni à ce que tu as ajouté dans Foundry.",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "authors": [{ "name": "Bones & Blades", "url": "https://bones-and-blades.fr" }],
   "url": "https://bones-and-blades.fr",
   "manifest": "https://bones-and-blades.fr/foundry/module.json",

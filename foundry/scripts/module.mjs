@@ -14,7 +14,7 @@ async function demanderFichier(acteur) {
         <select name="cible"><option value="">Le retrouver par son nom</option>${miens.map(a => `<option value="${esc(a.id)}">${esc(a.name)}</option>`).join('')}${peutCreer ? '<option value="neuf">Créer un nouveau personnage</option>' : ''}</select></label>`;
     return DialogV2.wait({
         window: { title: acteur ? `Mettre à jour ${acteur.name}` : 'Bones & Blades', icon: 'fa-solid fa-book-skull' }, position: { width: 460 }, rejectClose: false,
-        content: `<div class="bnb"><p>Sur le site : menu de la fiche, <b>Exporter ce personnage</b>, puis <b>Personnage pour Foundry VTT</b>. Choisis ici le fichier obtenu.</p>
+        content: `<div class="bnb"><p>Sur le site : menu <b>Sauvegardes</b>, <b>Exporter sa fiche</b>, puis <b>Personnage pour Foundry VTT</b>. Choisis ici le fichier obtenu.</p>
             <label class="bnb-champ">Fichier <input type="file" name="fichier" accept=".json,application/json"></label>${choix}
             <p class="bnb-note">Rien ne change avant que tu aies vu la liste.</p></div>`,
         buttons: [
