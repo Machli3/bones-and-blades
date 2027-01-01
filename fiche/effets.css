@@ -26,4 +26,11 @@
 
 /* --- Un état arrive : sa frise part du bandeau --- */
 .frise { transform-origin: 50% 0; }
+
+/* --- À zéro point de vie : le bord de l'écran s'assombrit, le milieu reste lisible --- */
+.voile-mort { position: fixed; inset: 0; z-index: 24; pointer-events: none; opacity: .5; background: radial-gradient(ellipse at 50% 45%, transparent 52%, rgba(34, 8, 5, .5) 82%, rgba(18, 4, 3, .92)); transition: opacity .7s; }
+.voile-mort.fin { opacity: .95; } .voile-mort.part { opacity: 0; }
+.voile-mort.tombe { animation: coeur-lent 2.6s ease-in-out; } @keyframes coeur-lent { 0% { opacity: 0; transform: scale(1.5); } 18% { opacity: 1; transform: scale(1.05); } 34% { opacity: .35; transform: scale(1.18); } 52% { opacity: 1; transform: none; } 74% { opacity: .4; transform: scale(1.08); } to { opacity: .5; transform: none; } }
+.rond.attend::before { -webkit-mask-image: var(--t-rond); mask-image: var(--t-rond); } .mort .ronds .rond { transform-origin: 50% 50%; }
+
 @media (prefers-reduced-motion: reduce) { .effet-sort { display: none; } }
