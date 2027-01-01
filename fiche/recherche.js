@@ -1,6 +1,6 @@
 // Les jets écrits à la main (« 2d6+3 ») et la recherche dans toute la fiche.
 (function () {
-    const { esc, V } = M;
+    const { V } = M;
     M.lancerFormule = (nom, f, attaque) => {
         const morceaux = String(f).toLowerCase().replace(/\s|−/g, x => x === '−' ? '-' : '').match(/[+-]?[^+-]+/g) || []; let total = 0, ecarte = null, faces = 0; const dit = [], d20 = [], des = [], parts = [];
         for (const m of morceaux) {
@@ -14,7 +14,6 @@
         if (dit.length) { M.outils.annoncer(nom, total, dit.join(' ') + (ecarte == null ? '' : `, ${V.mode === 'avantage' ? 'avantage' : 'désavantage'} (l’autre dé : ${ecarte})`)); Object.assign(V.dernier, { faces, des, parts, ecarte }); if (d20.length === 1) Object.assign(V.dernier, { naturel: d20[0], attaque }); } else M.outils.annoncer('Écris un jet', null, 'Par exemple 2d6+3.');
     };
 
-    const plat = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
     // Chaque ligne : nom, où c'est, onglet, et ce qu'il faut ouvrir en arrivant.
     function tout() {
         const P = M.P, L = [];

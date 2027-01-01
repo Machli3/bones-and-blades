@@ -866,8 +866,6 @@ document.addEventListener('DOMContentLoaded', () => {
         // ==========================================
         let inventory = getStore('dnd-inventory') || [];    
 
-        const crudIgnoredPrefixes = ['new-', 'edit-', 'qa-', 'inv-name', 'inv-qty', 'inv-weight', 'inv-category', 'init-add', 'macro-', 'input-custom', 'pay-amount', 'new-atk', 'new-spell', 'new-ability', 'new-journal', 'new-trait', 'rest-hd-to-roll', 'hp-quick'];
-
         let traits = getStore('dnd-traits') || []; 
         let abilities = getStore('dnd-abilities') || [];
 
@@ -913,7 +911,7 @@ document.addEventListener('DOMContentLoaded', () => {
         function initGlobalSave() {
             const allSimpleInputs = document.querySelectorAll('#app-screen input:not(.slot-total-input):not(#avatar-file-input):not(#bg-file-input):not(.color-picker):not([type="radio"]):not([type="file"]):not(#pay-amount-val):not(#calc-display):not(#new-trait-pinned):not(#global-search-input), #app-screen textarea:not(#new-trait-desc), #app-screen select:not(#hd-size):not(#layout-selector):not(#pay-amount-type):not(#traits-sort-select):not(#new-trait-type):not(#inv-category):not(#edit-inv-category):not(#new-atk-category)');
             allSimpleInputs.forEach(input => {
-                if(!input.id || crudIgnoredPrefixes.some(pref => input.id.startsWith(pref))) return;
+                if(!input.id) return;
                 if (input.type === 'checkbox') {
                     const saved = getStore('dnd-sheet-'+input.id, false); if (saved !== null) input.checked = (saved === 'true');
                     input.addEventListener('change', () => { 

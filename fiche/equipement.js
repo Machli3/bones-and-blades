@@ -1,6 +1,6 @@
 // Ce que donne l'historique : son don (dons.js) et son équipement, les choix A et B lus dans « Mon contenu » (../equipement-depart.js), puis rangés dans le sac et la bourse.
 (function () {
-    const { esc, V } = M, E = window.EquipementDepart, PIECE = { pc: 'Cuivre', pa: 'Argent', pe: 'Électrum', po: 'Or', pp: 'Platine' };
+    const { esc } = M, E = window.EquipementDepart, PIECE = { pc: 'Cuivre', pa: 'Argent', pe: 'Électrum', po: 'Or', pp: 'Platine' };
     const miens = () => { try { const l = (JSON.parse(localStorage.getItem('dnd-homebrew')) || {}).backgrounds; return Array.isArray(l) ? l.filter(x => x?.name) : []; } catch { return []; } };
     const edition = () => (M.edition === '5.5e' ? '2024' : '2014');
     const choixDe = (h) => E.options(h.equipment?.items || h.equipment_items || h.equipment_text);

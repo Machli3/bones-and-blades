@@ -1,6 +1,6 @@
 // Changer d'espèce sur la fiche : ses traits écrits dans « Mon contenu » remplacent ceux de l'ancienne, puis regler.js en tire le reste.
 (function () {
-    const { esc, V } = M, cle = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[’`]/g, "'").toLowerCase().trim();
+    const { esc } = M, cle = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[’`]/g, "'").toLowerCase().trim();
     const contenu = (k) => { try { const l = (JSON.parse(localStorage.getItem('dnd-homebrew')) || {})[k]; return Array.isArray(l) ? l.filter(x => x?.name) : []; } catch { return []; } };
     const edition = () => (M.edition === '5.5e' ? '2024' : '2014'), dIci = (l) => l.find(x => !x.edition || x.edition === edition()) || l[0] || null;
     // Déjà dans les cases de la fiche : pas besoin d'un trait.

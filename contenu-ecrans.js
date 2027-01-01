@@ -9,7 +9,7 @@
     const ED = { 2014: '5e', 2024: '5.5e' };
 
     window.ContenuEcrans = function (outils) {
-        const { boite, aller, quitter, dessinDe, lignes, enfants, remplir, fabriquer, relire, montrerTrouve, SOUS, UN, PLURIEL } = outils;
+        const { boite, aller, quitter, dessinDe, lignes, enfants, remplir, fabriquer, relire, SOUS, UN, PLURIEL } = outils;
         const catDe = (type) => (HB().TYPES.find(t => t.id === type) || {}).cat;
         const dire = (t) => window.showAppToast && window.showAppToast(t, '#3d7a3d');
         const nomme = (e) => esc(e.name) + (e.autre_nom ? ` <small class="rg-ou">ou ${esc(e.autre_nom)}</small>` : '');

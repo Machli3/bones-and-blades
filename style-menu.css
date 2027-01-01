@@ -170,4 +170,3 @@ dialog.partout[open] { display: flex; flex-direction: column; } .partout::backdr
 .invite-heros { display: grid; gap: .5rem; max-height: 45vh; margin: 0 0 1rem; overflow: auto; } .invite-heros .bb-btn { display: flex; justify-content: space-between; gap: 1rem; text-align: left; } .invite-heros span { opacity: .75; }
 .recue-ratee { max-width: 32rem; margin: 18vh auto 0; padding: 0 1.2rem; }
 .recue :is([data-page="carnet"], [data-page="groupe"], .partie-lancer) { display: none; }
-.partage-qr + .appli-boutons { margin-bottom: 1rem; }
