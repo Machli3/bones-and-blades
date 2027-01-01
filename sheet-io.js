@@ -226,13 +226,66 @@
         if (!x) return '';
         if (x.special) return str(x.special);
         const u = x.units in UNITE_FR ? UNITE_FR[x.units] : str(x.units), v = str(x.value);
-        return v && u ? `${v} ${u}${/^(tour|round|minute|heure|jour)$/.test(u) && num(v) > 1 ? 's' : ''}` : u;
+        return v && u ? `${v.replace('.', ',')} ${u}${/^(tour|round|minute|heure|jour)$/.test(u) && num(v) > 1 ? 's' : ''}` : u;
     };
     const jetsDe = (s) => Object.values(s.activities && typeof s.activities === 'object' ? s.activities : {}).find(a => a && ['attack', 'save', 'heal', 'damage'].includes(a.type)) || null;
     const reserveDe = (u) => {
         const max = num(u && u.max, 0);
         return max ? { chargesMax: max, charges: Math.max(0, max - num(u.spent, 0)), recharge: PERIODES[((Array.isArray(u.recovery) && u.recovery[0]) || {}).period] || 'none' } : {};
     };
+
+    const OUTILS_FR = {
+        alchemist: 'Matériel d’alchimiste', brewer: 'Matériel de brasseur', calligrapher: 'Matériel de calligraphe', carpenter: 'Outils de charpentier',
+        cartographer: 'Outils de cartographe', cobbler: 'Outils de cordonnier', cook: 'Ustensiles de cuisinier', glassblower: 'Outils de souffleur de verre',
+        jeweler: 'Outils de joaillier', leatherworker: 'Outils de tanneur', mason: 'Outils de maçon', painter: 'Matériel de peintre', potter: 'Outils de potier',
+        smith: 'Outils de forgeron', tinker: 'Outils de bricoleur', weaver: 'Outils de tisserand', woodcarver: 'Outils de menuisier',
+        disg: 'Kit de déguisement', forg: 'Kit de contrefaçon', herb: 'Kit d’herboriste', navg: 'Instruments de navigateur', pois: 'Kit d’empoisonneur', thief: 'Outils de voleur',
+        bagpipes: 'Cornemuse', drum: 'Tambour', dulcimer: 'Tympanon', flute: 'Flûte', horn: 'Cor', lute: 'Luth', lyre: 'Lyre', panflute: 'Flûte de Pan', shawm: 'Chalemie', viol: 'Viole',
+        card: 'Cartes à jouer', chess: 'Échecs draconiques', dice: 'Dés'
+    };
+
+    /** Maîtrises, petits bonus et état du moment : ce que Foundry range hors des caractéristiques. */
+    function complementsFoundry(sys, put, notes) {
+        const at = sys.attributes || {}, tr = sys.traits || {};
+        const armures = { lgt: 'light', med: 'med', hvy: 'heavy', shl: 'shield' }, armes = { sim: 'simple', mar: 'martial' };
+        const cocher = (t, noms, debut) => {
+            const autres = [].concat((t && t.value) || []).filter(k => { if (noms[k]) put(debut + noms[k], true); return !noms[k]; });
+            return autres.concat(str(t && t.custom) || []);
+        };
+        const reste = cocher(tr.armorProf, armures, 'prof-armor-').concat(cocher(tr.weaponProf, armes, 'prof-weapon-'));
+        if (reste.length) notes.push('des maîtrises d’armes ou d’armures sans case sur la fiche : ' + reste.join(', '));
+        put('prof-tools', Object.entries(sys.tools || {}).filter(([, o]) => o && num(o.value, 0) > 0).map(([k]) => OUTILS_FR[k] || k).join(', '));
+
+        // Système 6 : « roll.bonus » ; avant : « bonuses ». Seuls les nombres ont une case sur la fiche.
+        let formules = 0;
+        const bonus = (cle, ...lus) => {
+            const v = str(lus.find(x => str(x) !== '')).replace(/\s+/g, '');
+            if (!v) return;
+            if (!/^[+-]?\d+([+-]\d+)*$/.test(v)) { formules++; return; }
+            const total = v.match(/[+-]?\d+/g).reduce((t, x) => t + Number(x), 0);
+            if (total) put(cle, total);
+        };
+        const jet = (o) => o && o.roll && o.roll.bonus, ancien = (o, cle) => o && o.bonuses && o.bonuses[cle];
+        Object.entries(sys.skills || {}).forEach(([k, c]) => { if (FOUNDRY_TO_SKILL[k]) bonus('skill-bonus-' + FOUNDRY_TO_SKILL[k], jet(c), ancien(c, 'check')); });
+        ABILITIES.forEach(a => { const c = (sys.abilities || {})[a]; if (c) bonus('skill-bonus-save-' + a, jet(c.save), ancien(c, 'save')); });
+        bonus('initiative-bonus', jet(at.init), at.init && at.init.bonus);
+        if (formules) notes.push(plural(formules, 'bonus écrit', 'bonus écrits') + ' en formule dans Foundry : à remettre dans « Mes bonus »');
+
+        // Les bonus qui valent pour tout le personnage : système 6 dans « rolls », avant dans « bonuses ».
+        const NOMS = { save: 'sauvegardes', check: 'tests', skill: 'compétences', dc: 'DD des sorts', mwak: 'attaques au corps à corps', rwak: 'attaques à distance', msak: 'attaques de sort au contact', rsak: 'attaques de sort à distance' };
+        const generaux = new Set();
+        const chercher = (o, nom, degats) => Object.entries(o || {}).forEach(([k, v]) => {
+            if (v && typeof v === 'object') chercher(v, NOMS[k] || nom, degats || k === 'damage');
+            else if (/^(bonus|save|check|skill|dc|attack|damage)$/.test(k) && str(v).trim() && str(v) !== '0') generaux.add(`${NOMS[k] || nom || 'jets'}${degats || k === 'damage' ? ' (dégâts)' : ''} : ${v}`);
+        });
+        chercher(sys.rolls); chercher(sys.bonuses);
+        if (generaux.size) notes.push('des bonus à remettre dans « Mes bonus » (' + [...generaux].join(' ; ') + ')');
+
+        if (num(at.exhaustion, 0)) put('exhaustion-level', Math.min(6, num(at.exhaustion, 0)));
+        if (at.inspiration === true) put('heroic-inspiration', true);
+        const mort = at.death || {};
+        [['s', mort.success], ['f', mort.failure]].forEach(([l, n]) => { for (let i = 1; i <= Math.min(3, num(n, 0)); i++) put('death-' + l + i, true); });
+    }
 
     function fromFoundry(actor) {
         const notes = [];
@@ -269,7 +322,7 @@
         if (pas != null) {
             const u = at.movement.units || 'ft';
             const walk = parseFloat(pas) || 0;
-            put('speed', u === 'm' ? `${walk} m` : `${Math.round(walk * 0.3 * 10) / 10} m`);
+            put('speed', `${u === 'm' ? walk : Math.round(walk * 0.3 * 10) / 10} m`.replace('.', ','));
         }
         if (at.spellcasting) put('spellcasting-ability', String(at.spellcasting).toLowerCase());
 
@@ -289,6 +342,8 @@
         put('dmg-resist', traitText(tr.dr));
         put('dmg-immune', traitText(tr.di));
         put('dmg-vulnerable', traitText(tr.dv));
+
+        complementsFoundry(sys, put, notes);
 
         const cur = sys.currency || {};
         Object.keys(COINS).forEach(k => { if (cur[COINS[k]] != null) put(k, num(cur[COINS[k]], 0)); });
@@ -371,7 +426,7 @@
                         saveDC: sauve && num(sauve.dc && sauve.dc.formula, 0) ? String(num(sauve.dc.formula)) : '', saveAbility: sauve ? ABILITY_FR[[].concat(sauve.ability || [])[0]] || '' : '',
                         range: r.long ? `${r.value}/${r.long} ${UNITE_FR[r.units] || r.units || ''}`.trim() : mesure(r.special || r.value ? r : { value: r.reach, units: r.reach ? r.units : '' }),
                         crit: num(att.critical && att.critical.threshold, 20) || 20, props: props.map(x => PROPS_FR[x]).filter(Boolean).join(', '), desc: desc, notes: '',
-                        equipped: !!s.equipped, pinned: false, autoAbility: !dmg.base || libre ? 'manual' : ['str', 'dex'].includes(att.ability) ? att.ability : 'auto',
+                        equipped: !!s.equipped, pinned: false, autoAbility: !dmg.base || libre || (sauve && seul) ? 'manual' : ['str', 'dex'].includes(att.ability) ? att.ability : 'auto',
                         wtype: dmg.base ? (loin ? 'ranged' : props.includes('thr') ? 'thrown' : 'melee') : '', noProf: s.proficient === 0,
                         reqAttune: s.attunement === 'required', isAttuned: !!s.attuned
                     }, reserveDe(s.uses)));
@@ -418,7 +473,9 @@
         if (reserves.length) set['dnd-abilities'] = JSON.stringify(reserves);
 
         skipped.forEach((n, type) => notes.push(`${plural(n, 'objet', 'objets')} de type « ${type} » : pas d’équivalent sur la fiche`));
-        if ((actor.effects || []).length) notes.push(plural(actor.effects.length, 'effet actif', 'effets actifs') + ', non repris');
+        // L'épuisement est aussi un « effet » chez Foundry : il est déjà repris.
+        const effets = (actor.effects || []).filter(e => !(e.statuses || []).includes('exhaustion'));
+        if (effets.length) notes.push(plural(effets.length, 'effet actif', 'effets actifs') + ', non repris');
         if (actor.img && !/^icons\//.test(actor.img)) notes.push('le portrait (Foundry ne le met pas dans le fichier)');
         notes.push('les jets automatiques : la fiche recalcule les siens à partir des caractéristiques');
 
