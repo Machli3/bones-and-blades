@@ -51,9 +51,9 @@ const ESSENTIEL = [
     './fiche/cartes.js', './fiche/betes.js', './fiche/ligne.js', './fiche/ligne-mj.js', './fiche/ligne-joueur.js', './fiche/groupe.js', './fiche/glisser.js', './fiche/pieces.js',
     './fiche/seance.js', './fiche/butin.js', './fiche/mj.js', './fiche/mj-tables.js', './fiche/mj-combat.js', './fiche/mj-banque.js', './fiche/monstres.js', './fiche/rencontres.js',
     './fiche/sac.js', './fiche/armes.js', './fiche/sorts.js', './fiche/dons.js', './fiche/liens.js', './fiche/dehors.js', './fiche/equipement.js', './sorts-niveaux.js', './fiche/arranger.js', './fiche/complements.js', './fiche/regler.js', './fiche/bottes.js', './fiche/especes.js', './fiche/menu.js', './fiche/atelier.js', './fiche/personnage.js', './fiche/carte-image.js', './fiche/arcanes.js',
-    './fiche/lecture.js', './fiche/partie.js', './fiche/partager.js', './fiche/secours.js', './fiche/jets-partages.js', './fiche/notifs.js', './fiche/mouvement.js', './fiche/trajet.js', './fiche/des-3d.js', './fiche/historique.js', './fiche/deplacer.js', './fiche/resultat.js',
+    './fiche/lecture.js', './fiche/partie.js', './fiche/partager.js', './fiche/secours.js', './fiche/jets-partages.js', './fiche/notifs.js', './fiche/mouvement.js', './fiche/effets.js', './fiche/trajet.js', './fiche/des-3d.js', './fiche/historique.js', './fiche/deplacer.js', './fiche/resultat.js',
     './fiche/trophees.js', './fiche/gestes.js', './fiche/ecran.css', './fiche/livre.css', './fiche/groupe.css', './fiche/mj.css', './fiche/persos.css',
-    './fiche/clair.css', './fiche/mouvement.css', './fiche/des-3d.css', './fiche/resultat.css', './fiche/fiche.css', './fiche/personnage.css', './fiche/trophees.css', './fiche/menu.css', './fiche/partie.css',
+    './fiche/clair.css', './fiche/mouvement.css', './fiche/effets.css', './fiche/des-3d.css', './fiche/resultat.css', './fiche/fiche.css', './fiche/personnage.css', './fiche/trophees.css', './fiche/menu.css', './fiche/partie.css',
     './fiche/gravures/aquarelle-d20-or.webp', './fiche/gravures/sceau.webp', './fiche/gravures/sceau-or.webp', './fiche/gravures/soleil.webp',
     './manifest.webmanifest', './IMG/logo-192.png', './IMG/fonds/cuir.webp', './IMG/fonds/velin.webp', './fiche/partage/favicon.ico', './fiche/partage/appli-192.png',
     './fonts/OpenDyslexic-Regular.woff2', './fonts/OpenDyslexic-Bold.woff2'

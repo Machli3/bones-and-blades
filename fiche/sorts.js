@@ -19,7 +19,7 @@
     function partir(s, rang, avant, rituel) {
         M.outils.fermer();
         const P = M.P, n = +s.niveau, r = n ? rang : P.niveau, { degats, plus } = auNiveau(s, r); if (n && !rituel) P.emp[rang - 1][1]++;
-        V.lances[s.nom] = r; if (s.conc) P.conc = s.nom;
+        V.lances[s.nom] = r; if (s.conc) P.conc = s.nom; M.effetSort(s, n ? rang : 0);
         M.outils.annoncer(s.nom + ' lancé', null, [rituel ? 'En rituel : aucun emplacement dépensé.' : n ? `Un emplacement de niveau ${rang} dépensé.` : '', n && !rituel ? plus.map(t => t.replace(/\.$/, '')).join('. ') + (plus.length ? '.' : '') : ''].filter(Boolean).join(' '), avant);
         V.dernier.gestes = [s.genre === 'attack' && [`data-jet="${esc(s.nom)}, toucher" data-cle="sortatt" data-type="attaque"`, 'Toucher ' + signe(M.val('sortatt').total)], /\d/.test(degats) && [`data-formule="${esc(degats)}" data-nom="${esc(s.nom)}"`, `${s.type ? 'Dégâts' : 'Effet'} ${esc(degats)}`]].filter(Boolean);
     }

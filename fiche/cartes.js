@@ -7,6 +7,7 @@
         [/radiant|lumière|lumineu/i, 'Soleil'], [/psychique|charm|effray|esprit/i, 'Charmé'], [/soign|guéri|récupère|regagne/i, 'Feuille'], [/invisib|illusion/i, 'Invisible'], [/vole|voler|lévit|téléport/i, 'Ailes'],
         [/classe d.armure|\bCA\b|protèg|bouclier|résistance/i, 'Bouclier'], [/étoile|devin|détect|présage/i, 'Lune'], [/arme|lame|épée/i, 'Épée'], [/toile|entrav|racine/i, 'Toile'], [/force/i, 'Cible']];
     const gravure = (s, sinon) => (GRAVURES.find(([r]) => r.test(s.type)) || GRAVURES.find(([r]) => r.test(s.nom)) || GRAVURES.find(([r]) => r.test(s.desc)) || [0, sinon])[1];
+    M.gravureSort = (s) => gravure(s, 'Livre');
     M.carteSort = (s, sinon = 'Livre') => V.enCartes ? `<span class="gravure-sort">${M.dessin('etat-' + gravure(s, sinon))}</span>` : '';
     M.vueSorts = () => `<div class="rayons-sac vue-sorts" role="group" aria-label="Voir mes sorts">${[['oui', 'En cartes'], ['', 'En liste']].map(([v, t]) => `<button type="button" class="puce${!!v === V.enCartes ? ' on' : ''}" data-vue-sorts="${v}" aria-pressed="${!!v === V.enCartes}">${t}</button>`).join('')}</div>`;
     /** Une carte s'ouvre dans une fenêtre : les autres ne bougent pas. « cle » : « sorts/Nom », « capacites/Nom », « objets/Nom ». */

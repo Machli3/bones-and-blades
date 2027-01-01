@@ -33,6 +33,7 @@
     <link rel="stylesheet" href="../style-pinceau.css">
     <link rel="stylesheet" href="menu.css">
     <link rel="stylesheet" href="partie.css">
+    <link rel="stylesheet" href="effets.css">
 </head>
 <body class="theme-dark">
 <script>/* Le bon thème dès l'attente ; menu.js le reprend ensuite. */ try { const t = localStorage.getItem('dnd-theme-mode') || (localStorage.getItem('dnd-theme-darkmode') === 'true' ? 'sombre' : 'clair'); document.body.classList.toggle('theme-dark', t === 'sombre' || (t === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches)); } catch (e) {}</script>
@@ -108,6 +109,7 @@
 <script src="partie.js" defer></script>
 <script src="notifs.js" defer></script>
 <script src="mouvement.js" defer></script>
+<script src="effets.js" defer></script>
 <script src="trajet.js" defer></script>
 <script src="des-3d.js" defer></script>
 <script src="historique.js" defer></script>
